@@ -67,6 +67,7 @@ Rules:
 	ra|rules/red-smoke.yaml
 	ra|rules/air-assault.yaml
 	ra|rules/titans.yaml
+	ra|rules/skylancer.yaml
 
 Sequences:
 	ra|sequences/ships.yaml
@@ -106,6 +107,7 @@ Sequences:
 	ra|sequences/hd-video-fx.yaml
 	ra|sequences/hd-ruin-fx.yaml
 	ra|sequences/fatman.yaml
+	ra|sequences/skylancer.yaml
 	ra|sequences/airborne.yaml
 	ra|sequences/hd-beacon.yaml
 	ra|sequences/hd-parachute.yaml
@@ -222,6 +224,7 @@ FluentMessages:
 	ra|fluent/mobile-sam.ftl
 	ra|fluent/catalogue.ftl
 	ra|fluent/fatman.ftl
+	ra|fluent/skylancer.ftl
 	ra|fluent/airborne.ftl
 	ra|fluent/red-smoke.ftl
 	ra|fluent/air-assault.ftl
@@ -291,9 +294,11 @@ Weapons:
 	ra|weapons/red-smoke.yaml
 	ra|weapons/spider.yaml
 	ra|weapons/titans.yaml
+	ra|weapons/skylancer.yaml
 
 Voices:
 	ra|audio/voices.yaml
+	ra|audio/skylancer-voices.yaml
 
 Notifications:
 	ra|audio/notifications.yaml

@@ -1,0 +1,64 @@
+# Sky Lancer (SKYL / SKYL.AIR, rules/skylancer.yaml): powered-armour flying soldier. Both weapons fire on the ground and
+# in the air, at ground units and at aircraft (jets included).
+
+# Wrist repulsor: quick blue-white energy bolt, strong against infantry and light armour (jets, helicopters, jeeps).
+SkyRepulsor:
+	ReloadDelay: 22
+	Range: 6c0
+	Report: ra|audio/skylancer/skyl-repulsor1.ogg, ra|audio/skylancer/skyl-repulsor2.ogg
+	ValidTargets: Ground, Water, GroundActor, WaterActor, AirborneActor
+	# HD energy beam (OpenRA.Mods.RAPX/Projectiles/PxGlowLaser.cs)
+	Projectile: PxGlowLaser
+		Width: 34
+		GlowScale: 4
+		CoreColor: F4FBFF
+		Color: 5CC8FF
+		GlowColor: 1E8CFF64
+		Duration: 8
+		MuzzleFlare: 160
+		ImpactFlare: 220
+		ZOffset: 2048
+	Warhead@1Dam: SpreadDamage
+		Spread: 128
+		Damage: 2200
+		ValidTargets: GroundActor, WaterActor, AirborneActor
+		Versus:
+			None: 120
+			Wood: 40
+			Light: 90
+			Heavy: 25
+			Concrete: 25
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath
+	Warhead@2Eff: CreateEffect
+		Explosions: piff
+		ImpactSounds: ra|audio/sfx/kaboom25.ogg
+		ValidTargets: Ground, Water, GroundActor, WaterActor, AirborneActor
+
+# Shoulder micro-missiles: twin homing rockets against tanks, buildings and aircraft (not wasted on infantry).
+SkyMicroMissile:
+	Inherits: ^AntiGroundMissile
+	ReloadDelay: 60
+	Range: 6c512
+	MinRange: 0c768
+	Burst: 2
+	BurstDelays: 6
+	Report: ra|audio/skylancer/skyl-missile.ogg
+	ValidTargets: Ground, Water, GroundActor, WaterActor, AirborneActor
+	InvalidTargets: Infantry
+	# HD rocket (OpenRA.Mods.RAPX/Projectiles/PxRocket.cs)
+	Projectile: PxRocket
+		Speed: 360
+		Arc: 0.06
+		Length: 150
+		Width: 36
+	Warhead@1Dam: SpreadDamage
+		Damage: 4500
+		ValidTargets: GroundActor, WaterActor, AirborneActor
+		Versus:
+			None: 25
+			Wood: 75
+			Light: 100
+			Heavy: 100
+			Concrete: 60
+	Warhead@3Eff: PxExplosion
+		Size: 0.8

@@ -1,0 +1,172 @@
+# Sky Lancer: powered-armour soldier that flies. Two actors swapped by Deploy (F) through PxFlightToggle
+# (OpenRA.Mods.RAPX/Traits/PxFlightToggle.cs): SKYL walks like infantry, SKYL.AIR hovers like a helicopter, with a jet
+# exhaust trail, boot flames (WithPxThrusterFx) and flares against guided missiles. Both fire the repulsor and
+# micro-missiles (weapons/skylancer.yaml) at infantry, vehicles, buildings and aircraft. Art: image skyl
+# (sequences/skylancer.yaml + generated hd-soldiers3d.yaml; artsrc/units/soldiers/build_soldier.sh skyl).
+
+SKYL:
+	Inherits: ^Soldier
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	Buildable:
+		Queue: Infantry
+		BuildAtProductionType: Soldier
+		BuildPaletteOrder: 120
+		Prerequisites: ~barracks, dome, ~techlevel.medium
+		Description: actor-skyl.description
+	Valued:
+		Cost: 1600
+	Tooltip:
+		Name: actor-skyl.name
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	Health:
+		HP: 9000
+	Armor:
+		Type: Light
+	Mobile:
+		Speed: 60
+	RevealsShroud:
+		Range: 6c0
+	Armament@PRIMARY:
+		Weapon: SkyRepulsor
+		LocalOffset: 282,24,384
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: SkyMicroMissile
+		LocalOffset: 0,100,555
+	AttackFrontal:
+		FacingTolerance: 0
+	# Power armour: never goes prone (no prone sprites)
+	-TakeCover:
+	WithInfantryBody:
+		DefaultAttackSequence: shoot
+		RequiresCondition: !parachute
+	AutoTarget:
+		ScanRadius: 6
+	Voiced:
+		VoiceSet: SkyLancerVoice
+	-Crushable:
+	PxTreatyProtection:
+		-Condition:
+	# Deploy: crouch + thrusters charge (takeoff sequence, glow, dust, ignition sound), then the flier appears and
+	# climbs away. Arriving from the air it plays the land sequence.
+	PxFlightToggle:
+		IntoActor: skyl.air
+		ChargeTicks: 14
+		StartSounds: ra|audio/skylancer/skyl-ignite.ogg
+		Voice: Takeoff
+	WithPxThrusterFx:
+		Nozzles: -20,70,30, -20,-70,30
+	PxRoleBadge:
+		Role: Rocket
+	ProducibleWithLevel:
+		Prerequisites: barracks.upgraded
+	WithProductionIconOverlay:
+		Types: Veterancy
+		Prerequisites: barracks.upgraded
+
+SKYL.AIR:
+	Inherits: ^Helicopter
+	Inherits@AUTOTARGET: ^AutoTargetAllAssaultMove
+	# A flying soldier, not a helicopter: no rotor noise, pilot, husk, capture, repair pad or infantry crushing.
+	-EjectOnDeath:
+	-CaptureManager:
+	-Capturable:
+	-CaptureNotification:
+	-Repairable:
+	-SpawnActorOnDeath:
+	-ClassicFacingBodyOrientation:
+	BodyOrientation:
+	QuantizeFacingsFromSequence:
+		Sequence: hover
+	AmbientSound@ENGINE:
+		SoundFiles: ra|audio/skylancer/skyl-hover.ogg
+		RequiresCondition: airborne
+	Tooltip:
+		Name: actor-skyl.name
+		GenericName: meta-infantry-generic-name
+	Valued:
+		Cost: 1600
+	UpdatesPlayerStatistics:
+		AddToArmyValue: true
+	RenderSprites:
+		Image: skyl
+	WithFacingSpriteBody:
+		Sequence: hover
+	# Pitched forward while flying, palm shot while firing
+	WithMoveAnimation:
+		MoveSequence: fly
+	WithAttackAnimation:
+		Sequence: hover-shoot
+	WithShadow:
+		Offset: 43, 128, 0
+		ZOffset: -129
+	Selectable:
+		Bounds: 640, 640, 0, -170
+		DecorationBounds: 448, 512, 0, -220
+	GpsDot:
+		String: Infantry
+	Voiced:
+		VoiceSet: SkyLancerVoice
+	ActorLostNotification:
+		TextNotification: notification-unit-lost
+	DeathSounds:
+	Health:
+		HP: 9000
+	Armor:
+		Type: Light
+	HitShape:
+		Type: Circle
+			Radius: 128
+	RevealsShroud:
+		Range: 7c0
+		Type: GroundPosition
+	Aircraft:
+		CruiseAltitude: 1c256
+		Speed: 120
+		TurnSpeed: 24
+		LandableTerrainTypes: Clear, Rough, Road, Ore, Beach, Gems
+		Crushes: crate, mine
+		IdleBehavior: None
+	Armament@PRIMARY:
+		Weapon: SkyRepulsor
+		LocalOffset: 282,24,384
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: SkyMicroMissile
+		LocalOffset: 0,100,555
+	AttackAircraft:
+		FacingTolerance: 64
+		AttackType: Hover
+		PersistentTargeting: true
+		OpportunityFire: true
+	# Flying gives a longer reach.
+	RangeMultiplier:
+		Modifier: 115
+	AutoTarget:
+		ScanRadius: 7
+	# Jet exhaust from the boots (OpenRA.Mods.RAPX/Traits/Render/WithPxJetTrail.cs), no wingtip vapour.
+	WithPxJetTrail:
+		RequiresCondition: airborne
+		Engines: -40,60,0, -40,-60,0
+		Size: 0.16
+		Life: 40
+		Density: 2
+	# Countermeasure flares against guided missiles (OpenRA.Mods.RAPX/Traits/PxFlareDispenser.cs)
+	PxFlareDispenser:
+		RequiresCondition: airborne
+		Salvos: 3
+		FlaresPerSalvo: 8
+		Sounds: ra|audio/aircraft/flares1.wav, ra|audio/aircraft/flares2.wav, ra|audio/aircraft/flares3.wav
+	FireWarheadsOnDeath:
+		Weapon: UnitExplodeSmall
+		RequiresCondition: airborne
+	# Deploy: lands on a free cell (thrusters flaring down), boots hit the ground, back on foot.
+	PxFlightToggle:
+		IntoActor: skyl
+		Sounds: ra|audio/skylancer/skyl-touchdown.ogg
+		Voice: Land
+	WithPxThrusterFx:
+		Nozzles: -30,60,0, -30,-60,0
+	PxRoleBadge:
+		Role: Rocket

@@ -1,0 +1,15 @@
+# Sky Lancer (rules/skylancer.yaml SKYL / SKYL.AIR, IDEA-53). Body sequences (soldier moves plus takeoff / land /
+# hover / fly / hover-shoot) are generated into hd-soldiers3d.yaml from artsrc/units/soldiers/build_soldier.sh skyl
+# (power armour: armour_skyl.py, flight poses: flight_poses.py). Cameo: render_soldier.py PX_CAMEO in the hover pose
+# -> assets/units/renders/skyl.png -> px-cameos generate.hd_cameo.
+skyl:
+	icon:
+		Filename: ra|bits/hd/icons/skylcameo.png
+		Scale: 0.5
+	px-icon:
+		Filename: ra|bits/hd/icons/skylcameo.png
+		Start: 0
+		Length: 1
+		Facings: 1
+		Offset: 0,0
+		Scale: 0.5

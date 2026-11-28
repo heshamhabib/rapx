@@ -514,6 +514,9 @@ def main():
 	PxSpyBotModule:
 		RequiresCondition: ({ANY_AI}) && !treaty
 		SpyTypes: {yaml_list(by_role('spy'))}
+	# RAPX: flying soldiers (Sky Lancer) take off whenever they stand idle on the ground
+	PxFlightBotModule:
+		RequiresCondition: ({ANY_AI}) && !treaty
 	# RAPX: jets that can use a carrier deck are rebased on the bot's carriers
 	PxCarrierBotModule:
 		RequiresCondition: ({ANY_AI}) && !treaty

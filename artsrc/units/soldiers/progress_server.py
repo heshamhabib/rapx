@@ -30,13 +30,28 @@ def table(uid=None):
     """[(sequence, frames, facings)] from build_soldier.sh's TABLE."""
     text = open(os.path.join(HERE, "build_soldier.sh")).read()
     block = text.split('TABLE="')[1].split('"')[0]
+    # Per-unit extra moves: case $ID in <uid>) TABLE="$TABLE ... " (the Sky Lancer's flight poses)
+    extra = re.search(r"case \$ID in ([\w|]+)\) TABLE=\"\$TABLE\n(.*?)\"", text, re.S)
+    if uid and extra and uid in extra.group(1).split("|"):
+        block += "\n" + extra.group(2)
+    # build_soldier.sh per-unit SKIP / STILL lists: case $ID in <uid>) SKIP=" ... "; STILL=" ... " ;; esac
+    skip = {m.group(1): (m.group(2).split(), m.group(3).split())
+            for m in re.finditer(r'case \$ID in (\w+)\) SKIP="([^"]*)"; STILL="([^"]*)"', text)}
     rows = []
     for line in block.strip().splitlines():
+        if not line.strip():
+            continue
         seq, clip, frames, opts, facings = line.split("|")
         kind, _, n = frames.partition(":")
         count = int(n) if n else len(frames.split(","))
         if uid in UNARMED and seq in ("shoot", "proneshoot"):
             continue
+        if uid in skip:
+            continue_ = seq in skip[uid][0]
+            if continue_:
+                continue
+            if seq in skip[uid][1]:
+                count = 1
         rows.append((seq, clip, count, int(facings)))
     return rows
 
@@ -104,6 +119,7 @@ ROSTER = [
     ("e4", "Flame Infantry", "Soldiers"), ("e6", "Engineer", "Soldiers"), ("e7", "Tanya", "Soldiers"),
     ("medi", "Medic", "Soldiers"), ("mech", "Mechanic", "Soldiers"),
     ("shok", "Shock Trooper", "Soldiers"), ("spy", "Spy", "Soldiers"), ("snip", "Sniper", "Soldiers"),
+    ("skyl", "Sky Lancer", "Soldiers"),
     ("cybt", "Cyborg Trooper", "Humanoid robots"), ("bdrd", "Battle Droid", "Humanoid robots"),
     ("rgun", "Railgun Robot", "Humanoid robots"), ("irgd", "Iron Guard", "Humanoid robots"),
     ("taut", "Tesla Automaton", "Humanoid robots"),
@@ -495,25 +511,43 @@ def system():
 TITAN_RENDER = os.path.join(ROOT, "artsrc", "units", "titans", "render")
 TITAN_SHEETS = os.path.join(ROOT, "mods", "rapx", "bits", "hd", "units", "titans")
 TITAN_SCRIPT = os.path.join(ROOT, "artsrc", "units", "meshes", "render_titan.py")
-TITAN_NAMES = {"godz": "Godzilla", "kong": "King Kong"}
+TRANSFORMER_SCRIPT = os.path.join(ROOT, "artsrc", "units", "meshes", "render_transformer.py")
+TITAN_NAMES = {"godz": "Godzilla", "kong": "King Kong", "opti": "Optimus Prime", "megt": "Megatron",
+               "bbee": "Bumblebee", "scrm": "Starscream"}
 
 
-def titan_table():
-    """{id: (name, [(animation, steps, facings)])} read from render_titan.py's TITANS table on every request, so every
-    animation it renders shows (die: one facing; facings default to its FACINGS)."""
+def _script_consts(path):
     import ast
-    tree = ast.parse(open(TITAN_SCRIPT).read())
-    consts, titans = {}, {}
-    for node in tree.body:
+    consts = {}
+    if not os.path.exists(path):
+        return consts
+    for node in ast.parse(open(path).read()).body:
         if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
             try:
                 consts[node.targets[0].id] = ast.literal_eval(node.value)
-            except ValueError:
+            except (ValueError, TypeError, SyntaxError):
                 pass
+    return consts
+
+
+def titan_table():
+    """{id: (name, [(animation, steps, facings)])} read on every request from render_titan.py's TITANS table and from
+    render_transformer.py (its TITANS, all rendering the CLIPS table), so every animation either renders shows
+    (die: one facing; facings default to the script's FACINGS)."""
+    titans = {}
+    consts = _script_consts(TITAN_SCRIPT)
     default = consts.get("FACINGS", 16)
     for tid, cfg in consts.get("TITANS", {}).items():
         facings = cfg.get("facings", default)
         titans[tid] = (TITAN_NAMES.get(tid, tid), [(a, n, 1 if a == "die" else facings) for a, n in cfg["steps"].items()])
+    consts = _script_consts(TRANSFORMER_SCRIPT)
+    default = consts.get("FACINGS", 16)
+    for tid, cfg in consts.get("TITANS", {}).items():
+        clips = consts.get("CLIPS", {})
+        anims = cfg.get("anims", list(clips))
+        facings = cfg.get("facings", default)
+        titans[tid] = (TITAN_NAMES.get(tid, tid),
+                       [(a, cfg.get("steps", {}).get(a, clips[a][1]), 1 if a == "die" else facings) for a in anims])
     return titans
 
 
@@ -523,7 +557,7 @@ def titan_status():
         ps = subprocess.run(["ps", "-axo", "command"], capture_output=True, text=True, timeout=5).stdout
     except Exception:
         ps = ""
-    running = {(m.group(1), m.group(3)) for m in re.finditer(r"render_titan\.py -- (\w+) (\S+)((?: \w+)*)", ps)}
+    running = {(m.group(1), m.group(3)) for m in re.finditer(r"render_(?:titan|transformer)\.py -- (\w+) (\S+)((?: \w+)*)", ps)}
     out = []
     now = time.time()
     for tid, (name, anims) in titan_table().items():

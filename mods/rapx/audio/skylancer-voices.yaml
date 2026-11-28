@@ -1,0 +1,14 @@
+# Sky Lancer pilot through the suit's comms (artsrc/audio/make_skylancer_sounds.py).
+SkyLancerVoice:
+	DefaultVariant: .ogg
+	DefaultPrefix: ra|audio/skylancer/
+	Voices:
+		Select: skyl-select1,skyl-select2,skyl-select3
+		Move: skyl-move1,skyl-move2,skyl-move3
+		Attack: skyl-attack1,skyl-attack2,skyl-attack3
+		Action: skyl-select2
+		Takeoff: skyl-takeoff
+		Land: skyl-land
+		Die: skyl-die
+		Burned: skyl-die
+		Zapped: skyl-die

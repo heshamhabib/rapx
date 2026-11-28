@@ -138,6 +138,14 @@ every model: recoloured for team colours, rendered as game sprites from
     (https://sketchfab.com/3d-models/doctor-lab-dd29cf9290c8419e80561221416a8694)
     by 00amza, licensed under Creative Commons Attribution
     (http://creativecommons.org/licenses/by/4.0/).
+
+* Sky Lancer (SKYL) body and gun:
+    "Rodin Sci-fi Trooper JJ-01 with Gun (animated)"
+    (https://sketchfab.com/3d-models/rodin-sci-fi-trooper-jj-01-with-gun-animated-043f4dec01dc4f41a193d83df2ac516b)
+    by Jungle Jim, licensed under Creative Commons Attribution
+    (http://creativecommons.org/licenses/by/4.0/).
+    Changes: put on the shared soldier rig (arms re-posed and re-weighted), blue accents
+    turned into team colour, rendered into sprites.
     Changes: team-colour armbands added, animated on the shared soldier skeleton.
 
 * Cyborg Trooper (CYBT):
@@ -399,6 +407,34 @@ every model: recoloured for team colours, rendered as game sprites from
     by sharksly, licensed under Creative Commons Attribution
     (http://creativecommons.org/licenses/by/4.0/).
     Changes: posed for walk, hammer blow, throw, idle and death animations.
+
+* Optimus Prime (OPTI, titan):
+    "Transformers Alliance Optimus Prime"
+    (https://sketchfab.com/3d-models/transformers-alliance-optimus-prime-8a12de9ed85f457582dd57b9bece382d)
+    by orangesauceu, licensed under Creative Commons Attribution
+    (http://creativecommons.org/licenses/by/4.0/).
+    Changes: rendered from its own vehicle, transformation, idle and attack animations; root motion removed.
+
+* Megatron (MEGT, titan):
+    "Transformers Alliance Megatron"
+    (https://sketchfab.com/3d-models/transformers-alliance-megatron-4ff96191e1f14dbfa5647a8eec7b8094)
+    by orangesauceu, licensed under Creative Commons Attribution
+    (http://creativecommons.org/licenses/by/4.0/).
+    Changes: rendered from its own vehicle, transformation, idle and attack animations; root motion removed.
+
+* Bumblebee (BBEE, titan):
+    "Transformers Alliance Bumblebee"
+    (https://sketchfab.com/3d-models/transformers-alliance-bumblebee-d2d919c2106245009f04491d6cd10b11)
+    by orangesauceu, licensed under Creative Commons Attribution
+    (http://creativecommons.org/licenses/by/4.0/).
+    Changes: rendered from its own vehicle, transformation, idle and attack animations; root motion removed.
+
+* Starscream (SCRM, titan):
+    "Transformers Alliance Starscream"
+    (https://sketchfab.com/3d-models/transformers-alliance-starscream-7e2ef94754fa48048ef8a358a9f45707)
+    by orangesauceu, licensed under Creative Commons Attribution
+    (http://creativecommons.org/licenses/by/4.0/).
+    Changes: rendered from its own vehicle, transformation, idle and attack animations; root motion removed.
 
 * Nile Crocodile (CROC):
     "crocodile high quality"

@@ -173,6 +173,159 @@ def rigid_parts(obj):
     print("rigid parts:", len(parts), "on", len(np.unique(best)), "bones")
 
 
+# Bodies whose arms hang differently from e1's: the nearest-surface weight transfer gives most arm vertices e1's
+# torso / thigh weights (an arm left hanging, a rod stretched back to the hip), and e1's clips assume e1's rest arm
+# angles (forearms angled forward). refit_arms: the vertices of ARM_PARTS materials are weighted by distance to the
+# body's own arm (JOINTS: shoulder, elbow, wrist; rest pose, metres of the 1.8 m body), the arm is re-posed into e1's
+# rest directions about its own shoulder and elbow, and e1's arm bones move onto it (same directions, so the same
+# rolls: the clips play as on e1).
+ARM_PARTS = {"skyl": ("Arm_left_baked", "Arm_right_baked")}
+JOINTS = {"skyl": {"Left": ((0.154, 0.074, 1.461), (0.308, 0.015, 1.128), (0.312, -0.017, 0.889)),
+                   "Right": ((-0.169, 0.093, 1.469), (-0.312, 0.057, 1.124), (-0.314, 0.019, 0.887))}}
+
+
+def refit_arms(obj, mats, joints, falloff=4.0):
+    import numpy as np
+    from mathutils import Quaternion
+    me = obj.data
+    idx = {i for i, m in enumerate(me.materials) if m and m.name in mats}
+    verts = sorted({v for p in me.polygons if p.material_index in idx for v in p.vertices})
+    w = arm.matrix_world
+    inv = w.inverted()
+    groups = obj.vertex_groups
+    plan = {}
+    for side, (S, E, W) in joints.items():
+        S, E, W = Vector(S), Vector(E), Vector(W)
+        bone = lambda b: arm.data.bones[f"mixamorig:{side}{b}"]
+        up_d = ((w @ bone("Arm").tail_local) - (w @ bone("Arm").head_local)).normalized()
+        fo_d = ((w @ bone("ForeArm").tail_local) - (w @ bone("ForeArm").head_local)).normalized()
+        hand_d = ((w @ bone("Hand").tail_local) - (w @ bone("Hand").head_local))
+        R1 = (E - S).normalized().rotation_difference(up_d)
+        E2 = S + up_d * (E - S).length
+        R2 = (R1 @ (W - E).normalized()).rotation_difference(fo_d)
+        W2 = E2 + fo_d * (W - E).length
+        clav = w @ bone("Shoulder").head_local
+        segs = [("Shoulder", clav, S), ("Arm", S, E), ("ForeArm", E, W), ("Hand", W, W + hand_d.normalized() * 0.1)]
+        plan[side] = (S, E2, W2, R1, R2, segs)
+
+    for vi in verts:
+        v = me.vertices[vi]
+        co = obj.matrix_world @ v.co
+        side = "Left" if co.x > 0 else "Right"
+        S, E2, W2, R1, R2, segs = plan[side]
+        d = []
+        for name, a, b in segs:
+            ab = b - a
+            t = max(0.0, min(1.0, (co - a).dot(ab) / max(ab.length_squared, 1e-9)))
+            d.append(((a + ab * t - co).length, name))
+        d.sort()
+        wts = [1 / max(dist, 0.01) ** falloff for dist, _ in d[:2]]
+        tot = sum(wts)
+        share = {name: wt / tot for (_, name), wt in zip(d[:2], wts)}
+        for gi in [g.group for g in v.groups]:  # ids first: removing invalidates the group elements
+            groups[gi].remove([vi])
+        for name, wt in share.items():
+            groups[f"mixamorig:{side}{name}"].add([vi], wt, "REPLACE")
+        # re-pose: the upper arm (and everything below it) turns about the shoulder, the forearm and hand about the
+        # elbow, each by its share
+        a = 1.0 - share.get("Shoulder", 0.0)
+        b = share.get("ForeArm", 0.0) + share.get("Hand", 0.0)
+        p = S + Quaternion().slerp(R1, a) @ (co - S)
+        p = E2 + Quaternion().slerp(R2, b) @ (p - E2)
+        v.co = obj.matrix_world.inverted() @ p
+    # The rest of the body: no hand / forearm weights (the thighs beside the hanging hands took e1's hand weights
+    # and followed the hands up as a stretched strip; legs take no arm weights at all). Vertices left with little
+    # weight go to the nearest of the hips, legs and spine.
+    arm_set = set(verts)
+    legs = {i for i, m in enumerate(me.materials) if m and "Leg" in m.name}
+    leg_faces = {v for p in me.polygons if p.material_index in legs for v in p.vertices}
+    names = {g.index: g.name for g in groups}
+    core = []
+    for b in ("Hips", "Spine", "LeftUpLeg", "RightUpLeg", "LeftLeg", "RightLeg"):
+        bn = arm.data.bones.get("mixamorig:" + b)
+        if bn:
+            core.append(("mixamorig:" + b, w @ bn.head_local, w @ bn.tail_local))
+    fixed = 0
+    for v in me.vertices:
+        if v.index in arm_set:
+            continue
+        leg = v.index in leg_faces
+        bad = [g for g in v.groups if any(k in names[g.group] for k in ("Hand", "ForeArm")) or
+               (leg and any(k in names[g.group] for k in ("Arm", "Shoulder")))]
+        if not bad:
+            continue
+        total = sum(g.weight for g in v.groups) or 1.0
+        lost = sum(g.weight for g in bad)
+        for gi in [g.group for g in bad]:
+            groups[gi].remove([v.index])
+        if lost / total > 0.7:
+            co = obj.matrix_world @ v.co
+            best = min(core, key=lambda c: ((c[1] + (c[2] - c[1]) * max(0.0, min(1.0, (co - c[1]).dot(c[2] - c[1]) /
+                                             max((c[2] - c[1]).length_squared, 1e-9)))) - co).length)
+            groups[best[0]].add([v.index], 1.0, "ADD")
+        fixed += 1
+    print("stray hand weights removed from", fixed, "body verts")
+    me.update()
+
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = arm.data.edit_bones
+    for side, (S, E2, W2, R1, R2, segs) in plan.items():
+        up, fore, hand = (eb[f"mixamorig:{side}{b}"] for b in ("Arm", "ForeArm", "Hand"))
+        delta = W2 - w @ hand.head
+        for b in [hand] + list(hand.children_recursive):
+            b.head, b.tail = inv @ (w @ b.head + delta), inv @ (w @ b.tail + delta)
+        up.head, up.tail = inv @ S, inv @ E2
+        fore.head, fore.tail = inv @ E2, inv @ W2
+        eb[f"mixamorig:{side}Shoulder"].tail = inv @ S
+    bpy.ops.object.mode_set(mode="OBJECT")
+    print("arms refitted:", len(verts), "verts")
+
+
+# Team colour for textured bodies without green parts: saturated blue texture areas (hue HUES) turn the team-colour
+# green that PlayerColorShift recolours per player
+TEAM_HUE = {"skyl": (0.54, 0.72)}
+
+
+def team_colour_from_hue(obj, lo, hi):
+    for m in obj.data.materials:
+        if not m or not m.use_nodes:
+            continue
+        nt = m.node_tree
+        bsdf = nt.nodes.get("Principled BSDF")
+        if not bsdf or not bsdf.inputs["Base Color"].is_linked:
+            continue
+        src = bsdf.inputs["Base Color"].links[0].from_socket
+        sep = nt.nodes.new("ShaderNodeSeparateColor")
+        sep.mode = "HSV"
+        nt.links.new(src, sep.inputs["Color"])
+
+        def math(op, a, b):
+            n = nt.nodes.new("ShaderNodeMath")
+            n.operation = op
+            for i, x in enumerate((a, b)):
+                if isinstance(x, float):
+                    n.inputs[i].default_value = x
+                else:
+                    nt.links.new(x, n.inputs[i])
+            return n.outputs[0]
+        h, sat, val = sep.outputs[0], sep.outputs[1], sep.outputs[2]
+        mask = math("MULTIPLY", math("GREATER_THAN", h, lo), math("LESS_THAN", h, hi))
+        mask = math("MULTIPLY", mask, math("GREATER_THAN", sat, 0.35))
+        mask = math("MULTIPLY", mask, math("GREATER_THAN", val, 0.12))
+        comb = nt.nodes.new("ShaderNodeCombineColor")
+        comb.mode = "HSV"
+        comb.inputs[0].default_value = 1 / 3
+        nt.links.new(math("MAXIMUM", sat, 0.75), comb.inputs[1])
+        nt.links.new(val, comb.inputs[2])
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        nt.links.new(mask, mix.inputs["Factor"])
+        nt.links.new(src, mix.inputs[6])
+        nt.links.new(comb.outputs[0], mix.inputs[7])
+        nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+
+
 # Another soldier on e1's rig: when the clip is not this soldier's own (no Mixamo upload of his), his body
 # from upload/<id>.blend replaces the clip's mesh and takes its skin weights from the nearest surface
 # (all soldiers share the A-pose, 1.8 m height and orientation of prep_mixamo.py).
@@ -199,6 +352,8 @@ if body.name != UID and os.path.exists(os.path.join(HERE, "upload", f"{UID}.blen
     dt.layers_vgroup_select_dst = "NAME"
     bpy.context.view_layer.objects.active = new
     bpy.ops.object.modifier_apply(modifier="weights")
+    if UID in ARM_PARTS:
+        refit_arms(new, ARM_PARTS[UID], JOINTS[UID])
     if UID in FIT:
         fit_skeleton(FIT[UID])
     if UID in RIGID:
@@ -214,6 +369,16 @@ if body.name != UID and os.path.exists(os.path.join(HERE, "upload", f"{UID}.blen
     arm.data.pose_position = "POSE"
     print("body", UID, "on the clip's rig:", len(body.vertex_groups), "groups")
 
+# Armoured soldiers: hard plates pinned to e1's bones over his body, which turns into the undersuit (no concept
+# views to paint from). armour_skyl.py was the Sky Lancer's stand-in before his Sketchfab body (kept for reuse).
+ARMOUR = {}
+# Energy weapons: a cyan muzzle flash instead of the orange one (Sky Lancer repulsor)
+CYAN_FLASH = {"skyl"}
+if UID in ARMOUR:
+    import importlib
+    importlib.import_module(ARMOUR[UID]).build(arm, body)
+    body["keep_materials"] = 1
+
 # Colours from the concept views, on the rest pose (textured bodies from prep_sketchfab.py keep their own)
 TEXTURED = bool(body.get("keep_materials"))
 if not TEXTURED:
@@ -227,6 +392,9 @@ if not TEXTURED:
     bpy.context.view_layer.update()
     soldier_paint.paint(body, UID)
     arm.data.pose_position = "POSE"
+
+if UID in TEAM_HUE and not os.environ.get("PX_NO_TEAM"):  # PX_NO_TEAM=1: the model's own colours (promo art)
+    team_colour_from_hue(body, *TEAM_HUE[UID])
 
 # Root: turns the whole soldier; the model faces -Y, OpenRA facing 0 is north (+Y)
 root = bpy.data.objects.new("Root", None)
@@ -416,7 +584,9 @@ PROPS = {"e3": make_launcher, "snip": make_sniper_rifle, "e2": None, "e4": make_
          "shok": make_tesla_gun, "e6": None, "medi": None, "mech": None, "spy": None,
          # Humanoid robots (IDEA-29): Cyborg Trooper heavy auto-pistol, Railgun Robot's long railgun, Tesla Automaton
          # throws lightning from its claws; the Battle Droid and Iron Guard carry the rifle
-         "cybt": make_pistol, "rgun": make_sniper_rifle, "taut": None}
+         "cybt": make_pistol, "rgun": make_sniper_rifle, "taut": None,
+         # Sky Lancer: repulsors in his palms, no weapon in hand
+         "skyl": None}
 MUZZLE = {"e3": (0, 0.9, 0.1), "snip": (0, 0.85, 0.05), "e4": (0, 0.7, 0.03), "e7": (0, 0.2, 0.04),
           "shok": (0, 0.56, 0.03), "cybt": (0, 0.2, 0.04), "rgun": (0, 0.85, 0.05)}
 def load_weapon():
@@ -504,6 +674,9 @@ else:
 #   PX_INPLACE=1    cancel the hips' horizontal travel (animations downloaded without "In Place", deaths)
 #   PX_SHOTS=0,1,.. per output frame: 1 = a shot (recoil kick through the shoulders + muzzle flash)
 INPLACE = os.environ.get("PX_INPLACE") == "1"
+#   PX_POSE=hover|fly|hovershoot|takeoff|land   flight poses on top of the clip (flight_poses.py, Sky Lancer)
+POSE = os.environ.get("PX_POSE")
+import flight_poses  # noqa: E402
 SHOTS = [int(x) for x in os.environ.get("PX_SHOTS", "").split(",") if x]
 hips = arm.pose.bones["mixamorig:Hips"]
 scene.frame_set(first)
@@ -515,7 +688,7 @@ flash_mat.use_nodes = True
 fnt = flash_mat.node_tree
 fnt.nodes.clear()
 emit = fnt.nodes.new("ShaderNodeEmission")
-emit.inputs["Color"].default_value = (1.0, 0.55, 0.12, 1)
+emit.inputs["Color"].default_value = (0.45, 0.85, 1.0, 1) if UID in ARMOUR or UID in CYAN_FLASH else (1.0, 0.55, 0.12, 1)
 emit.inputs["Strength"].default_value = 14
 fout = fnt.nodes.new("ShaderNodeOutputMaterial")
 fnt.links.new(emit.outputs["Emission"], fout.inputs["Surface"])
@@ -542,13 +715,15 @@ def kick(strength):
 # vehicles' artsrc/units/meshes/render_cameo.py. artsrc/px-cameos/generate.py stages it on the tile.
 if os.environ.get("PX_CAMEO"):
     import numpy as np
-    W, H = 960, 640
+    W, H = (int(v) for v in os.environ.get("PX_CAMEO_SIZE", "960x640").split("x"))
     elev = math.radians(float(os.environ.get("PX_CAMEO_ELEV", "18")))
     scene.render.resolution_x, scene.render.resolution_y = W, H
     scene.frame_set(frames[0])
     root.location = (0, 0, 0)
     # PX_CAMEO_FACING (of 32, 16 = straight at the camera): 15 shows the front like the infantry concept art
     render_sprites.face(root, int(os.environ.get("PX_CAMEO_FACING", "12")), 32)
+    if POSE:
+        flight_poses.apply(arm, root, POSE, float(os.environ.get("PX_POSE_T", "0.5")))
     if os.environ.get("PX_CAMEO_REST"):
         # standing straight with relaxed arms (the body's A-pose), like the infantry concept art
         arm.data.pose_position = "REST"
@@ -578,7 +753,11 @@ if os.environ.get("PX_CAMEO"):
         o.evaluated_get(dg).to_mesh_clear()
     pts = np.concatenate(pts)
     u, v = pts @ np.array(right), pts @ np.array(upv)
-    cam.data.ortho_scale = max(u.max() - u.min(), (v.max() - v.min()) * W / H) * 1.08
+    # ortho_scale spans the longer side of the picture
+    if W >= H:
+        cam.data.ortho_scale = max(u.max() - u.min(), (v.max() - v.min()) * W / H) * 1.08
+    else:
+        cam.data.ortho_scale = max(v.max() - v.min(), (u.max() - u.min()) * H / W) * 1.08
     loc = Vector(cam.location)
     cam.location = loc + right * ((u.min() + u.max()) / 2 - loc.dot(right)) + upv * ((v.min() + v.max()) / 2 - loc.dot(upv))
     render_sprites.render_to(os.environ["PX_CAMEO"])
@@ -593,6 +772,8 @@ for i, f in enumerate(frames):
         render_sprites.face(root, facing, FACINGS)
         if FACINGS == 1 and os.environ.get("PX_DEG"):  # one fixed direction (deaths play facing-less)
             root.rotation_euler = (0, 0, math.radians(float(os.environ["PX_DEG"])))
+        if POSE:
+            flight_poses.apply(arm, root, POSE, i / max(1, len(frames) - 1))
         if shot:
             kick(1.0)
         bpy.context.view_layer.update()
@@ -607,6 +788,13 @@ for i, f in enumerate(frames):
             m = gun.matrix_world
             muzzle = MUZZLE.get(UID, (0, 0.68, 0.04))
             flash.matrix_world = m @ Matrix.Translation(muzzle) @ Matrix.Rotation(-1.5708, 4, "X")
+        elif shot and UID in ARMOUR:
+            # palm repulsor: a cyan burst just in front of the right hand
+            flash.hide_render = False
+            hand = arm.pose.bones["mixamorig:RightHand"]
+            p0, p1 = arm.matrix_world @ hand.head, arm.matrix_world @ hand.tail
+            fwd = arm.matrix_world.to_3x3() @ Vector((0, -1, 0))
+            flash.matrix_world = Matrix.Translation(p1 + (p1 - p0).normalized() * 0.05 + fwd * 0.04)
         else:
             flash.hide_render = True
         render_sprites.render_to(os.path.join(OUT, f"f{facing:02d}-{i:02d}.png"))

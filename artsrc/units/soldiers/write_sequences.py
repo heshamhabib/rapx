@@ -38,6 +38,13 @@ SEQUENCES = {
     "die-crushed": ("crushed", None, 1600),
     # hanging under the HD parachute (artsrc/units/parachute)
     "parachute": ("idle", 1, None),
+    # Sky Lancer flight (IDEA-53, flight_poses.py): take-off over its 14-tick charge, landing recover, and the
+    # flier's hover, forward flight and hover fire
+    "takeoff": ("takeoff", None, 70),
+    "land": ("land", None, 80),
+    "hover": ("hover", None, 120),
+    "fly": ("fly", None, 120),
+    "hover-shoot": ("hovershoot", None, 60),
 }
 # Extra keys per game sequence
 EXTRA = {"die-crushed": ["ZOffset: -511"]}
@@ -57,6 +64,8 @@ ALIASES = {
 # Humanoid robots (IDEA-29): burnt / crushed deaths play the normal fall
 for _r in ("cybt", "bdrd", "rgun", "irgd", "taut", "enfw", "strd", "sdrn"):
     ALIASES[_r] = {"die6": "die1", "die-crushed": "die1"}
+# Sky Lancer: burnt / crushed deaths play the normal fall (power armour)
+ALIASES["skyl"] = {"die6": "die1", "die-crushed": "die1", "idle2": "idle1"}  # no look-around: idles on his stand
 # Attack dog (render_creature.py): walks and runs with the run cycle, bites with the lunge
 ALIASES["dog"] = {"walk": "run", "eat": "shoot"}
 

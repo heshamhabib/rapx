@@ -176,6 +176,9 @@ Player:
 	PxSpyBotModule:
 		RequiresCondition: (enable-rush-ai || enable-normal-ai || enable-turtle-ai || enable-naval-ai) && !treaty
 		SpyTypes: spy.england
+	# RAPX: flying soldiers (Sky Lancer) take off whenever they stand idle on the ground
+	PxFlightBotModule:
+		RequiresCondition: (enable-rush-ai || enable-normal-ai || enable-turtle-ai || enable-naval-ai) && !treaty
 	# RAPX: jets that can use a carrier deck are rebased on the bot's carriers
 	PxCarrierBotModule:
 		RequiresCondition: (enable-rush-ai || enable-normal-ai || enable-turtle-ai || enable-naval-ai) && !treaty
@@ -183,7 +186,7 @@ Player:
 	PxTransportBotModule:
 		RequiresCondition: (enable-rush-ai || enable-normal-ai || enable-turtle-ai || enable-naval-ai) && !treaty
 		TransportTypes: aw101, jet.an225, jet.v22, mi17, mi26, tran
-		PassengerTypes: bdrd, cybt, e1, e1r1, e2, e3, e3r1, e4, irgd, rgun, shok, snip, taut, medi
+		PassengerTypes: bdrd, cybt, e1, e1r1, e2, e3, e3r1, e4, irgd, rgun, shok, skyl, snip, taut, medi
 	# RAPX: MAD Tanks, Supply Trucks, Monster Trucks
 	PxSpecialVehiclesBotModule:
 		RequiresCondition: (enable-rush-ai || enable-normal-ai || enable-turtle-ai || enable-naval-ai) && !treaty
@@ -305,6 +308,7 @@ Player:
 			irgd: 40
 			rgun: 40
 			shok: 40
+			skyl: 40
 			snip: 40
 			taut: 40
 			croc: 10
@@ -655,6 +659,7 @@ Player:
 			irgd: 30
 			rgun: 30
 			shok: 30
+			skyl: 30
 			snip: 30
 			taut: 30
 			croc: 8
@@ -1005,6 +1010,7 @@ Player:
 			irgd: 30
 			rgun: 30
 			shok: 30
+			skyl: 30
 			snip: 30
 			taut: 30
 			croc: 8
@@ -1357,6 +1363,7 @@ Player:
 			irgd: 10
 			rgun: 10
 			shok: 10
+			skyl: 10
 			snip: 10
 			taut: 10
 			e6: 3
