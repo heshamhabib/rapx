@@ -542,12 +542,20 @@
   lb.addEventListener("click", ev => { if (ev.target === lb || ev.target.closest(".lightbox-close")) lb.close(); });
 
   // Each install step has its own tab set; a tab shows the matching terminal in the same step
+  // (the install video box works the same way: Windows and macOS videos, one shown at a time)
   document.querySelectorAll(".os-tabs button").forEach(b => b.addEventListener("click", () => {
-    const step = b.closest("li");
+    const step = b.closest("li, .iv-tabs");
     step.querySelectorAll(".os-tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
-    step.querySelectorAll("[data-tab]:not(button)").forEach(t => t.hidden = t.dataset.tab !== b.dataset.tab);
+    step.querySelectorAll("[data-tab]:not(button)").forEach(t => {
+      t.hidden = t.dataset.tab !== b.dataset.tab;
+      if (t.hidden) t.querySelectorAll("video").forEach(v => v.pause());
+    });
   }));
-  if (/Win/.test(navigator.platform)) $('.os-tabs [data-tab="win"]').click();
+  const pickTab = tab => document.querySelectorAll(`.os-tabs [data-tab="${tab}"]`).forEach(b => b.click());
+  if (/Win/.test(navigator.platform)) pickTab("win");
+  else if (/Mac/.test(navigator.platform)) pickTab("mac");
+  document.querySelectorAll("[data-show-tab]").forEach(a => a.addEventListener("click", () =>
+    $(`.iv-tabs .os-tabs [data-tab="${a.dataset.showTab}"]`).click()));
   document.querySelectorAll(".copy").forEach(b => b.addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText($("code", b.parentElement).textContent);
