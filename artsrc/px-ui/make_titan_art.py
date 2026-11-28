@@ -8,7 +8,7 @@ its colour (Godzilla's breath pink, Kong's ember amber), drifting embers and a v
 drawn emblems in the same frame.
 
 Output: mods/rapx/uibits/px-titans{,-2x,-3x}.png and mods/rapx/px-titans.yaml (image collection "px-titans"):
-  portrait-<id>  72x48   row button and small picker cards (ids: godzilla, kong, none, random = the lobby ids)
+  portrait-<id>  72x48   row button and small picker cards (ids: the TITANS keys, none, random = the lobby ids)
   banner-<id>    296x120 the big picker cards (titans only)
 
   python3 artsrc/px-ui/make_titan_art.py
@@ -26,10 +26,14 @@ SRC = os.path.join(HERE, "titans")
 FONT = os.path.join(MOD, "fonts", "Rajdhani-Bold.ttf")
 
 # lobby id -> (render name, glow colour, brighten)
-TITANS = {"godzilla": ("godz", (255, 60, 200), 1.0), "kong": ("kong", (255, 150, 50), 1.25)}
+TITANS = {"godzilla": ("godz", (255, 60, 200), 1.0), "kong": ("kong", (255, 150, 50), 1.25),
+          "optimus": ("opti", (74, 140, 255), 1.0), "megatron": ("megt", (176, 108, 255), 1.1),
+          "bumblebee": ("bbee", (255, 200, 40), 1.0), "starscream": ("scrm", (255, 74, 60), 1.0)}
+# Only titans whose hero renders exist (a transformer still being rendered is left out of the sheet)
+TITANS = {k: v for k, v in TITANS.items() if os.path.exists(os.path.join(SRC, f"{v[0]}-banner.png"))}
 PORTRAIT = (72, 48)
 BANNER = (296, 120)
-SHEET = (512, 256)
+SHEET = (1024, 512)
 SCALES = (1, 2, 3)
 
 
@@ -161,14 +165,13 @@ def main():
 
     # Layout (1x units): portraits stacked on the left, banners on the right
     regions, x, y = {}, 0, 0
-    for name in ("portrait-godzilla", "portrait-kong", "portrait-none", "portrait-random"):
+    for name in [f"portrait-{t}" for t in TITANS] + ["portrait-none", "portrait-random"]:
         regions[name] = (0, y, *PORTRAIT)
         y += PORTRAIT[1] + 2
     regions["col-titan"] = (0, y, 16, 16)
-    y = 0
-    for name in ("banner-godzilla", "banner-kong"):
-        regions[name] = (PORTRAIT[0] + 4, y, *BANNER)
-        y += BANNER[1] + 2
+    # banners in two columns of three
+    for i, t in enumerate(TITANS):
+        regions[f"banner-{t}"] = (PORTRAIT[0] + 4 + (i % 2) * (BANNER[0] + 4), (i // 2) * (BANNER[1] + 2), *BANNER)
 
     for scale in SCALES:
         sheet = Image.new("RGBA", (SHEET[0] * scale, SHEET[1] * scale), (0, 0, 0, 0))

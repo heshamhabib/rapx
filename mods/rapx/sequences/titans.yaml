@@ -111,3 +111,73 @@ kong:
 	px-icon:
 		Filename: ra|bits/hd/icons/kong-icon.png
 		Scale: 0.5
+
+# Transformers (rules/titans.yaml ^Transformer): rendered by artsrc/units/meshes/render_transformer.py from the models'
+# own clips, 16 facings at the titans' density (Scale 0.4667). The robot body plays both transformations.
+opti:
+	# Vehicle mode (vehicle_idle01 loop): drives and, for Starscream, flies
+	vehicle:
+		Filename: ra|bits/hd/units/titans/opti-vehicle.png
+		Facings: 16
+		Length: 4
+		Tick: 120
+		UseClassicFacings: False
+		Scale: 0.4667
+	# Vehicle -> robot: 10 x 200 ms = PxTransformer ToRobotTicks 50
+	torobot:
+		Filename: ra|bits/hd/units/titans/opti-torobot.png
+		Facings: 16
+		Length: 10
+		Tick: 200
+		UseClassicFacings: False
+		Scale: 0.4667
+	# Robot -> vehicle: 6 x 167 ms = ToVehicleTicks 25
+	tovehicle:
+		Filename: ra|bits/hd/units/titans/opti-tovehicle.png
+		Facings: 16
+		Length: 6
+		Tick: 167
+		UseClassicFacings: False
+		Scale: 0.4667
+	idle:
+		Filename: ra|bits/hd/units/titans/opti-idle.png
+		Facings: 16
+		Length: 8
+		Tick: 200
+		UseClassicFacings: False
+		Scale: 0.4667
+	# Ranged attack (attack_long01): the shot leaves around frame 3 (FireDelay 6-10)
+	shoot:
+		Filename: ra|bits/hd/units/titans/opti-shoot.png
+		Facings: 16
+		Length: 8
+		Tick: 90
+		UseClassicFacings: False
+		Scale: 0.4667
+	# Melee blow (smash)
+	smash:
+		Filename: ra|bits/hd/units/titans/opti-smash.png
+		Facings: 16
+		Length: 8
+		Tick: 100
+		UseClassicFacings: False
+		Scale: 0.4667
+	# Robot on foot (the model's dash run cycle, looped)
+	walk:
+		Filename: ra|bits/hd/units/titans/opti-walk.png
+		Facings: 16
+		Length: 8
+		Tick: 70
+		UseClassicFacings: False
+		Scale: 0.4667
+	die:
+		Filename: ra|bits/hd/units/titans/opti-die.png
+		Length: 8
+		Tick: 150
+		Scale: 0.4667
+	icon:
+		Filename: ra|bits/hd/units/titans/opti-icon.png
+	# Catalogue / tile cameo (artsrc/px-cameos/generate.py from assets/units/renders/opti.png)
+	px-icon:
+		Filename: ra|bits/hd/icons/opti-icon.png
+		Scale: 0.5

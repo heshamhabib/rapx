@@ -1191,6 +1191,39 @@ actor-elph =
 
 notification-titan-lost = Our titan has fallen.
 
+actor-opti =
+    .name = Optimus Prime
+    .description =
+    Leader of the Autobots. Picked in the lobby: one per player, cannot be rebuilt.
+    Drives as a semi truck; deploy (F) to transform into a robot and fight.
+    Twelve-rocket barrages at range, energon axe up close.
+      Strong vs everything on the ground
+
+actor-megt =
+    .name = Megatron
+    .description =
+    Leader of the Decepticons. Picked in the lobby: one per player, cannot be rebuilt.
+    Rolls in as a tank and transforms into a robot to fight.
+    Fusion cannon blasts a wide area, mace up close.
+      Strong vs everything on the ground
+
+actor-bbee =
+    .name = Bumblebee
+    .description =
+    The Autobot scout. Picked in the lobby: one per player, cannot be rebuilt.
+    The fastest titan: a sports car that transforms into a robot to fight.
+    Twin blasters hit ground targets and aircraft.
+      Strong vs vehicles and aircraft
+
+actor-scrm =
+    .name = Starscream
+    .description =
+    The Decepticon air commander. Picked in the lobby: one per player, cannot be rebuilt.
+    Flies as a jet, over the sea and cliffs, and lands to transform into a robot.
+    Null rays hit ground targets and aircraft, even from the air.
+      Strong vs vehicles and aircraft
+
+
 actor-godz =
     .name = Godzilla
     .description =

@@ -176,3 +176,199 @@ TitanFall:
 		Duration: 20
 		Intensity: 4
 		Multiplier: 1,1
+
+# ---- Transformers (rules/titans.yaml ^Transformer). Sounds: artsrc/audio/make_transformer_sounds.py.
+
+# Energy bolts: a short glowing beam per shot (PxGlowLaser), a small filmed blast where it lands
+^TransformerBolt:
+	MinRange: 2c0
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: PxGlowLaser
+		Width: 70
+		GlowScale: 5
+		Duration: 9
+		Filaments: 1
+		MuzzleFlare: 320
+		ImpactFlare: 520
+		ZOffset: 2048
+	Warhead@1Dam: SpreadDamage
+		Spread: 0c512
+		Falloff: 100, 50, 20
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Heavy: 100
+			Concrete: 80
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: PxExplosion
+		Video: cannon-1, cannon-2
+		Size: 1.0
+		ValidTargets: Ground, Water, GroundActor, WaterActor, Trees
+
+# Megatron: one slow, heavy fusion-cannon shot that blasts a wide area
+FusionCannon:
+	Inherits: ^TransformerBolt
+	ReloadDelay: 90
+	Range: 10c0
+	Report: ra|audio/titans/transformer-cannon.ogg
+	Projectile: PxGlowLaser
+		Width: 160
+		GlowScale: 6
+		Duration: 16
+		CoreColor: F6E8FF
+		Color: B05AFF
+		GlowColor: 8C28FF70
+		MuzzleFlare: 700
+		ImpactFlare: 1200
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c0
+		Damage: 55000
+		Falloff: 100, 60, 25
+	Warhead@2Eff: PxExplosion
+		Video: bomb-1, bomb-2
+		Size: 1.8
+		ImpactSounds: ra|audio/sfx/kaboom22.ogg
+	Warhead@Smu: LeaveSmudge
+		SmudgeType: Scorch
+		ValidTargets: Ground, Vehicle, Infantry
+
+# Bumblebee: quick twin blasts that hit aircraft too
+StingerBlaster:
+	Inherits: ^TransformerBolt
+	ReloadDelay: 30
+	Burst: 2
+	BurstDelays: 5
+	Range: 7c0
+	MinRange: 1c512
+	ValidTargets: Ground, Water, GroundActor, WaterActor, AirborneActor
+	Report: ra|audio/titans/transformer-blast.ogg
+	Projectile: PxGlowLaser
+		Width: 56
+		CoreColor: FFF8E0
+		Color: FFC828
+		GlowColor: FFA00064
+	Warhead@1Dam: SpreadDamage
+		Damage: 9000
+		ValidTargets: GroundActor, WaterActor, AirborneActor
+	Warhead@2Eff: PxExplosion
+		AirVideo: airburst-1, airburst-2
+		ValidTargets: Ground, Water, Air, GroundActor, WaterActor, AirborneActor, Trees
+
+# Starscream: null rays, from the air (jet mode) or the ground, at ground targets and aircraft alike
+NullRay:
+	Inherits: ^TransformerBolt
+	ReloadDelay: 40
+	Burst: 2
+	BurstDelays: 6
+	Range: 9c0
+	MinRange: 1c512
+	ValidTargets: Ground, Water, GroundActor, WaterActor, AirborneActor
+	Report: ra|audio/titans/transformer-blast.ogg
+	Projectile: PxGlowLaser
+		CoreColor: FFF0FF
+		Color: E04AFF
+		GlowColor: B428FF64
+	Warhead@1Dam: SpreadDamage
+		Damage: 15000
+		ValidTargets: GroundActor, WaterActor, AirborneActor
+	Warhead@2Eff: PxExplosion
+		AirVideo: airburst-1, airburst-2
+		ValidTargets: Ground, Water, Air, GroundActor, WaterActor, AirborneActor, Trees
+
+# Melee blows for anything that gets within reach
+^TransformerMelee:
+	Range: 2c0
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Report: ra|audio/titans/titan-smash.ogg
+	Projectile: InstantHit
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c0
+		Falloff: 100, 50, 20
+		ValidTargets: GroundActor, WaterActor
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: PxExplosion
+		Video: dirt-1, dirt-2
+		Size: 1.3
+		ValidTargets: Ground, GroundActor, Water, WaterActor
+
+EnergonAxe:
+	Inherits: ^TransformerMelee
+	ReloadDelay: 50
+	Warhead@1Dam: SpreadDamage
+		Damage: 40000
+
+MegatronMace:
+	Inherits: ^TransformerMelee
+	ReloadDelay: 60
+	Warhead@1Dam: SpreadDamage
+		Damage: 50000
+	Warhead@2Eff: PxExplosion
+		Size: 1.6
+
+BumblebeePunch:
+	Inherits: ^TransformerMelee
+	ReloadDelay: 35
+	Warhead@1Dam: SpreadDamage
+		Damage: 26000
+
+StarscreamSlash:
+	Inherits: ^TransformerMelee
+	ReloadDelay: 40
+	Warhead@1Dam: SpreadDamage
+		Damage: 30000
+
+# A transformer destroyed: it blows apart, the ground shakes
+TransformerDeath:
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c512
+		Damage: 30000
+		Falloff: 100, 50, 0
+		ValidTargets: GroundActor, WaterActor
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: PxExplosion
+		Video: vehicle-1, vehicle-2
+		Size: 2.6
+		ImpactSounds: ra|audio/sfx/kaboom25.ogg
+		ValidTargets: Ground, GroundActor, Water, WaterActor
+	Warhead@3Eff: PxExplosion
+		Video: building-1, building-2
+		Size: 1.8
+		Delay: 10
+		ValidTargets: Ground, GroundActor, Water, WaterActor
+	Warhead@Shake: ShakeScreen
+		Duration: 15
+		Intensity: 3
+		Multiplier: 1,1
+
+# Optimus Prime: a rocket barrage from both shoulder pods. The HIMAX rocket (USA GMLRS model, launch blasts), at titan
+# strength: twelve rockets a salvo, a heavy blast each, nearly full damage against armour
+OptimusRockets:
+	Inherits: ^PxGmlrs
+	ReloadDelay: 110
+	Range: 12c0
+	MinRange: 2c512
+	Burst: 12
+	BurstDelays: 3
+	Projectile: PxRocket
+		Sequence: gmlrs_us
+		Speed: 260
+		Inaccuracy: 1c0
+		SmokeColor: EBEBE6
+		TrailSize: 0.9
+		FlameColor: FFC860
+	Warhead@1Dam: SpreadDamage
+		Spread: 512
+		Damage: 9000
+		Versus:
+			None: 100
+			Wood: 100
+			Tree: 75
+			Light: 100
+			Heavy: 90
+			Concrete: 90
+	Warhead@3Eff: PxExplosion
+		Video: heavy-missile-1, heavy-missile-2
+		Style: Precision
+		Size: 1.5

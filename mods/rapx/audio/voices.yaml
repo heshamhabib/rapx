@@ -179,3 +179,14 @@ KongVoice:
 		Attack: kong-roar1,kong-chest
 		Action: kong-roar2
 		Die: kong-die
+
+# Optimus Prime (rules/titans.yaml OPTI): an original voice made by artsrc/audio/make_optimus_voice.py
+OptimusVoice:
+	DefaultVariant: .ogg
+	DefaultPrefix: ra|audio/titans/
+	Voices:
+		Select: opti-select1,opti-select2,opti-select3
+		Move: opti-move1,opti-move2,opti-move3
+		Attack: opti-attack1,opti-attack2,opti-attack3
+		Action: opti-transform
+		Die: opti-die

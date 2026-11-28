@@ -8,23 +8,40 @@ World:
 		Titans:
 			godzilla: godz
 			kong: kong
+			# optimus: opti   (hidden for now, user 2026-11-28: not in the lobby's TITAN list or the catalogue)
 		Names:
 			godzilla: Godzilla
 			kong: King Kong
+			optimus: Optimus Prime
+			megatron: Megatron
+			bumblebee: Bumblebee
+			starscream: Starscream
 		# The lobby's TITAN box and "Choose your titan" cards (art: artsrc/px-ui/make_titan_art.py)
 		Subtitles:
 			godzilla: Atomic titan
 			kong: Ape titan
+			optimus: Truck · robot
+			megatron: Tank · robot
+			bumblebee: Car · robot
+			starscream: Jet · robot
 			none: No titan
 			random: Surprise
 		Specials:
 			godzilla: Atomic breath hits aircraft too\nSwims the seas · 1,000,000 HP
 			kong: Hammer blows · hurls boulders\nLeaps to swat jets · 850,000 HP
+			optimus: Deploy to transform: truck or robot\nRocket barrage · energon axe · 700,000 HP
+			megatron: Rolls in as a tank, stands to fight\nFusion cannon · mace · 750,000 HP
+			bumblebee: The fastest: a sports car\nBlasters hit aircraft too · 450,000 HP
+			starscream: Flies as a jet, even over the sea\nNull rays hit aircraft too · 500,000 HP
 			none: No giant for this player
 			random: Picked when the game starts
 		Colors:
 			godzilla: FF3CC8
 			kong: FF9632
+			optimus: 4A8CFF
+			megatron: B06CFF
+			bumblebee: FFC828
+			starscream: FF4A3C
 			none: 6E6F78
 			random: FF8CAA
 	# Kong: any land, nothing stops him but cliffs and water
@@ -42,6 +59,23 @@ World:
 			Tree: 60
 	# Godzilla: the same on land, and he swims through rivers and the sea, a little faster than he walks (crushing
 	# the ships in his way)
+	# Starscream in jet mode: over anything a building does not stand on (sea, rivers, cliffs, forest)
+	Locomotor@TITANFLY:
+		Name: titanfly
+		Crushes: crate
+		TerrainSpeeds:
+			Clear: 100
+			Rough: 100
+			Road: 100
+			Bridge: 100
+			Ore: 100
+			Gems: 100
+			Beach: 100
+			Tree: 100
+			Water: 100
+			River: 100
+			Rock: 100
+			Wall: 100
 	Locomotor@TITANSWIM:
 		Name: titanswim
 		Crushes: wall, heavywall, infantry, mine, crate, titan
@@ -244,3 +278,105 @@ KONG:
 		Image: kong
 	Voiced:
 		VoiceSet: KongVoice
+
+# Transformers: a vehicle that drives and a robot that fights (PxTransformer). Deploy (F) transforms either way (to the
+# robot 2 s, to the vehicle 1 s, standing still). The robot runs at 80% of the vehicle's speed; a vehicle sent to attack
+# drives into range, transforms, then fires. They only fire as robots.
+# Models: "Transformers Alliance ..." by orangesauceu, CC-BY-4.0 (mods/rapx/CREDITS).
+# Art: artsrc/units/meshes/render_transformer.py; sounds: artsrc/audio/make_transformer_sounds.py.
+^Transformer:
+	Inherits: ^Titan
+	-Voiced:
+	Mobile:
+		Locomotor: titan
+		TurnSpeed: 28
+		PauseOnCondition: transforming
+	# Fires only as a robot. The attack trait pauses, not the armaments: with every armament paused the engine
+	# would drop the attack order instead of keeping it until he has transformed.
+	PxAttackTitan:
+		FacingTolerance: 40
+		Armaments: primary, secondary
+		PauseOnCondition: !robot || transforming
+		-Voice:
+	AttackMove:
+		-Voice:
+	PxTransformer:
+		ToRobotTicks: 50
+		ToVehicleTicks: 25
+		TransformSounds: ra|audio/titans/transform1.ogg, ra|audio/titans/transform2.ogg
+	# Vehicle mode shows the vehicle; the robot body shows the robot and plays both transformations
+	WithFacingSpriteBody@VEHICLE:
+		Name: vehicle
+		Sequence: vehicle
+		RequiresCondition: !robot
+	WithFacingSpriteBody:
+		RequiresCondition: robot
+	AmbientSound@ENGINE:
+		SoundFiles: ra|audio/titans/transformer-drive.ogg
+		RequiresCondition: !robot && walking
+	# On foot: the run cycle at 80% of the vehicle's speed, footsteps. Only while he is the robot: the robot body has no animation until
+	# it is first shown, and WithMoveAnimation reads it as soon as it is enabled (a truck at spawn crashed the game)
+	WithMoveAnimation:
+		MoveSequence: walk
+		RequiresCondition: robot
+	SpeedMultiplier@ROBOT:
+		Modifier: 80
+		RequiresCondition: robot
+	GrantConditionOnMovement@WALK:
+		Condition: walking
+	AmbientSound@STEPS:
+		SoundFiles: ra|audio/titans/titan-steps.ogg
+		RequiresCondition: robot && walking
+	WithAttackAnimation@SHOOT:
+		Sequence: shoot
+	WithAttackAnimation@SMASH:
+		Armament: secondary
+		Sequence: smash
+	HitShape:
+		Type: Circle
+			Radius: 1c0
+	FireWarheadsOnDeath:
+		Weapon: TransformerDeath
+		EmptyWeapon: TransformerDeath
+	Selectable:
+		Bounds: 2560, 2560, 0, -768
+		DecorationBounds: 2816, 3328, 0, -1152
+
+OPTI:
+	Inherits: ^Transformer
+	Tooltip:
+		Name: actor-opti.name
+	# Hidden for now (user 2026-11-28): no Buildable, so not in Extras > Catalogue either
+	-Buildable:
+	Health:
+		HP: 700000
+	Mobile:
+		Speed: 110
+	# Rocket barrage from the shoulder pods
+	Armament@PRIMARY:
+		Weapon: OptimusRockets
+		LocalOffset: 200,-500,2200, 200,500,2200
+		FireDelay: 8
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: EnergonAxe
+		FireDelay: 10
+	# Fires the barrage from his standing pose (no attack pose); the axe swing stays
+	-WithAttackAnimation@SHOOT:
+	RenderSprites:
+		Image: opti
+	# His own voice (artsrc/audio/make_optimus_voice.py) and the film-style transformation sounds
+	Voiced:
+		VoiceSet: OptimusVoice
+	# His last words as he falls (the Die line)
+	DeathSounds:
+	Mobile:
+		Voice: Move
+	PxAttackTitan:
+		Voice: Attack
+	AttackMove:
+		Voice: Attack
+	PxTransformer:
+		ToRobotSounds: ra|audio/titans/transform-robot1.ogg, ra|audio/titans/transform-robot2.ogg
+		ToVehicleSounds: ra|audio/titans/transform-vehicle1.ogg, ra|audio/titans/transform-vehicle2.ogg
+

@@ -1,0 +1,289 @@
+# Parked until their sprites are rendered (user tests Optimus first). Restore each block into the file it names.
+
+### rules
+
+MEGT:
+	Inherits: ^Transformer
+	Tooltip:
+		Name: actor-megt.name
+	Buildable:
+		Description: actor-megt.description
+	Health:
+		HP: 750000
+	Mobile:
+		Speed: 90
+	Armament@PRIMARY:
+		Weapon: FusionCannon
+		LocalOffset: 900,400,1500
+		FireDelay: 10
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: MegatronMace
+		FireDelay: 12
+	RenderSprites:
+		Image: megt
+
+### rules
+
+BBEE:
+	Inherits: ^Transformer
+	Tooltip:
+		Name: actor-bbee.name
+	Buildable:
+		Description: actor-bbee.description
+	Health:
+		HP: 450000
+	Mobile:
+		Speed: 140
+		TurnSpeed: 36
+	PxAttackTitan:
+		FacingTolerance: 64
+	Armament@PRIMARY:
+		Weapon: StingerBlaster
+		LocalOffset: 700,300,1100
+		FireDelay: 6
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: BumblebeePunch
+		FireDelay: 8
+	RenderSprites:
+		Image: bbee
+
+### rules
+
+# Starscream flies in jet mode (locomotor titanfly, the sprite drawn at altitude with its shadow on the ground) and
+# lands to transform only on open ground; over the sea or cliffs he stays a jet and his null rays fire from the air.
+SCRM:
+	Inherits: ^Transformer
+	Tooltip:
+		Name: actor-scrm.name
+	Buildable:
+		Description: actor-scrm.description
+	Health:
+		HP: 500000
+	Mobile:
+		Locomotor: titanfly
+		Speed: 170
+		TurnSpeed: 32
+	PxTransformer:
+		RobotTerrainTypes: Clear, Rough, Road, Bridge, Ore, Gems, Beach
+	PxAttackTitan:
+		FacingTolerance: 64
+		PauseOnCondition: transforming
+	Armament@PRIMARY:
+		Weapon: NullRay
+		LocalOffset: 800,300,1300
+		FireDelay: 6
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: StarscreamSlash
+		FireDelay: 8
+		PauseOnCondition: !robot
+	AmbientSound@ENGINE:
+		SoundFiles: ra|audio/titans/transformer-jet.ogg
+	RenderSprites:
+		Image: scrm
+
+### spawner
+			megatron: megt
+
+### spawner
+			bumblebee: bbee
+
+### spawner
+			starscream: scrm
+
+### sequences
+
+megt:
+	vehicle:
+		Filename: ra|bits/hd/units/titans/megt-vehicle.png
+		Facings: 16
+		Length: 4
+		Tick: 120
+		UseClassicFacings: False
+		Scale: 0.4667
+	torobot:
+		Filename: ra|bits/hd/units/titans/megt-torobot.png
+		Facings: 16
+		Length: 10
+		Tick: 200
+		UseClassicFacings: False
+		Scale: 0.4667
+	tovehicle:
+		Filename: ra|bits/hd/units/titans/megt-tovehicle.png
+		Facings: 16
+		Length: 6
+		Tick: 167
+		UseClassicFacings: False
+		Scale: 0.4667
+	idle:
+		Filename: ra|bits/hd/units/titans/megt-idle.png
+		Facings: 16
+		Length: 8
+		Tick: 200
+		UseClassicFacings: False
+		Scale: 0.4667
+	shoot:
+		Filename: ra|bits/hd/units/titans/megt-shoot.png
+		Facings: 16
+		Length: 8
+		Tick: 90
+		UseClassicFacings: False
+		Scale: 0.4667
+	smash:
+		Filename: ra|bits/hd/units/titans/megt-smash.png
+		Facings: 16
+		Length: 8
+		Tick: 100
+		UseClassicFacings: False
+		Scale: 0.4667
+	# Robot on foot (the model's dash run cycle, looped)
+	walk:
+		Filename: ra|bits/hd/units/titans/megt-walk.png
+		Facings: 16
+		Length: 8
+		Tick: 70
+		UseClassicFacings: False
+		Scale: 0.4667
+	die:
+		Filename: ra|bits/hd/units/titans/megt-die.png
+		Length: 8
+		Tick: 150
+		Scale: 0.4667
+	icon:
+		Filename: ra|bits/hd/units/titans/megt-icon.png
+	# Catalogue / tile cameo (artsrc/px-cameos/generate.py from assets/units/renders/megt.png)
+	px-icon:
+		Filename: ra|bits/hd/icons/megt-icon.png
+		Scale: 0.5
+
+### sequences
+
+bbee:
+	vehicle:
+		Filename: ra|bits/hd/units/titans/bbee-vehicle.png
+		Facings: 16
+		Length: 4
+		Tick: 120
+		UseClassicFacings: False
+		Scale: 0.4667
+	torobot:
+		Filename: ra|bits/hd/units/titans/bbee-torobot.png
+		Facings: 16
+		Length: 10
+		Tick: 200
+		UseClassicFacings: False
+		Scale: 0.4667
+	tovehicle:
+		Filename: ra|bits/hd/units/titans/bbee-tovehicle.png
+		Facings: 16
+		Length: 6
+		Tick: 167
+		UseClassicFacings: False
+		Scale: 0.4667
+	idle:
+		Filename: ra|bits/hd/units/titans/bbee-idle.png
+		Facings: 16
+		Length: 8
+		Tick: 200
+		UseClassicFacings: False
+		Scale: 0.4667
+	shoot:
+		Filename: ra|bits/hd/units/titans/bbee-shoot.png
+		Facings: 16
+		Length: 8
+		Tick: 90
+		UseClassicFacings: False
+		Scale: 0.4667
+	smash:
+		Filename: ra|bits/hd/units/titans/bbee-smash.png
+		Facings: 16
+		Length: 8
+		Tick: 100
+		UseClassicFacings: False
+		Scale: 0.4667
+	# Robot on foot (the model's dash run cycle, looped)
+	walk:
+		Filename: ra|bits/hd/units/titans/bbee-walk.png
+		Facings: 16
+		Length: 8
+		Tick: 70
+		UseClassicFacings: False
+		Scale: 0.4667
+	die:
+		Filename: ra|bits/hd/units/titans/bbee-die.png
+		Length: 8
+		Tick: 150
+		Scale: 0.4667
+	icon:
+		Filename: ra|bits/hd/units/titans/bbee-icon.png
+	# Catalogue / tile cameo (artsrc/px-cameos/generate.py from assets/units/renders/bbee.png)
+	px-icon:
+		Filename: ra|bits/hd/icons/bbee-icon.png
+		Scale: 0.5
+
+### sequences
+
+scrm:
+	vehicle:
+		Filename: ra|bits/hd/units/titans/scrm-vehicle.png
+		Facings: 16
+		Length: 4
+		Tick: 120
+		UseClassicFacings: False
+		Scale: 0.4667
+	torobot:
+		Filename: ra|bits/hd/units/titans/scrm-torobot.png
+		Facings: 16
+		Length: 10
+		Tick: 200
+		UseClassicFacings: False
+		Scale: 0.4667
+	tovehicle:
+		Filename: ra|bits/hd/units/titans/scrm-tovehicle.png
+		Facings: 16
+		Length: 6
+		Tick: 167
+		UseClassicFacings: False
+		Scale: 0.4667
+	idle:
+		Filename: ra|bits/hd/units/titans/scrm-idle.png
+		Facings: 16
+		Length: 8
+		Tick: 200
+		UseClassicFacings: False
+		Scale: 0.4667
+	shoot:
+		Filename: ra|bits/hd/units/titans/scrm-shoot.png
+		Facings: 16
+		Length: 8
+		Tick: 90
+		UseClassicFacings: False
+		Scale: 0.4667
+	smash:
+		Filename: ra|bits/hd/units/titans/scrm-smash.png
+		Facings: 16
+		Length: 8
+		Tick: 100
+		UseClassicFacings: False
+		Scale: 0.4667
+	# Robot on foot (the model's dash run cycle, looped)
+	walk:
+		Filename: ra|bits/hd/units/titans/scrm-walk.png
+		Facings: 16
+		Length: 8
+		Tick: 70
+		UseClassicFacings: False
+		Scale: 0.4667
+	die:
+		Filename: ra|bits/hd/units/titans/scrm-die.png
+		Length: 8
+		Tick: 150
+		Scale: 0.4667
+	icon:
+		Filename: ra|bits/hd/units/titans/scrm-icon.png
+	# Catalogue / tile cameo (artsrc/px-cameos/generate.py from assets/units/renders/scrm.png)
+	px-icon:
+		Filename: ra|bits/hd/icons/scrm-icon.png
+		Scale: 0.5
