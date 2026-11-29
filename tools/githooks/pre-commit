@@ -1,0 +1,30 @@
+#!/bin/sh
+# Bumps the patch number of the mod version (mods/rapx/mod.yaml "Version: 0.1.N-pilot") on every commit, so the main
+# menu version plate counts up. The new number is the last commit's + 1 (a cancelled commit does not skip one), and
+# only the Version line of the staged mod.yaml changes (other unstaged edits to it stay out of the commit).
+# Installed by tools/install-git-hooks.sh.
+set -e
+FILE=mods/rapx/mod.yaml
+
+current() { sed -n 's/^[[:space:]]*Version:[[:space:]]*//p' | head -n 1 | tr -d '\r'; }
+
+base=$(git show "HEAD:$FILE" 2>/dev/null | current)
+[ -n "$base" ] || base=$(git show ":$FILE" | current)
+core=${base%%-*}
+suffix=${base#"$core"}
+major=$(echo "$core" | cut -d. -f1)
+minor=$(echo "$core" | cut -d. -f2)
+patch=$(echo "$core" | cut -d. -f3)
+case "$patch" in ''|*[!0-9]*) echo "pre-commit: cannot read the version '$base' in $FILE; not bumped" >&2; exit 0 ;; esac
+next="$major.$minor.$((patch + 1))$suffix"
+
+bump() { sed "s/^\([[:space:]]*Version:[[:space:]]*\).*/\1$next/"; }
+
+# The staged copy, then the working copy (same line only)
+blob=$(git show ":$FILE" | bump | git hash-object -w --stdin)
+mode=$(git ls-files -s "$FILE" | cut -d' ' -f1)
+git update-index --cacheinfo "${mode:-100644},$blob,$FILE"
+tmp=$(mktemp)
+bump < "$FILE" > "$tmp" && cat "$tmp" > "$FILE"
+rm -f "$tmp"
+echo "pre-commit: mod version $base -> $next"

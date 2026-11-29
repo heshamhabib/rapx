@@ -6,10 +6,12 @@ px-titans:
 	Regions:
 		portrait-godzilla: 0, 0, 72, 48
 		portrait-kong: 0, 50, 72, 48
-		portrait-optimus: 0, 100, 72, 48
-		portrait-none: 0, 150, 72, 48
-		portrait-random: 0, 200, 72, 48
-		col-titan: 0, 250, 16, 16
-		banner-godzilla: 76, 0, 296, 120
-		banner-kong: 376, 0, 296, 120
-		banner-optimus: 76, 122, 296, 120
+		portrait-mecharex: 0, 100, 72, 48
+		portrait-optimus: 0, 150, 72, 48
+		portrait-none: 0, 200, 72, 48
+		portrait-random: 0, 250, 72, 48
+		col-titan: 0, 300, 16, 16
+		card-godzilla: 76, 0, 232, 340
+		card-kong: 310, 0, 232, 340
+		card-mecharex: 544, 0, 232, 340
+		card-optimus: 778, 0, 232, 340

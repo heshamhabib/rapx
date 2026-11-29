@@ -203,5 +203,152 @@ def kong():
         tail=KONG_TAIL)
 
 
+# MechaRex: a robotic T-rex. The animal is the classic film-dinosaur recipe (an elephant trumpet slowed far down over a
+# crocodile bellow and a tiger roar), then robotize() makes it a machine: ring modulation against a low sine (the
+# buzzing metal voice), a short comb echo (a throat of sheet steel), bit crushing and a slow flanger. Servo whines,
+# hydraulic hisses and clanking metal are synthesised on top.
+MREX_TAIL = ("acompressor=threshold=0.12:ratio=4:attack=6:release=220:makeup=2,"
+             "equalizer=f=80:t=q:w=0.9:g=5,equalizer=f=2200:t=q:w=1.2:g=3,"
+             "aecho=0.85:0.7:90|230|480:0.4|0.25|0.12,highpass=f=24")
+
+
+def robotize(inputs, chains, ring=58, wet=0.55, bits=9, seconds=None):
+    """Layers the animal voice (inputs + one chain each), then the machine treatment; returns a temp wav path."""
+    args = ["ffmpeg", "-loglevel", "error", "-y"]
+    for i in inputs:
+        args += ["-i", i]
+    n = len(inputs)
+    parts = [f"[{k}:a]aformat=channel_layouts=mono,aresample={SR},{c}[v{k}]" for k, c in enumerate(chains)]
+    graph = (";".join(parts) + ";" + "".join(f"[v{k}]" for k in range(n)) +
+             f"amix=inputs={n}:normalize=0:duration=longest,asplit=2[dry][toring];"
+             f"sine=f={ring}:sample_rate={SR}[car];[toring][car]amultiply,volume=2.2[rm];"
+             f"[dry][rm]amix=inputs=2:weights='{1 - wet} {wet}':normalize=0:duration=first,"
+             f"aecho=0.9:0.85:4|7|11:0.5|0.4|0.3,"
+             f"acrusher=bits={bits}:mode=log:aa=0.6:mix=0.45,"
+             f"flanger=delay=2:depth=3:speed=0.4:regen=40,asoftclip=type=tanh[out]")
+    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+        wav = tmp.name
+    cmd = args + ["-filter_complex", graph, "-map", "[out]", "-ac", "1", "-ar", str(SR)]
+    if seconds:
+        cmd += ["-t", str(seconds)]
+    subprocess.run(cmd + [wav], check=True)
+    return wav
+
+
+def servo(f0, f1, d, amp=0.25, delay=0):
+    """A motor whine sweeping f0 -> f1 Hz with a buzzy second harmonic (lavfi input + its chain)."""
+    k = (f1 - f0) / (2 * d)
+    phase = f"2*PI*({f0}*t+{k:.2f}*t*t)"
+    return (f"lavfi:aevalsrc='{amp}*(sin({phase})+0.4*sin(2*{phase})+0.15*sin(3*{phase}))*min(1,t*12)':d={d}:s={SR}",
+            f"tremolo=f=38:d=0.3,afade=t=out:st={d * 0.6:.2f}:d={d * 0.4:.2f},adelay={int(delay * 1000)}")
+
+
+def hiss(d, delay=0, amp=0.5):
+    """A hydraulic release: filtered white noise that bursts and dies away."""
+    return (f"lavfi:anoisesrc=d={d}:c=white:a={amp}:r={SR}",
+            f"highpass=f=2500,lowpass=f=9000,afade=t=in:d=0.03,afade=t=out:st=0.05:d={d - 0.05:.2f},adelay={int(delay * 1000)}")
+
+
+def clang(t0, freqs=(173, 251, 389, 547, 811), decay=5, amp=0.6):
+    """Struck heavy metal: inharmonic partials decaying at time t0 (an aevalsrc expression)."""
+    return "+".join(f"{amp / (i + 1) ** 0.6:.3f}*sin(2*PI*{f}*(t-{t0}))*exp(-{decay * (1 + 0.4 * i):.2f}*(t-{t0}))*gte(t,{t0})"
+                    for i, f in enumerate(freqs))
+
+
+def mrex():
+    trumpet = [src(f"elephant/eleph-trumpet{i}.ogg") for i in (1, 2, 3)]
+    bellow = [src(f"croc/croc-bellow{i}.ogg") for i in (1, 2)]
+    growl = [src(f"croc/croc-growl{i}.ogg") for i in (1, 2)]
+    rumble = src("elephant/eleph-rumble1.ogg")
+    tiger, lion = fs(410343), fs(469123)
+    sub = lambda d, f0=40: (f"lavfi:aevalsrc='sin(2*PI*{f0}*t)*min(1,t*5)*exp(-0.7*t)':d={d}:s={SR}", "volume=1.0")
+    temps = []
+
+    def roar(name, layers, ring, extras, seconds):
+        v = robotize([l[0] for l in layers], [l[1] for l in layers], ring=ring, seconds=seconds)
+        temps.append(v)
+        mix(name, [v] + [e[0] for e in extras], ["volume=1.0"] + [e[1] for e in extras], tail=MREX_TAIL, seconds=seconds)
+
+    # Roars: servos spin up and the jaw hydraulics vent, then the metal bellow
+    roar("mrex-roar1",
+         [(trumpet[0], f"{start()},{down(0.58)},volume=1.2"), (bellow[0], f"{start()},{down(0.5)},volume=1.0"),
+          (tiger, f"{start()},{down(0.66)},atrim=0:3.4,volume=0.8")],
+         56, [servo(300, 1100, 0.6), hiss(0.7, 0.15), sub(3.6)], 4.0)
+    roar("mrex-roar2",
+         [(trumpet[2], f"{start()},{down(0.55)},volume=1.2"), (bellow[1], f"{start()},{down(0.48)},volume=1.0"),
+          (lion, f"{start()},{down(0.7)},atrim=0:3.4,volume=0.8")],
+         48, [servo(250, 900, 0.5), hiss(0.6, 0.1), sub(3.8, 36)], 4.0)
+    # A short snarl with a digital chirp (select)
+    roar("mrex-roar3",
+         [(growl[0], f"{start()},{down(0.6)},atrim=0:1.8,volume=1.4"), (trumpet[1], f"{start()},{down(0.62)},atrim=0:1.6,volume=0.7")],
+         64, [servo(900, 1500, 0.25, 0.18), (f"lavfi:aevalsrc='0.15*sin(2*PI*1760*t)*lt(t,0.07)+0.15*sin(2*PI*2350*t)*gte(t,0.1)*lt(t,0.17)':d=0.2:s={SR}", "volume=1.0"),
+              sub(1.9, 48)], 2.2)
+
+    # Death: a long failing roar while the power dies (a whine falling from 900 Hz to nothing), sparks crackle,
+    # then the steel body crashes down
+    v = robotize([trumpet[1], rumble], [f"{start()},{down(0.42)},afade=t=out:st=2:d=2.5", f"{down(0.5)},volume=1.2"], ring=40, seconds=5)
+    temps.append(v)
+    sparks = "+".join(f"exp(-160*(t-{t:.2f}))*gte(t,{t:.2f})" for t in (0.9, 1.15, 1.3, 1.8, 2.05, 2.6, 2.7, 3.1))
+    mix("mrex-die",
+        [v, f"lavfi:aevalsrc='0.3*sin(2*PI*(900*t-95*t*t))*gte(9.4-t*2,0)*(1-t/4.8)':d=4.7:s={SR}",
+         f"lavfi:aevalsrc='(random(0)*2-1)*({sparks})':d=3.5:s={SR}",
+         f"lavfi:aevalsrc='{clang(3.9, decay=2.5, amp=0.9)}':d=6.5:s={SR}", f"lavfi:anoisesrc=d=2.5:c=brown:a=0.9:r={SR}"],
+        ["volume=1.0", "volume=0.9", "highpass=f=2000,volume=1.2",
+         "volume=1.2", "adelay=3900,lowpass=f=180,volume=1.6,afade=t=out:st=3.9:d=2.4"],
+        tail=MREX_TAIL, seconds=6.5)
+
+    # Red beam (PxAttackPrepareSound, FireDelay 30 = 1.2 s): turbines spool up, the hum pulses faster and the plates
+    # crackle; then the beam: a screaming, ring-modulated roar of energy with a sizzle and a sub punch
+    clicks = "+".join(f"exp(-80*(t-{1.2 * (1 - (1 - k / 12) ** 1.6):.3f}))*gte(t,{1.2 * (1 - (1 - k / 12) ** 1.6):.3f})*{0.3 + 0.06 * k:.2f}"
+                      for k in range(12))
+    v = robotize([bellow[0], trumpet[0]], [f"{start()},{down(0.62)},atrim=0:2.4,volume=1.0", f"{start()},{down(0.7)},atrim=0:2.4,volume=0.8"],
+                 ring=180, wet=0.7, bits=7, seconds=2.4)
+    temps.append(v)
+    mix("mrex-beam",
+        [f"lavfi:aevalsrc='0.35*(sin(2*PI*(150*t+700*t*t))+0.5*sin(4*PI*(150*t+700*t*t)))*t/1.2':d=1.22:s={SR}",
+         f"lavfi:aevalsrc='0.7*sin(2*PI*50*t)*(0.3+0.7*t/1.2)*(0.6+0.4*sin(2*PI*(6*t+9*t*t)))':d=1.22:s={SR}",
+         f"lavfi:aevalsrc='(random(0)*2-1)*({clicks})':d=1.22:s={SR}",
+         v, f"lavfi:anoisesrc=d=2.4:c=pink:a=0.8:r={SR}", f"lavfi:anoisesrc=d=2.4:c=white:a=0.5:r={SR}",
+         f"lavfi:aevalsrc='sin(2*PI*36*t)*exp(-1.3*t)':d=2.4:s={SR}",
+         # capacitor whine climbing 1.5 -> 6 kHz, two detuned voices beating against each other
+         f"lavfi:aevalsrc='0.09*(sin(2*PI*(1500*t+1875*t*t))+sin(2*PI*(1512*t+1890*t*t)))*pow(t/1.2,2)':d=1.22:s={SR}",
+         # targeting lock: beeps that speed up, the last one held
+         f"lavfi:aevalsrc='0.14*sin(2*PI*2640*t)*(between(t,0.15,0.2)+between(t,0.5,0.55)+between(t,0.75,0.8)+between(t,0.92,0.97)+between(t,1.03,1.19))':d=1.2:s={SR}",
+         # discharge crack as the beam leaves the jaw
+         f"lavfi:aevalsrc='(random(0)*2-1)*exp(-35*t)+0.8*sin(2*PI*(220*t-300*t*t))*exp(-9*t)':d=0.6:s={SR}"],
+        ["afade=t=out:st=1.17:d=0.05", "afade=t=out:st=1.17:d=0.05", "highpass=f=1800,volume=1.5",
+         "adelay=1200,volume=1.3,afade=t=out:st=3.0:d=0.6",
+         "adelay=1200,bandpass=f=1100:w=1400,volume=2.2,asoftclip=type=atan,tremolo=f=31:d=0.4,afade=t=in:st=1.2:d=0.04,afade=t=out:st=3.0:d=0.6",
+         "adelay=1200,highpass=f=4500,flanger=delay=2:depth=4:speed=3,volume=0.45,afade=t=out:st=2.8:d=0.7",
+         "adelay=1200,volume=1.8",
+         "afade=t=out:st=1.18:d=0.03", "volume=1.0", "adelay=1200,volume=1.6"],
+        tail=MREX_TAIL, seconds=3.7)
+
+    # Footfalls (two per 1.6 s loop): a deep thud, a steel clank, the knee hydraulics venting after each step
+    mix("mrex-steps",
+        [f"lavfi:aevalsrc='sin(2*PI*34*mod(t,0.8))*exp(-7*mod(t,0.8))':d=1.6:s={SR}",
+         f"lavfi:aevalsrc='{clang(0.0, decay=9, amp=0.35)}+{clang(0.8, (163, 239, 371, 523, 787), 9, 0.35)}':d=1.6:s={SR}",
+         f"lavfi:anoisesrc=d=1.6:c=white:a=0.25:r={SR}"],
+        ["volume=1.8", "volume=1.0",
+         "highpass=f=3000,volume='if(between(mod(t,0.8),0.18,0.42),1.0-(mod(t,0.8)-0.18)*4,0)':eval=frame"],
+        tail="acompressor=threshold=0.15:ratio=3:attack=5:release=200,aecho=0.8:0.5:140:0.25,highpass=f=28", seconds=1.6)
+
+    # Stomp: the foot slams down, the ground booms, steel rings
+    i, c = thump(32, 5, 2.0)
+    mix("mrex-stomp", i + [f"lavfi:aevalsrc='{clang(0.0, decay=3, amp=0.8)}':d=2.0:s={SR}", hiss(0.8, 0.25, 0.4)[0],
+                           f"lavfi:anoisesrc=d=1.2:c=white:a=0.6:r={SR}"],
+        c + ["volume=1.0", hiss(0.8, 0.25, 0.4)[1],
+             "highpass=f=1500,volume='if(lt(mod(t*23,1),0.18),1,0.15)':eval=frame,afade=t=out:st=0.1:d=0.9,volume=0.35"],
+        tail=MREX_TAIL, seconds=2.6)
+
+    for t in temps:
+        os.remove(t)
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["mrex"]:
+        os.makedirs(OUT, exist_ok=True)
+        mrex()
+    else:
+        main()
+        mrex()

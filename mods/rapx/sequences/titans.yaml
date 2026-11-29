@@ -112,6 +112,42 @@ kong:
 		Filename: ra|bits/hd/icons/kong-icon.png
 		Scale: 0.5
 
+mrex:
+	idle:
+		Filename: ra|bits/hd/units/titans/mrex-idle.png
+		Facings: 32
+		Length: 8
+		Tick: 220
+		UseClassicFacings: False
+		Scale: 0.4667
+	# 8 steps per stride; Speed 45 covers one stride in ~1.8 s. 32 facings for smooth slow turns.
+	move:
+		Filename: ra|bits/hd/units/titans/mrex-walk.png
+		Facings: 32
+		Length: 8
+		Tick: 200
+		UseClassicFacings: False
+		Scale: 0.4667
+	# Red beam: frames 0-3 charge-up (plates flare, 1.2 s), 4-7 beam fires (jaw wide, head thrusts)
+	shoot:
+		Filename: ra|bits/hd/units/titans/mrex-shoot.png
+		Facings: 32
+		Length: 8
+		Tick: 300
+		UseClassicFacings: False
+		Scale: 0.4667
+	die:
+		Filename: ra|bits/hd/units/titans/mrex-die.png
+		Length: 12
+		Tick: 140
+		Scale: 0.4667
+	icon:
+		Filename: ra|bits/hd/units/titans/mrex-icon.png
+	# Catalogue / tile cameo (artsrc/px-cameos/generate.py from assets/units/renders/mrex.png)
+	px-icon:
+		Filename: ra|bits/hd/icons/mrex-icon.png
+		Scale: 0.5
+
 # Transformers (rules/titans.yaml ^Transformer): rendered by artsrc/units/meshes/render_transformer.py from the models'
 # own clips, 16 facings at the titans' density (Scale 0.4667). The robot body plays both transformations.
 opti:

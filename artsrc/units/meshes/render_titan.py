@@ -58,6 +58,13 @@ TITANS = {
     "kong": {"src": "titans/kong/scene.gltf", "yaw": 180, "height": 14.0, "frame": 352,
              "steps": {"idle": 8, "walk": 8, "shoot": 6, "throw": 6, "die": 12, "jump": 8},
              "frames": {"jump": 512, "die": 512}},  # room above him for the leap, and around the fallen body
+    # MechaRex (MechaGodzilla 2021 by mecharex_2021_updated, CC-BY-4.0 / Sketchfab): a heavily armoured robotic biped
+    # with 220-bone skeleton. Bone names are mostly Japanese; we navigate via known ASCII nodes.
+    # shoot = red energy beam from jaw (plates flare, jaw opens wide, laser fires). Like Godzilla, only the mandatory
+    # animations: the rockets fire from his standing pose and the stomp has no pose of its own.
+    "mrex": {"src": "titans/mrex/scene.gltf", "yaw": 180, "length": 26.0, "frame": 704, "facings": 32,
+             "steps": {"idle": 8, "walk": 8, "shoot": 8, "die": 12},
+             "frames": {"die": 560}},
 }
 
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
@@ -320,6 +327,121 @@ class Kong(Rig):
         return {"glow": 0.0, "fall": (X, 85 * ease(step / (n - 3))) if anim == "die" else None}
 
 
+# --- MechaRex -----------------------------------------------------------------------------------------------------
+# Bone key: Japanese-named bones are navigated by traversing the hierarchy from ASCII-named anchors.
+# Skeleton layout (GLTF node ids):
+#   rootJoint(6) → body_root(15) → body_pivot(16) → pelvis(17)   [tail + both legs hang here]
+#                                               └→ spine1(144) → … → spine6(149) → neck → head(152)
+#   jaw(153) → laser_131 and jaw2_128 live under head
+#   spines32..spines12 live along the tail bones; spines11..spines on the upper spine
+MREX_MOUTH = (0.0, 11.0, 11.0)   # jaw glow in render units at length 26 (checked in a shoot test frame)
+
+
+class MechaRex(Rig):
+    def __init__(self, arm):
+        super().__init__(arm)
+        # --- Tail (ASCII-named) ---
+        self.tail = [
+            find(arm, "tail_85"),
+            find(arm, "tail3_79"),
+            find(arm, "tail6_70"),
+            find(arm, "tail9_61"),
+            find(arm, "tail12_52"),
+            find(arm, "tail15_43"),
+            find(arm, "tail18_34"),
+            find(arm, "tail21_25"),
+        ]
+        # --- Jaw / laser ---
+        self.jaw  = find(arm, "jaw_129")
+        self.jaw2 = find(arm, "jaw2_128")
+        # --- Head, neck, spine: traverse up from jaw ---
+        self.head = self.jaw.parent                  # head base (node 152)
+        neck_mid  = self.head.parent                 # (151)
+        neck_root = neck_mid.parent                  # (150)
+        self.neck = [neck_mid, neck_root]
+        pb = neck_root.parent                        # spine6 (149) = upper chest
+        self.spine = []
+        for _ in range(6):
+            self.spine.append(pb)
+            pb = pb.parent                           # spine5…spine1, then body_pivot
+        # --- Pelvis: 5 levels above left-toe anchor ---
+        t89 = find(arm, "toe_89")
+        self.foot_l  = t89.parent
+        self.knee_l  = t89.parent.parent
+        self.thigh_l = t89.parent.parent.parent
+        self.pelvis  = t89.parent.parent.parent.parent.parent  # hip_EX → pelvis
+        # --- Right leg ---
+        t109 = find(arm, "toe_109")
+        self.foot_r  = t109.parent
+        self.knee_r  = t109.parent.parent
+        self.thigh_r = t109.parent.parent.parent
+        # --- Dorsal spine plates (a sample spread along the body) ---
+        self.plates = [
+            find(arm, "spines32_24"),
+            find(arm, "spines27_39"),
+            find(arm, "spines22_54"),
+            find(arm, "spines17_69"),
+            find(arm, "spines14_78"),
+            find(arm, "spines10_140"),
+            find(arm, "spines8_145"),
+            find(arm, "spines6_198"),
+            find(arm, "spines4_206"),
+            find(arm, "spines_215"),
+        ]
+
+    def tail_wave(self, p, amp, lift=0.0):
+        for i, b in enumerate(self.tail):
+            self.rot(b, Z, amp * (0.3 + 0.08 * i) * math.sin(2 * math.pi * p - 0.4 * i))
+            if lift:
+                self.rot(b, X, lift * (1 - i / len(self.tail)))
+
+    def plates_flare(self, charge):
+        """Fan the dorsal plates outward as charge (0..1) rises."""
+        for i, plate in enumerate(self.plates):
+            wave = ease(max(0.0, charge - i * 0.08))
+            self.rot(plate, X, 20 * wave)
+
+    def pose(self, anim, step, n):
+        self.reset()
+        p = step / n
+        if anim == "idle":
+            breathe = math.sin(2 * math.pi * p)
+            self.rot(self.spine[0], X, 1.5 * breathe)
+            self.rot(self.head, Z, 8 * math.sin(2 * math.pi * p))
+            self.tail_wave(p, 3)
+        elif anim == "walk":
+            for side, (th, kn, ft) in enumerate([
+                    (self.thigh_l, self.knee_l, self.foot_l),
+                    (self.thigh_r, self.knee_r, self.foot_r)]):
+                ph = 2 * math.pi * (p + 0.5 * side)
+                self.rot(th, X, 20 * math.sin(ph))
+                bend = max(0.0, math.cos(ph))
+                self.rot(kn, X, -28 * bend)
+                self.rot(ft, X, 15 * bend)
+            self.rot(self.pelvis, Y, 4 * math.sin(2 * math.pi * p))
+            self.move(self.pelvis, Vector((0, 0, 0.012 * abs(math.cos(2 * math.pi * p)))))
+            self.rot(self.spine[0], Z, -3 * math.sin(2 * math.pi * p))
+            self.rot(self.head, X, 2 * math.cos(4 * math.pi * p))
+            self.tail_wave(p, 5)
+        elif anim == "shoot":
+            # 0-3: charge (spine rears, plates flare); 4-7: fire (jaw opens wide, head thrusts forward)
+            charge = ease(step / 3) if step < 4 else 1.0
+            fire   = ease((step - 3) / 2) if step >= 4 else 0.0
+            self.rot(self.spine[1], X,  8 * charge - 14 * fire)
+            self.rot(self.neck[0],  X, 12 * charge - 20 * fire)
+            self.rot(self.head,     X,  6 * charge -  8 * fire)
+            self.rot(self.jaw,      X, -42 * fire)   # jaw swings wide
+            self.rot(self.jaw2,     X, -12 * fire)
+            self.plates_flare(charge)
+            self.tail_wave(0.25, 4 * charge)
+        elif anim == "die":
+            t = ease(step / (n - 3))
+            self.rot(self.neck[0], X, -22 * t)
+            self.rot(self.jaw,     X, -18 * t)
+            self.tail_wave(0.25, 3 * t)
+        return {"glow": 0.0, "fall": (Y, 85 * ease(step / (n - 3))) if anim == "die" else None}
+
+
 # --- Scene --------------------------------------------------------------------------------------------------------
 
 def import_titan(name, cfg):
@@ -416,10 +538,12 @@ def add_glow(meshes, colour, axis):
     return strength_nodes
 
 
-def add_mouth_glow(rig, colour):
+def add_mouth_glow(rig, colour, pos=None):
     """A hot glowing core in the open mouth (charge peak and beam), riding on the head bone."""
+    if pos is None:
+        pos = MOUTH
     rig.pose("shoot", 5, 8)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.42, location=MOUTH)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.42, location=pos)
     glow = bpy.context.object
     glow.name = "MouthGlow"
     mat = bpy.data.materials.new("MouthGlow")
@@ -481,7 +605,7 @@ def render_cameo(name, body, rig, meshes):
     print("cameo", out, flush=True)
 
 
-HERO = {"godz": ("shoot", 4, 8), "kong": ("roar", 0, 1)}
+HERO = {"godz": ("shoot", 4, 8), "kong": ("roar", 0, 1), "mrex": ("shoot", 5, 8)}
 
 
 def render_art(name, body, rig, meshes, glow, mouth, height):
@@ -527,7 +651,7 @@ def render_art(name, body, rig, meshes, glow, mouth, height):
     loc0 = Vector(cam.location)
     for kind, (w, h), keep, margin in (("banner", (1800, 900), None, 1.04), ("portrait", (960, 640), 0.52, 1.02)):
         sel = pts if keep is None else pts[pts[:, 2] > keep * height]
-        if keep is not None and name == "godz":
+        if keep is not None and name in ("godz", "mrex"):
             # head and shoulders: the front of the body only (the tail rises behind him)
             fwd = sel @ np.array(body.matrix_world.to_3x3() @ Vector((0, 1, 0)))
             sel = sel[fwd > np.percentile(fwd, 55)]
@@ -552,9 +676,19 @@ def main():
     os.environ.setdefault("PX_LIGHT", "hd")
     os.environ.setdefault("PX_UNIT_PX", "3.5")
     render_sprites.setup(cfg["frame"], int(os.environ.get("PX_SAMPLES", "48")))
-    rig = (Godzilla if name == "godz" else Kong)(arm)
+    if name == "godz":
+        rig = Godzilla(arm)
+    elif name == "mrex":
+        rig = MechaRex(arm)
+    else:
+        rig = Kong(arm)
     glow = add_glow(meshes, cfg["glow"], cfg["glow_axis"]) if "glow" in cfg else []
-    mouth = add_mouth_glow(rig, (1.0, 0.3, 0.8)) if name == "godz" else None
+    if name == "godz":
+        mouth = add_mouth_glow(rig, (1.0, 0.3, 0.8))
+    elif name == "mrex":
+        mouth = add_mouth_glow(rig, (1.0, 0.1, 0.05), MREX_MOUTH)
+    else:
+        mouth = None
     base_loc = turn.location.copy()
     base_basis = turn.matrix_basis.copy()
 

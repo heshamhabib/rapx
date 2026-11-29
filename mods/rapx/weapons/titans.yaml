@@ -342,6 +342,123 @@ TransformerDeath:
 		Intensity: 3
 		Multiplier: 1,1
 
+# MechaRex: red energy beam from the jaw. Same range as Godzilla's atomic breath; hits aircraft too (ValidTargets
+# already includes AirborneActor in GodzillaBreath — this is a red-coloured twin).
+MechaRexBeam:
+	ReloadDelay: 125
+	Range: 13c0
+	MinRange: 2c512
+	ValidTargets: Ground, Water, GroundActor, WaterActor, AirborneActor
+	Projectile: PxGlowLaser
+		Width: 220
+		GlowScale: 7
+		CoreColor: FFFFFF
+		Color: FF2000
+		GlowColor: CC200080
+		Duration: 30
+		MuzzleFlare: 1200
+		ImpactFlare: 1700
+		ZOffset: 2048
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c0
+		Damage: 55000
+		Falloff: 100, 60, 30, 10
+		ValidTargets: GroundActor, WaterActor, AirborneActor
+		Versus:
+			None: 100
+			Wood: 100
+			Light: 100
+			Heavy: 100
+			Concrete: 85
+		DamageTypes: Prone50Percent, TriggerProne, FireDeath, Incendiary
+	Warhead@2Eff: PxExplosion
+		Video: thermobaric
+		Size: 2.4
+		ImpactSounds: ra|audio/sfx/kaboom25.ogg
+		ValidTargets: Ground, Water, Air, GroundActor, AirborneActor, WaterActor, Trees
+	Warhead@2Eff2: PxExplosion
+		Video: bomb-1, bomb-2
+		Size: 1.8
+		Delay: 8
+		ValidTargets: Ground, Water, Air, GroundActor, AirborneActor, WaterActor, Trees
+	Warhead@2Eff3: PxExplosion
+		Video: heavy-missile-1, heavy-missile-2
+		Size: 2.0
+		Delay: 16
+		ImpactSounds: ra|audio/sfx/kaboom22.ogg
+		ValidTargets: Ground, Water, Air, GroundActor, AirborneActor, WaterActor, Trees
+	Warhead@2Eff4: PxExplosion
+		Video: bomb-1, bomb-2
+		Size: 2.2
+		Delay: 26
+		ValidTargets: Ground, Water, Air, GroundActor, AirborneActor, WaterActor, Trees
+	Warhead@3Fire: PxFire
+		Size: 1.6
+		Duration: 200
+		BurnVideo: fire-big-loop-1
+		BurnVideoEnd: fire-big-end
+		VideoScale: 0.9
+		ValidTargets: Ground, GroundActor, Trees
+	Warhead@Smu: LeaveSmudge
+		SmudgeType: Scorch
+		ValidTargets: Ground, Vehicle, Infantry
+
+# MechaRex: shoulder rocket barrage, four rockets from each shoulder launcher (one armament each), ground and air
+MechaRexRocket:
+	Inherits: ^PxGmlrs
+	ReloadDelay: 100
+	Range: 11c0
+	MinRange: 3c0
+	Burst: 4
+	BurstDelays: 4
+	ValidTargets: Ground, Water, GroundActor, WaterActor, AirborneActor
+	Projectile: PxRocket
+		Sequence: gmlrs_us
+		Speed: 280
+		Inaccuracy: 1c0
+		SmokeColor: EBEBE6
+		TrailSize: 0.9
+		FlameColor: FF8028
+	Warhead@1Dam: SpreadDamage
+		Spread: 512
+		Damage: 11000
+		ValidTargets: GroundActor, WaterActor, AirborneActor
+		Versus:
+			None: 100
+			Wood: 100
+			Tree: 75
+			Light: 100
+			Heavy: 95
+			Concrete: 90
+	Warhead@3Eff: PxExplosion
+		Video: heavy-missile-1, heavy-missile-2
+		Style: Precision
+		Size: 1.6
+
+# MechaRex: ground stomp — identical effect to GodzillaStomp but slightly stronger
+MechaRexStomp:
+	ReloadDelay: 40
+	Range: 2c512
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Report: ra|audio/titans/mrex-stomp.ogg
+	Projectile: InstantHit
+	Warhead@1Dam: SpreadDamage
+		Spread: 1c512
+		Damage: 40000
+		Falloff: 100, 50, 20
+		ValidTargets: GroundActor, WaterActor
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Eff: PxExplosion
+		Video: dirt-1, dirt-2
+		Size: 2.0
+		ValidTargets: Ground, GroundActor, Water, WaterActor
+	Warhead@Smu: LeaveSmudge
+		SmudgeType: Crater
+		ValidTargets: Ground, Vehicle, Infantry
+	Warhead@Shake: ShakeScreen
+		Duration: 15
+		Intensity: 3
+
 # Optimus Prime: a rocket barrage from both shoulder pods. The HIMAX rocket (USA GMLRS model, launch blasts), at titan
 # strength: twelve rockets a salvo, a heavy blast each, nearly full damage against armour
 OptimusRockets:

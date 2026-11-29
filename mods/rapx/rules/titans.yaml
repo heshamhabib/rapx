@@ -8,11 +8,13 @@ World:
 		Titans:
 			godzilla: godz
 			kong: kong
-			# optimus: opti   (hidden for now, user 2026-11-28: not in the lobby's TITAN list or the catalogue)
+			mecharex: mrex
+			optimus: opti
 		Names:
 			godzilla: Godzilla
 			kong: King Kong
-			optimus: Optimus Prime
+			mecharex: MechaRex
+			optimus: Titan Prime
 			megatron: Megatron
 			bumblebee: Bumblebee
 			starscream: Starscream
@@ -20,6 +22,7 @@ World:
 		Subtitles:
 			godzilla: Atomic titan
 			kong: Ape titan
+			mecharex: Mech titan
 			optimus: Truck · robot
 			megatron: Tank · robot
 			bumblebee: Car · robot
@@ -29,6 +32,7 @@ World:
 		Specials:
 			godzilla: Atomic breath hits aircraft too\nSwims the seas · 1,000,000 HP
 			kong: Hammer blows · hurls boulders\nLeaps to swat jets · 850,000 HP
+			mecharex: Red beam hits aircraft · shoulder rockets\nStomp · 1,200,000 HP
 			optimus: Deploy to transform: truck or robot\nRocket barrage · energon axe · 700,000 HP
 			megatron: Rolls in as a tank, stands to fight\nFusion cannon · mace · 750,000 HP
 			bumblebee: The fastest: a sports car\nBlasters hit aircraft too · 450,000 HP
@@ -38,6 +42,7 @@ World:
 		Colors:
 			godzilla: FF3CC8
 			kong: FF9632
+			mecharex: FF2800
 			optimus: 4A8CFF
 			megatron: B06CFF
 			bumblebee: FFC828
@@ -279,6 +284,64 @@ KONG:
 	Voiced:
 		VoiceSet: KongVoice
 
+MREX:
+	Inherits: ^Titan
+	Tooltip:
+		Name: actor-mrex.name
+	Buildable:
+		Description: actor-mrex.description
+	Mobile:
+		Locomotor: titan
+		Speed: 45
+		TurnSpeed: 8
+		Voice: Move
+	Health:
+		HP: 1200000
+	# Red energy beam: charge-up hum then the beam. Hits air and ground.
+	PxAttackPrepareSound:
+		Armament: primary
+		Sounds: ra|audio/titans/mrex-beam.ogg
+	# The beam leaves the model's own laser emitter in the jaw (bone laser_end_130 in the breath pose, shoot step 5:
+	# 12.29 forward, 11.94 up in render units, x 209.07 WDist per unit), placed where each of the 32 facings draws it
+	PxTitanArmament@PRIMARY:
+		Weapon: MechaRexBeam
+		Muzzle: 2570,0,2496
+		Facings: 32
+		FireDelay: 30
+	# Shoulder rocket barrage, one armament per launcher (bones missile-launcher_194/196 in the standing pose: 8.24
+	# forward, 0.85 right/left, 13.16 up). A plain LocalOffset is measured from the sprite's centre, which the long
+	# tail pulls far behind the shoulders, and its height is not squashed like the render's, so the rockets left
+	# from the air above his hips
+	PxTitanArmament@ROCKETL:
+		Name: rocket
+		Weapon: MechaRexRocket
+		Muzzle: 1723,-178,2751
+		Facings: 32
+		FireDelay: 8
+	PxTitanArmament@ROCKETR:
+		Name: rocket
+		Weapon: MechaRexRocket
+		Muzzle: 1723,178,2751
+		Facings: 32
+		FireDelay: 8
+	# Close-range stomp
+	Armament@SECONDARY:
+		Name: secondary
+		Weapon: MechaRexStomp
+	PxAttackTitan:
+		FacingTolerance: 24
+		Armaments: primary, rocket, secondary
+	# Only the beam has an attack pose (like Godzilla): the rockets fire and the stomp lands from his standing pose
+	WithAttackAnimation:
+		Sequence: shoot
+	RenderSprites:
+		Image: mrex
+	Voiced:
+		VoiceSet: MechaRexVoice
+	AmbientSound@STEPS:
+		SoundFiles: ra|audio/titans/mrex-steps.ogg
+		RequiresCondition: walking
+
 # Transformers: a vehicle that drives and a robot that fights (PxTransformer). Deploy (F) transforms either way (to the
 # robot 2 s, to the vehicle 1 s, standing still). The robot runs at 80% of the vehicle's speed; a vehicle sent to attack
 # drives into range, transforms, then fires. They only fire as robots.
@@ -346,8 +409,8 @@ OPTI:
 	Inherits: ^Transformer
 	Tooltip:
 		Name: actor-opti.name
-	# Hidden for now (user 2026-11-28): no Buildable, so not in Extras > Catalogue either
-	-Buildable:
+	Buildable:
+		Description: actor-opti.description
 	Health:
 		HP: 700000
 	Mobile:

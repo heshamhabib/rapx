@@ -780,10 +780,11 @@ PxFactionPickerPanel@FACTION_DROPDOWN_TEMPLATE:
 					Width: 1
 					Height: 1
 
-# "Choose your titan" (PxTitanPickerPanel): big banner cards for the titans, a slim row for None and Random. PxTitanDecor
-# draws each card from its PORTRAIT id; LABEL only carries the name.
+# "Choose your titan" (PxTitanPickerPanel): a character-select row of tall titan cards, a detail strip, a slim row for
+# None and Random. PxTitanDecor draws each card from its PORTRAIT id; LABEL only carries the name.
+# Width = 4 cards of 232 (the card art) + 3 gaps of 12 + 2 x 20 padding.
 PxTitanPickerPanel@TITAN_DROPDOWN_TEMPLATE:
-	Width: 640
+	Width: 1004
 	Background: px-lobby-frame
 	ScrollBar: Hidden
 	TopBottomSpacing: 0

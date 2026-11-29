@@ -8,8 +8,8 @@ its colour (Godzilla's breath pink, Kong's ember amber), drifting embers and a v
 drawn emblems in the same frame.
 
 Output: mods/rapx/uibits/px-titans{,-2x,-3x}.png and mods/rapx/px-titans.yaml (image collection "px-titans"):
-  portrait-<id>  72x48   row button and small picker cards (ids: the TITANS keys, none, random = the lobby ids)
-  banner-<id>    296x120 the big picker cards (titans only)
+  portrait-<id>  72x48   row button and the None / Random picker rows (ids: the TITANS keys, none, random = the lobby ids)
+  card-<id>      232x340 the tall character-select cards of the picker (titans only)
 
   python3 artsrc/px-ui/make_titan_art.py
 """
@@ -27,13 +27,14 @@ FONT = os.path.join(MOD, "fonts", "Rajdhani-Bold.ttf")
 
 # lobby id -> (render name, glow colour, brighten)
 TITANS = {"godzilla": ("godz", (255, 60, 200), 1.0), "kong": ("kong", (255, 150, 50), 1.25),
+          "mecharex": ("mrex", (255, 40, 0), 1.1),
           "optimus": ("opti", (74, 140, 255), 1.0), "megatron": ("megt", (176, 108, 255), 1.1),
           "bumblebee": ("bbee", (255, 200, 40), 1.0), "starscream": ("scrm", (255, 74, 60), 1.0)}
 # Only titans whose hero renders exist (a transformer still being rendered is left out of the sheet)
 TITANS = {k: v for k, v in TITANS.items() if os.path.exists(os.path.join(SRC, f"{v[0]}-banner.png"))}
 PORTRAIT = (72, 48)
-BANNER = (296, 120)
-SHEET = (1024, 512)
+CARD = (232, 340)
+CARDS_PER_ROW = 4
 SCALES = (1, 2, 3)
 
 
@@ -110,6 +111,50 @@ def stage(figure, size, glow, brighten, anchor="right", fill=0.98, seed=1):
     return vignette(img, 0.45)
 
 
+def card(figure, size, glow, brighten, seed=9):
+    """A tall character-select card: the figure fitted by height and centred on its body (a long tail may run off the
+    edge), a strong rim light, the bottom half fading to near black for the name, stats and tags."""
+    w, h = size
+    fig = figure.crop(figure.getbbox())
+    if brighten != 1.0:
+        rgb = ImageEnhance.Brightness(fig.convert("RGB")).enhance(brighten)
+        rgb = ImageEnhance.Contrast(rgb).enhance(1.08)
+        fig = Image.merge("RGBA", (*rgb.split(), fig.getchannel("A")))
+    scale = h * 0.86 / fig.height
+    fig = fig.resize((max(1, int(fig.width * scale)), max(1, int(fig.height * scale))), Image.LANCZOS)
+    # The body: alpha-weighted centre of the upper 60 % (head and torso, not the tail sweeping along the ground)
+    a = fig.getchannel("A").crop((0, 0, fig.width, int(fig.height * 0.6))).load()
+    tot = sx = 0
+    for yy in range(0, int(fig.height * 0.6), 3):
+        for xx in range(0, fig.width, 3):
+            v = a[xx, yy]
+            tot += v
+            sx += v * xx
+    focus = sx / tot if tot else fig.width / 2
+    x = int(w / 2 - focus)
+    y = int(h * 0.04)
+    img = backdrop(size, glow, centre=(0.5, 0.36), seed=seed)
+    sil = Image.new("RGBA", size, (0, 0, 0, 0))
+    sil.paste(Image.new("RGBA", fig.size, (*glow, 255)), (x, y), fig.getchannel("A"))
+    img.alpha_composite(sil.filter(ImageFilter.GaussianBlur(max(2, w * 0.03))))
+    img.alpha_composite(sil.filter(ImageFilter.GaussianBlur(max(4, w * 0.09))))
+    layer = Image.new("RGBA", size, (0, 0, 0, 0))
+    layer.paste(fig, (x, y), fig)
+    img.alpha_composite(layer)
+    # Floor glow under the feet, then the bottom fade the text sits on
+    floor = Image.new("RGBA", size, (0, 0, 0, 0))
+    ImageDraw.Draw(floor).ellipse([w * 0.1, y + fig.height - h * 0.05, w * 0.9, y + fig.height + h * 0.04], fill=(*glow, 90))
+    img.alpha_composite(floor.filter(ImageFilter.GaussianBlur(h * 0.03)))
+    fade = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(fade)
+    top = int(h * 0.42)
+    for i in range(h - top):
+        t = i / (h - top)
+        d.line([(0, top + i), (w, top + i)], fill=(7, 7, 10, int(242 * min(1.0, t * 1.25) ** 1.4)))
+    img.alpha_composite(fade)
+    return vignette(img, 0.35)
+
+
 def emblem(size, kind):
     """None: an empty titan slot (a struck-through ring). Random: a question mark lit pink and amber."""
     w, h = size
@@ -132,7 +177,7 @@ def frame(img):
     """A thin light edge on top and a dark keyline, like the nation flags' cards."""
     d = ImageDraw.Draw(img)
     w, h = img.size
-    k = max(1, round(w / PORTRAIT[0] if w <= PORTRAIT[0] * 3 else w / BANNER[0]))
+    k = max(1, round(w / PORTRAIT[0] if w <= PORTRAIT[0] * 3 else w / CARD[0]))
     d.rectangle([0, 0, w - 1, h - 1], outline=(0, 0, 0, 255), width=k)
     d.line([(k, k), (w - 1 - k, k)], fill=(255, 255, 255, 60), width=k)
     return img
@@ -142,12 +187,12 @@ def main():
     pieces = {}  # name -> (scale -> image)
     for scale in SCALES:
         pw, ph = PORTRAIT[0] * scale, PORTRAIT[1] * scale
-        bw, bh = BANNER[0] * scale, BANNER[1] * scale
+        cw, ch = CARD[0] * scale, CARD[1] * scale
         for tid, (render, glow, brighten) in TITANS.items():
             portrait = Image.open(os.path.join(SRC, f"{render}-portrait.png")).convert("RGBA")
             banner = Image.open(os.path.join(SRC, f"{render}-banner.png")).convert("RGBA")
             pieces.setdefault(f"portrait-{tid}", {})[scale] = frame(stage(portrait, (pw, ph), glow, brighten, "center", 1.0, seed=3))
-            pieces.setdefault(f"banner-{tid}", {})[scale] = frame(stage(banner, (bw, bh), glow, brighten, "right", 0.97, seed=5))
+            pieces.setdefault(f"card-{tid}", {})[scale] = card(banner, (cw, ch), glow, brighten)
         for kind in ("none", "random"):
             pieces.setdefault(f"portrait-{kind}", {})[scale] = frame(emblem((pw, ph), kind))
 
@@ -163,18 +208,21 @@ def main():
         icon.paste(Image.new("RGBA", a.size, (157, 158, 166, 255)), ((size - a.width) // 2, (size - a.height) // 2), a)
         pieces.setdefault("col-titan", {})[scale] = icon
 
-    # Layout (1x units): portraits stacked on the left, banners on the right
+    # Layout (1x units): portraits stacked on the left, the tall cards in rows of four on the right
     regions, x, y = {}, 0, 0
     for name in [f"portrait-{t}" for t in TITANS] + ["portrait-none", "portrait-random"]:
         regions[name] = (0, y, *PORTRAIT)
         y += PORTRAIT[1] + 2
     regions["col-titan"] = (0, y, 16, 16)
-    # banners in two columns of three
     for i, t in enumerate(TITANS):
-        regions[f"banner-{t}"] = (PORTRAIT[0] + 4 + (i % 2) * (BANNER[0] + 4), (i // 2) * (BANNER[1] + 2), *BANNER)
+        regions[f"card-{t}"] = (PORTRAIT[0] + 4 + (i % CARDS_PER_ROW) * (CARD[0] + 2), (i // CARDS_PER_ROW) * (CARD[1] + 2), *CARD)
+    # Power-of-two sheet that holds every region
+    need_w = max(rx + rw for rx, ry, rw, rh in regions.values())
+    need_h = max(ry + rh for rx, ry, rw, rh in regions.values())
+    sheet_size = tuple(1 << (n - 1).bit_length() for n in (need_w, need_h))
 
     for scale in SCALES:
-        sheet = Image.new("RGBA", (SHEET[0] * scale, SHEET[1] * scale), (0, 0, 0, 0))
+        sheet = Image.new("RGBA", (sheet_size[0] * scale, sheet_size[1] * scale), (0, 0, 0, 0))
         for name, (rx, ry, rw, rh) in regions.items():
             sheet.paste(pieces[name][scale], (rx * scale, ry * scale))
         suffix = "" if scale == 1 else f"-{scale}x"

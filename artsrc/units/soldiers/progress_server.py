@@ -512,8 +512,8 @@ TITAN_RENDER = os.path.join(ROOT, "artsrc", "units", "titans", "render")
 TITAN_SHEETS = os.path.join(ROOT, "mods", "rapx", "bits", "hd", "units", "titans")
 TITAN_SCRIPT = os.path.join(ROOT, "artsrc", "units", "meshes", "render_titan.py")
 TRANSFORMER_SCRIPT = os.path.join(ROOT, "artsrc", "units", "meshes", "render_transformer.py")
-TITAN_NAMES = {"godz": "Godzilla", "kong": "King Kong", "opti": "Optimus Prime", "megt": "Megatron",
-               "bbee": "Bumblebee", "scrm": "Starscream"}
+TITAN_NAMES = {"godz": "Godzilla", "kong": "King Kong", "opti": "Titan Prime", "megt": "Megatron",
+               "bbee": "Bumblebee", "scrm": "Starscream", "mrex": "MechaRex"}
 
 
 def _script_consts(path):

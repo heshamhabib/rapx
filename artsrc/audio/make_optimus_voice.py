@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Optimus Prime's voice (rules/titans.yaml OPTI, audio/voices.yaml OptimusVoice) -> mods/rapx/audio/titans/opti-*.ogg.
+Titan Prime's voice (rules/titans.yaml OPTI, audio/voices.yaml OptimusVoice) -> mods/rapx/audio/titans/opti-*.ogg.
 
 An original voice, not the films' actor: macOS text-to-speech ("Daniel", a calm, deep British reading) pitched down
 about four semitones, then made a robot: a faint ring modulation, a short metallic comb (the voice resonating in a
@@ -25,7 +25,7 @@ VOICE, RATE = "Daniel", 150
 PITCH = 0.79  # about four semitones down, same speed
 
 LINES = {
-    "opti-select1": "Optimus Prime. Standing by.",
+    "opti-select1": "Titan Prime. Standing by.",
     "opti-select2": "I am here.",
     "opti-select3": "What are your orders?",
     "opti-move1": "Rolling out.",

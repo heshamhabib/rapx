@@ -1192,9 +1192,9 @@ actor-elph =
 notification-titan-lost = Our titan has fallen.
 
 actor-opti =
-    .name = Optimus Prime
+    .name = Titan Prime
     .description =
-    Leader of the Autobots. Picked in the lobby: one per player, cannot be rebuilt.
+    The robot commander. Picked in the lobby: one per player, cannot be rebuilt.
     Drives as a semi truck; deploy (F) to transform into a robot and fight.
     Twelve-rocket barrages at range, energon axe up close.
       Strong vs everything on the ground
@@ -1240,6 +1240,15 @@ actor-kong =
     Leaps up to swat jets and helicopters flying over him.
     Faster than Godzilla, but cannot cross water.
       Strong vs everything up close
+
+actor-mrex =
+    .name = MechaRex
+    .description =
+    The armoured mech titan. Picked in the lobby: one per player, cannot be rebuilt.
+    Red energy beam fires from the jaw — burns tanks and pulls aircraft from the sky.
+    Shoulder rocket barrage saturates entire areas from medium range.
+    Stomp crushes anything that gets too close. The toughest titan.
+      Strong vs everything
 
 actor-mtrk =
     .name = Monster Truck

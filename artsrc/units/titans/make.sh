@@ -8,9 +8,9 @@ set -e
 cd "$(dirname "$0")/../../.."
 OUT=mods/rapx/bits/hd/units/titans
 mkdir -p "$OUT"
-for t in ${@:-godz kong opti megt bbee scrm}; do
+for t in ${@:-godz kong mrex opti megt bbee scrm}; do
 	case "$t" in
-		godz|kong) script=render_titan.py ;;
+		godz|kong|mrex) script=render_titan.py ;;
 		*) script=render_transformer.py ;;
 	esac
 	blender -b -P artsrc/units/meshes/$script -- "$t" "artsrc/units/titans/render/$t" 2>&1 | grep -E "size|done|Error|Traceback" || true

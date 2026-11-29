@@ -170,6 +170,16 @@ GodzillaVoice:
 		Action: godz-roar3
 		Die: godz-die
 
+MechaRexVoice:
+	DefaultVariant: .ogg
+	DefaultPrefix: ra|audio/titans/
+	Voices:
+		Select: mrex-roar3,mrex-roar1,mrex-roar2
+		Move: mrex-roar3,mrex-roar2
+		Attack: mrex-roar1,mrex-roar2
+		Action: mrex-roar3
+		Die: mrex-die
+
 KongVoice:
 	DefaultVariant: .ogg
 	DefaultPrefix: ra|audio/titans/
@@ -180,7 +190,7 @@ KongVoice:
 		Action: kong-roar2
 		Die: kong-die
 
-# Optimus Prime (rules/titans.yaml OPTI): an original voice made by artsrc/audio/make_optimus_voice.py
+# Titan Prime (rules/titans.yaml OPTI): an original voice made by artsrc/audio/make_optimus_voice.py
 OptimusVoice:
 	DefaultVariant: .ogg
 	DefaultPrefix: ra|audio/titans/
