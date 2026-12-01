@@ -1317,7 +1317,7 @@ namespace OpenRA.Mods.Common.Server
 				server.MapPool = server.Settings.MapPool.ToHashSet();
 			else if (!server.Settings.QueryMapRepository)
 				server.MapPool = mapCache
-					.Where(p => p.Status == MapStatus.Available && p.Visibility.HasFlag(MapVisibility.Lobby))
+					.Where(p => p.Status == MapStatus.Available && p.Visibility.HasFlag(MapVisibility.Lobby) && !p.IsShowcase)
 					.Select(p => p.Uid)
 					.ToHashSet();
 			else

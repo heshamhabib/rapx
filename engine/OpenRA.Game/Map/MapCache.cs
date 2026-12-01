@@ -58,7 +58,8 @@ namespace OpenRA
 		{
 			UpdateMaps();
 			var map = string.IsNullOrEmpty(LastModifiedMap) ? null : this[LastModifiedMap];
-			if (map != null && map.Status == MapStatus.Available && map.Visibility.HasFlag(visibility) && lastLoadedLastModifiedMap != LastModifiedMap)
+			if (map != null && map.Status == MapStatus.Available && map.Visibility.HasFlag(visibility) && lastLoadedLastModifiedMap != LastModifiedMap &&
+				(visibility != MapVisibility.Lobby || !map.IsShowcase))
 			{
 				lastLoadedLastModifiedMap = LastModifiedMap;
 				return lastLoadedLastModifiedMap;
@@ -438,12 +439,14 @@ namespace OpenRA
 			if (map == null ||
 				map.Status != MapStatus.Available ||
 				!map.Visibility.HasFlag(MapVisibility.Lobby) ||
+				map.IsShowcase ||
 				(map.Class != MapClassification.System && map.Class != MapClassification.User))
 			{
 				var selected = previews.Values.Where(IsSuitableInitialMap).RandomOrDefault(random) ??
 					previews.Values.FirstOrDefault(m =>
 					m.Status == MapStatus.Available &&
 					m.Visibility.HasFlag(MapVisibility.Lobby) &&
+					!m.IsShowcase &&
 					(m.Class == MapClassification.System || m.Class == MapClassification.User));
 				return selected == null ? string.Empty : selected.Uid;
 			}

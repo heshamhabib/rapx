@@ -220,6 +220,9 @@ namespace OpenRA
 		public int MapFormat => innerData.MapFormat;
 		public string Title => innerData.Title;
 		public string[] Categories => innerData.Categories;
+
+		// RAPX: scripted one-player reel scenes (maps/*-reel). They are started with Launch.Map, never from a lobby.
+		public bool IsShowcase => Categories != null && Categories.Contains(Map.ShowcaseCategory);
 		public string Author => innerData.Author;
 		public string TileSet => innerData.TileSet;
 		public MapPlayers Players => innerData.Players;

@@ -40,6 +40,7 @@ engine-faster-sprite-loading.patch
 engine-gpu-memory-and-fill.patch
 engine-graphics-card-info.patch
 engine-languages.patch
+engine-showcase-maps.patch
 ```
 
 ## Upgrading the engine

@@ -195,6 +195,9 @@ namespace OpenRA
 		public MapVisibility Visibility = MapVisibility.Lobby;
 		public string[] Categories = { "Conquest" };
 
+		// RAPX: category of the reel maps, kept out of skirmish/multiplayer map lists (MapPreview.IsShowcase)
+		public const string ShowcaseCategory = "Showcase";
+
 		public int2 MapSize { get; private set; }
 
 		// Player and actor yaml. Public for access by the map importers and lint checks.

@@ -74,7 +74,7 @@ namespace OpenRA.Mods.Common.Server
 			if (server.LobbyInfo.GlobalSettings.Map != mapNode.Value.Value)
 			{
 				var map = server.ModData.MapCache[mapNode.Value.Value];
-				if (map.Status != MapStatus.Available || !server.InterpretCommand($"map {map.Uid}", conn))
+				if (map.Status != MapStatus.Available || map.IsShowcase || !server.InterpretCommand($"map {map.Uid}", conn))
 					return false;
 			}
 
@@ -150,7 +150,8 @@ namespace OpenRA.Mods.Common.Server
 
 		void INotifySyncLobbyInfo.LobbyInfoSynced(S server)
 		{
-			if (server.Type != ServerType.Skirmish)
+			// RAPX: a reel map would replace the saved skirmish (map, bots) with a one-player scene
+			if (server.Type != ServerType.Skirmish || server.Map.Categories.Contains(Map.ShowcaseCategory))
 				return;
 
 			var path = Path.Combine(Platform.SupportDir, $"skirmish.{server.ModData.Manifest.Id}.yaml");

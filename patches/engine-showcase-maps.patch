@@ -1,0 +1,107 @@
+diff --git a/OpenRA.Game/Map/Map.cs b/OpenRA.Game/Map/Map.cs
+index 7147936..1f04e29 100644
+--- a/OpenRA.Game/Map/Map.cs
++++ b/OpenRA.Game/Map/Map.cs
+@@ -195,6 +195,9 @@ public sealed class Map : IReadOnlyFileSystem, IDisposable
+ 		public MapVisibility Visibility = MapVisibility.Lobby;
+ 		public string[] Categories = { "Conquest" };
+ 
++		// RAPX: category of the reel maps, kept out of skirmish/multiplayer map lists (MapPreview.IsShowcase)
++		public const string ShowcaseCategory = "Showcase";
++
+ 		public int2 MapSize { get; private set; }
+ 
+ 		// Player and actor yaml. Public for access by the map importers and lint checks.
+diff --git a/OpenRA.Game/Map/MapCache.cs b/OpenRA.Game/Map/MapCache.cs
+index 28e19e1..dbddb4a 100644
+--- a/OpenRA.Game/Map/MapCache.cs
++++ b/OpenRA.Game/Map/MapCache.cs
+@@ -58,7 +58,8 @@ public string PickLastModifiedMap(MapVisibility visibility)
+ 		{
+ 			UpdateMaps();
+ 			var map = string.IsNullOrEmpty(LastModifiedMap) ? null : this[LastModifiedMap];
+-			if (map != null && map.Status == MapStatus.Available && map.Visibility.HasFlag(visibility) && lastLoadedLastModifiedMap != LastModifiedMap)
++			if (map != null && map.Status == MapStatus.Available && map.Visibility.HasFlag(visibility) && lastLoadedLastModifiedMap != LastModifiedMap &&
++				(visibility != MapVisibility.Lobby || !map.IsShowcase))
+ 			{
+ 				lastLoadedLastModifiedMap = LastModifiedMap;
+ 				return lastLoadedLastModifiedMap;
+@@ -438,12 +439,14 @@ public string ChooseInitialMap(string initialUid, MersenneTwister random)
+ 			if (map == null ||
+ 				map.Status != MapStatus.Available ||
+ 				!map.Visibility.HasFlag(MapVisibility.Lobby) ||
++				map.IsShowcase ||
+ 				(map.Class != MapClassification.System && map.Class != MapClassification.User))
+ 			{
+ 				var selected = previews.Values.Where(IsSuitableInitialMap).RandomOrDefault(random) ??
+ 					previews.Values.FirstOrDefault(m =>
+ 					m.Status == MapStatus.Available &&
+ 					m.Visibility.HasFlag(MapVisibility.Lobby) &&
++					!m.IsShowcase &&
+ 					(m.Class == MapClassification.System || m.Class == MapClassification.User));
+ 				return selected == null ? string.Empty : selected.Uid;
+ 			}
+diff --git a/OpenRA.Game/Map/MapPreview.cs b/OpenRA.Game/Map/MapPreview.cs
+index 2e7c59a..925f32b 100644
+--- a/OpenRA.Game/Map/MapPreview.cs
++++ b/OpenRA.Game/Map/MapPreview.cs
+@@ -220,6 +220,9 @@ public IReadOnlyPackage Package
+ 		public int MapFormat => innerData.MapFormat;
+ 		public string Title => innerData.Title;
+ 		public string[] Categories => innerData.Categories;
++
++		// RAPX: scripted one-player reel scenes (maps/*-reel). They are started with Launch.Map, never from a lobby.
++		public bool IsShowcase => Categories != null && Categories.Contains(Map.ShowcaseCategory);
+ 		public string Author => innerData.Author;
+ 		public string TileSet => innerData.TileSet;
+ 		public MapPlayers Players => innerData.Players;
+diff --git a/OpenRA.Mods.Common/ServerTraits/LobbyCommands.cs b/OpenRA.Mods.Common/ServerTraits/LobbyCommands.cs
+index c38b9be..5cd2491 100644
+--- a/OpenRA.Mods.Common/ServerTraits/LobbyCommands.cs
++++ b/OpenRA.Mods.Common/ServerTraits/LobbyCommands.cs
+@@ -1317,7 +1317,7 @@ static void InitializeMapPool(S server)
+ 				server.MapPool = server.Settings.MapPool.ToHashSet();
+ 			else if (!server.Settings.QueryMapRepository)
+ 				server.MapPool = mapCache
+-					.Where(p => p.Status == MapStatus.Available && p.Visibility.HasFlag(MapVisibility.Lobby))
++					.Where(p => p.Status == MapStatus.Available && p.Visibility.HasFlag(MapVisibility.Lobby) && !p.IsShowcase)
+ 					.Select(p => p.Uid)
+ 					.ToHashSet();
+ 			else
+diff --git a/OpenRA.Mods.Common/ServerTraits/SkirmishLogic.cs b/OpenRA.Mods.Common/ServerTraits/SkirmishLogic.cs
+index 2fceecf..dfd42ec 100644
+--- a/OpenRA.Mods.Common/ServerTraits/SkirmishLogic.cs
++++ b/OpenRA.Mods.Common/ServerTraits/SkirmishLogic.cs
+@@ -74,7 +74,7 @@ static bool TryInitializeFromFile(S server, string path, Connection conn)
+ 			if (server.LobbyInfo.GlobalSettings.Map != mapNode.Value.Value)
+ 			{
+ 				var map = server.ModData.MapCache[mapNode.Value.Value];
+-				if (map.Status != MapStatus.Available || !server.InterpretCommand($"map {map.Uid}", conn))
++				if (map.Status != MapStatus.Available || map.IsShowcase || !server.InterpretCommand($"map {map.Uid}", conn))
+ 					return false;
+ 			}
+ 
+@@ -150,7 +150,8 @@ static bool TryInitializeFromFile(S server, string path, Connection conn)
+ 
+ 		void INotifySyncLobbyInfo.LobbyInfoSynced(S server)
+ 		{
+-			if (server.Type != ServerType.Skirmish)
++			// RAPX: a reel map would replace the saved skirmish (map, bots) with a one-player scene
++			if (server.Type != ServerType.Skirmish || server.Map.Categories.Contains(Map.ShowcaseCategory))
+ 				return;
+ 
+ 			var path = Path.Combine(Platform.SupportDir, $"skirmish.{server.ModData.Manifest.Id}.yaml");
+diff --git a/OpenRA.Mods.Common/Widgets/Logic/MapChooserLogic.cs b/OpenRA.Mods.Common/Widgets/Logic/MapChooserLogic.cs
+index 79695d5..4375d75 100644
+--- a/OpenRA.Mods.Common/Widgets/Logic/MapChooserLogic.cs
++++ b/OpenRA.Mods.Common/Widgets/Logic/MapChooserLogic.cs
+@@ -255,7 +255,8 @@ void RefreshMaps(MapClassification tab, MapVisibility filter)
+ 		{
+ 			if (tab != MapClassification.Remote)
+ 				tabMaps[tab] = modData.MapCache.Where(m => m.Status == MapStatus.Available &&
+-					m.Class == tab && (m.Visibility & filter) != 0).ToArray();
++					m.Class == tab && (m.Visibility & filter) != 0 &&
++					(filter != MapVisibility.Lobby || !m.IsShowcase)).ToArray();
+ 			else if (remoteMapPool != null)
+ 			{
+ 				var loaded = new List<MapPreview>();

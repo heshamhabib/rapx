@@ -255,7 +255,8 @@ namespace OpenRA.Mods.Common.Widgets.Logic
 		{
 			if (tab != MapClassification.Remote)
 				tabMaps[tab] = modData.MapCache.Where(m => m.Status == MapStatus.Available &&
-					m.Class == tab && (m.Visibility & filter) != 0).ToArray();
+					m.Class == tab && (m.Visibility & filter) != 0 &&
+					(filter != MapVisibility.Lobby || !m.IsShowcase)).ToArray();
 			else if (remoteMapPool != null)
 			{
 				var loaded = new List<MapPreview>();
