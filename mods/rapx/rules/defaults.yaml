@@ -1163,7 +1163,7 @@
 		Palette: effect
 		Image: scrate
 	WithCrateBody:
-		XmasImages: xcratea, xcrateb, xcratec, xcrated
+		# No Christmas crates: RAPX's HD crate art has no xcrate* images (the engine swaps them in every December)
 		LandSequence: land
 		WaterSequence: water
 	Parachutable:
