@@ -1003,7 +1003,8 @@ namespace OpenRA
 		{
 			var settings = new ServerSettings()
 			{
-				Name = "Skirmish Game",
+				// The lobby shows the server name as its title, so take it from the interface language
+				Name = FluentProvider.TryGetMessage("label-skirmish-game-name", out var name) ? name : "Skirmish Game",
 				Map = map,
 				AdvertiseOnline = false
 			};

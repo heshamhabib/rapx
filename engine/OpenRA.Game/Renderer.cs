@@ -151,9 +151,17 @@ namespace OpenRA
 			{
 				fontSheetBuilder?.Dispose();
 				fontSheetBuilder = new SheetBuilder(SheetType.BGRA, modData.Manifest.FontSheetSize);
+				// The selected interface language can swap the font files and adds fallbacks for other scripts
+				var languages = FluentLanguages.For(modData.Manifest);
+				var fallbacks = languages?.FallbackFonts.Select(f => modData.DefaultFileSystem.Open(f).ReadAllBytes()).ToArray()
+					?? Array.Empty<byte[]>();
+				var fontData = new Dictionary<string, byte[]>();
+				byte[] Load(string file) => fontData.GetOrAdd(languages?.FontFor(file) ?? file,
+					f => modData.DefaultFileSystem.Open(f).ReadAllBytes());
+
 				Fonts = modData.Manifest.Get<Fonts>().FontList.ToDictionary(x => x.Key,
 					x => new SpriteFont(
-						platform, x.Value.Font, modData.DefaultFileSystem.Open(x.Value.Font).ReadAllBytes(),
+						platform, x.Value.Font, Load(x.Value.Font), fallbacks,
 						x.Value.Size, x.Value.Ascender, Window.EffectiveWindowScale, fontSheetBuilder));
 			}
 
