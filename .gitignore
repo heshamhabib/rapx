@@ -126,3 +126,11 @@ artsrc/audio/elephant/source/*.wav
 
 # Built installers
 /releases/
+
+# AI prompt files (Flow, Gemini, Nano Banana, Antigravity...) stay local: never committed or pushed.
+# Matches any .md/.txt/.json with "prompt" in its name (any case) and the prompt sheets (.md) in artsrc/prompts/.
+# Scripts that generate prompts (*.py) and the game's mainmenu-prompts.yaml UI chrome are NOT prompt files.
+/artsrc/prompts/*.md
+*[Pp][Rr][Oo][Mm][Pp][Tt]*.md
+*[Pp][Rr][Oo][Mm][Pp][Tt]*.txt
+*[Pp][Rr][Oo][Mm][Pp][Tt]*.json
