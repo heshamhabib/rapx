@@ -201,7 +201,7 @@ faction-allies =
 faction-usa =
     .name = USA
     .description = USA: Arsenal der Demokratie
-     Volles Arsenal der Union
+     Volles Arsenal
      Fatman-Schlag: Atombomber AB-35
 
 faction-england =
@@ -224,37 +224,37 @@ faction-germany =
 faction-turkey =
     .name = Türkei
     .description = Türkei: Tor der Kontinente
-     Volles Arsenal der Vanguard
+     Volles Arsenal
      Spezialeinheiten folgen bald
 
 faction-pakistan =
     .name = Pakistan
     .description = Pakistan: Verteidiger der Berge
-     Volles Arsenal der Vanguard
+     Volles Arsenal
      Spezialeinheiten folgen bald
 
 faction-japan =
     .name = Japan
     .description = Japan: Aufgehende Sonne
-     Volles Arsenal der Union
+     Volles Arsenal
      Spezialeinheiten folgen bald
 
 faction-southkorea =
     .name = Südkorea
     .description = Südkorea: Schild der Halbinsel
-     Volles Arsenal der Union
+     Volles Arsenal
      Spezialeinheiten folgen bald
 
 faction-italy =
     .name = Italien
     .description = Italien: Mittelmeer-Legion
-     Volles Arsenal der Union
+     Volles Arsenal
      Spezialeinheiten folgen bald
 
 faction-iran =
     .name = Iran
     .description = Iran: Meister der Drohnen
-     Volles Arsenal der Vanguard
+     Volles Arsenal
      Spezialeinheiten folgen bald
 
 faction-soviet =
@@ -275,25 +275,25 @@ faction-ukraine =
 faction-cuba =
     .name = Kuba
     .description = Kuba: Inselfestung
-     Volles Arsenal der Vanguard
+     Volles Arsenal
      Spezialeinheiten folgen bald
 
 faction-india =
     .name = Indien
     .description = Indien: Aufstrebende Macht
-     Volles Arsenal der Vanguard
+     Volles Arsenal
      Spezialeinheiten folgen bald
 
 faction-egypt =
     .name = Ägypten
     .description = Ägypten: Wüstenkommando
-     Volles Arsenal der Union
+     Volles Arsenal
      Spezialeinheiten folgen bald
 
 faction-china =
     .name = China
     .description = China: Roter Drache
-     Volles Arsenal der Vanguard
+     Volles Arsenal
      Spezialeinheiten folgen bald
 
 faction-random =

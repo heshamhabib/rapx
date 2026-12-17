@@ -45,7 +45,7 @@ faction-allies =
 faction-usa =
     .name = USA
     .description = USA: Arsenal of Democracy
-     Full Union arsenal
+     Full arsenal
      Fatman Strike: AB-35 atomic bomber
 
 faction-england =
@@ -68,37 +68,37 @@ faction-germany =
 faction-turkey =
     .name = Turkey
     .description = Turkey: Gateway of Continents
-     Full Vanguard arsenal
+     Full arsenal
      Special units coming soon
 
 faction-pakistan =
     .name = Pakistan
     .description = Pakistan: Mountain Defenders
-     Full Vanguard arsenal
+     Full arsenal
      Special units coming soon
 
 faction-japan =
     .name = Japan
     .description = Japan: Rising Sun
-     Full Union arsenal
+     Full arsenal
      Special units coming soon
 
 faction-southkorea =
     .name = South Korea
     .description = South Korea: Peninsula Shield
-     Full Union arsenal
+     Full arsenal
      Special units coming soon
 
 faction-italy =
     .name = Italy
     .description = Italy: Mediterranean Legion
-     Full Union arsenal
+     Full arsenal
      Special units coming soon
 
 faction-iran =
     .name = Iran
     .description = Iran: Drone Masters
-     Full Vanguard arsenal
+     Full arsenal
      Special units coming soon
 
 faction-soviet =
@@ -119,25 +119,25 @@ faction-ukraine =
 faction-cuba =
     .name = Cuba
     .description = Cuba: Island Fortress
-     Full Vanguard arsenal
+     Full arsenal
      Special units coming soon
 
 faction-india =
     .name = India
     .description = India: Rising Power
-     Full Vanguard arsenal
+     Full arsenal
      Special units coming soon
 
 faction-egypt =
     .name = Egypt
     .description = Egypt: Desert Command
-     Full Union arsenal
+     Full arsenal
      Special units coming soon
 
 faction-china =
     .name = China
     .description = China: Red Dragon
-     Full Vanguard arsenal
+     Full arsenal
      Special units coming soon
 
 faction-random =

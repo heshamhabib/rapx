@@ -6,6 +6,7 @@ actor-abrn =
     Home of the paratroopers: three pads for heavy
     airborne transports, each flying out with
     40 paratroopers to drop anywhere on the map.
+    The first base comes with a loaded transport.
       Builds and reloads airborne transports
       Requires Airfield
 

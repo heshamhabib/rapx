@@ -9,6 +9,7 @@
  */
 #endregion
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Graphics;
@@ -51,6 +52,37 @@ namespace OpenRA.Mods.Common.Widgets
 				normalSelectionColor = Color.White;
 		}
 
+		// The drag-select box in the game's war-room style (RAPX, 2026-12-17): a faint tinted glass fill, a thin edge,
+		// bright L-shaped corner brackets sized to the box and a soft outer glow, all in the selection colour
+		static void DrawDragBox(int2 a, int2 b, Color color)
+		{
+			var r = Game.Renderer.RgbaColorRenderer;
+			var x0 = Math.Min(a.X, b.X);
+			var y0 = Math.Min(a.Y, b.Y);
+			var x1 = Math.Max(a.X, b.X);
+			var y1 = Math.Max(a.Y, b.Y);
+			var tl = new float3(x0, y0, 0);
+			var br = new float3(x1, y1, 0);
+
+			r.FillRect(tl, br, Color.FromArgb(26, color));
+			r.DrawRect(new float3(x0 - 2, y0 - 2, 0), new float3(x1 + 2, y1 + 2, 0), 3, Color.FromArgb(34, color));
+			r.DrawRect(tl, br, 1, Color.FromArgb(150, color));
+
+			var light = Color.FromArgb(255, Math.Min(255, color.R + 60), Math.Min(255, color.G + 60), Math.Min(255, color.B + 60));
+			var len = Math.Max(6, Math.Min(22, Math.Min(x1 - x0, y1 - y0) / 4));
+			const float W = 2.5f;
+			void Corner(float cx, float cy, float dx, float dy)
+			{
+				r.DrawLine(new float3(cx, cy, 0), new float3(cx + dx * len, cy, 0), W, light);
+				r.DrawLine(new float3(cx, cy, 0), new float3(cx, cy + dy * len, 0), W, light);
+			}
+
+			Corner(x0, y0, 1, 1);
+			Corner(x1, y0, -1, 1);
+			Corner(x0, y1, 1, -1);
+			Corner(x1, y1, -1, -1);
+		}
+
 		public override void Draw()
 		{
 			var modifiers = Game.GetModifierKeys();
@@ -66,7 +98,7 @@ namespace OpenRA.Mods.Common.Widgets
 				else if (modifiers.HasFlag(Modifiers.Ctrl) && !modifiers.HasFlag(Modifiers.Alt))
 					color = ctrlSelectionColor;
 
-				Game.Renderer.RgbaColorRenderer.DrawRect(a, b, 1, color);
+				DrawDragBox(a, b, color);
 
 				// Render actors in the dragbox
 				rollover = SelectionUtils.SelectActorsInBoxWithDeadzone(World, dragStart, mousePos, modifiers);

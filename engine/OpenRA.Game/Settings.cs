@@ -268,6 +268,9 @@ namespace OpenRA
 		public bool CashTicks = true;
 		public bool Mute = false;
 		public bool MuteBackgroundMusic = false;
+
+		// RAPX: music filenames the player unticked in the lobby Music tab; the playlist skips them.
+		public string[] ExcludedMusic = Array.Empty<string>();
 	}
 
 	public class PlayerSettings

@@ -73,7 +73,7 @@ namespace OpenRA.Mods.RAPX.Activities
 			solo = true;
 			group.Leave(self);
 			formation.LastSlot = null;
-			QueueChild(new FlyAttack(self, AttackSource.Default, target, forceAttack, targetLineColor));
+			QueueChild(attack.GetAttackActivity(self, AttackSource.Default, target, true, forceAttack, targetLineColor));
 		}
 
 		public override bool Tick(Actor self)

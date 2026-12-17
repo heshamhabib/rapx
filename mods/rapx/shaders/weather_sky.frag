@@ -288,7 +288,7 @@ void main()
 	float baseLum = Lum(col);
 
 	// --- Light of the weather: storms are dark, cold and grey; heat is bright and warm ---
-	col = mix(col, vec3(Lum(col)), clamp(0.35 * Dark + 0.12 * Rain + 0.2 * Fog, 0.0, 1.0));
+	col = mix(col, vec3(Lum(col)), clamp(0.35 * Dark + 0.12 * Rain + 0.08 * Fog, 0.0, 1.0));
 	col *= mix(vec3(1.0), vec3(0.8, 0.86, 1.0), clamp(Dark * 1.3 + Snow * 0.25, 0.0, 1.0));
 	col *= 1.0 - 0.5 * Dark;
 	col = mix(col, col * vec3(1.06, 1.0, 0.9) + vec3(0.03, 0.02, 0.0), Haze);
@@ -299,10 +299,22 @@ void main()
 		float f1 = Fbm((world - FogOffset) / 380.0);
 		float f2 = Fbm((world + Scroll * 0.12 - FogOffset * 1.6) / 150.0 + 7.3);
 		float f3 = Fbm((world + Scroll * 0.25 - FogOffset * 2.3) / 70.0 + 2.1);
-		float bank = smoothstep(0.3, 0.8, f1 * 0.6 + f2 * 0.3 + f3 * 0.1);
-		float density = Fog * (0.2 + 0.68 * bank);
+		// Banks with clear lanes between them (smoothstep 0.3-0.8 until 2026-12-17 left almost no gaps)
+		float bank = smoothstep(0.36, 0.84, f1 * 0.6 + f2 * 0.3 + f3 * 0.1);
+		// Thinner where the player looks: the fog lies lighter over the middle of the view and thickens towards the
+		// edges, like haze thickening with distance (the thickest bank was 88% opaque until 2026-12-17: units vanished)
+		vec2 fv = fc / max(ViewSize, vec2(1.0)) - 0.5;
+		float edge = smoothstep(0.12, 0.72, length(fv * vec2(1.0, 1.25)));
+		float density = Fog * (0.07 + 0.66 * bank) * mix(0.62, 1.0, edge);
 		vec3 fogColor = FogColor * (0.9 + 0.15 * f2) * (1.0 - 0.45 * Dark) + Flash * 0.35;
-		col = mix(col, fogColor, density);
+		// Clarity through the fog: the small detail the veil washes out (unit and building outlines, road markings)
+		// is put back, so shapes still read inside a bank while the veil keeps its depth and colour
+		vec2 px = vec2(5.0) / bufferSize;
+		vec2 uv = (fc + uvOffset) / bufferSize;
+		float blur = 0.25 * (Lum(texture(WorldTexture, uv + vec2(px.x, 0.0)).rgb) + Lum(texture(WorldTexture, uv - vec2(px.x, 0.0)).rgb)
+			+ Lum(texture(WorldTexture, uv + vec2(0.0, px.y)).rgb) + Lum(texture(WorldTexture, uv - vec2(0.0, px.y)).rgb));
+		float detail = clamp(baseLum - blur, -0.25, 0.25);
+		col = mix(col, fogColor, density) + detail * density * 0.6;
 	}
 
 	// --- Sand and dust: billowing clouds, a warm haze, and grains racing along the wind ---
@@ -409,7 +421,7 @@ void main()
 	// --- Heavy weather closes in at the edges of the view ---
 	vec2 uv = fc / max(ViewSize, vec2(1.0)) - 0.5;
 	float vignette = smoothstep(0.3, 0.85, length(uv * vec2(1.0, 0.8)) * 1.3);
-	col *= 1.0 - vignette * clamp(0.5 * Dark + 0.15 * Fog + 0.3 * Sand + 0.15 * Snow * Wind, 0.0, 0.6);
+	col *= 1.0 - vignette * clamp(0.5 * Dark + 0.1 * Fog + 0.3 * Sand + 0.15 * Snow * Wind, 0.0, 0.6);
 
 	fragColor = vec4(col, src.a);
 }

@@ -3,6 +3,7 @@
 # Fatman bomb on the target (a smaller nuclear blast, weapons/fatman.yaml), flies on and returns to its pad.
 # Code: OpenRA.Mods.RAPX/Traits/PxFatmanStrike.cs. Art: artsrc/prompts/fatman-prompts.md (field),
 # artsrc/units/meshes/sketchfab_models.py jet.yb35 (bomber), artsrc/fx/make_bomb_fx.py (bomb).
+# The field is delivered with its bomber (PxFreeProducedActor); a lost bomber is rebuilt at the field.
 # Only one field and one bomber per player; both stay out of the airfield slot pool (PxAirfieldProductionQueue).
 # Must load before hd-building-fx.yaml (it adds to BMBF; see the Inherits note in mod.yaml).
 
@@ -82,7 +83,9 @@ BMBF:
 		BeginChargeTextNotification: notification-abomb-prepping
 		EndChargeTextNotification: notification-abomb-ready
 		IncomingTextNotification: notification-fatman-detected
-		IncomingSound: ra|audio/superweapons/nuke-siren.wav
+		# Air-raid siren for every player, timed to run out as the bomb lands (artsrc/audio/siren/README.md)
+		ImpactSiren: ra|audio/superweapons/impact-siren.ogg
+		ImpactSirenLength: 11150
 		DisplayTimerRelationships: Ally, Neutral, Enemy
 		DisplayBeacon: True
 		DisplayRadarPing: True
@@ -93,6 +96,11 @@ BMBF:
 		CircleSequence: circles
 		SupportPowerPaletteOrder: 71
 	SupportPowerChargeBar:
+	# The field comes with its bomber; if the bomber is lost, a new one is bought here (YB35 below)
+	PxFreeProducedActor:
+		Actors: yb35
+		ProductionType: Bomber
+		RequiresCondition: !build-incomplete
 
 YB35:
 	Inherits: ^Plane
@@ -195,6 +203,8 @@ SBMB:
 		Class: sbmb
 	RenderSprites:
 		Image: sbmb
+	PxFreeProducedActor:
+		Actors: tu95
 	-PxFatmanStrikePower@fatman:
 	PxFatmanStrikePower@rds37:
 		PauseOnCondition: disabled
@@ -216,7 +226,9 @@ SBMB:
 		BeginChargeTextNotification: notification-abomb-prepping
 		EndChargeTextNotification: notification-abomb-ready
 		IncomingTextNotification: notification-fatman-detected
-		IncomingSound: ra|audio/superweapons/nuke-siren.wav
+		# Air-raid siren for every player, timed to run out as the bomb lands (artsrc/audio/siren/README.md)
+		ImpactSiren: ra|audio/superweapons/impact-siren.ogg
+		ImpactSirenLength: 11150
 		DisplayTimerRelationships: Ally, Neutral, Enemy
 		DisplayBeacon: True
 		DisplayRadarPing: True

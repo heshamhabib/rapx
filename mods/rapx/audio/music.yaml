@@ -178,3 +178,11 @@ pinkignition: Pink Ignition
 	Filename: ra|audio/pinkignition
 	Extension: mp3
 	VolumeModifier: 0.9
+apexdrop: Apex Drop
+	Filename: ra|audio/apexdrop
+	Extension: mp3
+	VolumeModifier: 0.9
+deadcalm: Dead Calm
+	Filename: ra|audio/deadcalm
+	Extension: mp3
+	VolumeModifier: 0.9

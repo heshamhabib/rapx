@@ -55,6 +55,21 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Random number of up to this many units is added to squad size when creating an attack squad.")]
 		public readonly int SquadSizeRandomBonus = 30;
 
+		// RAPX: attack waves that grow as the game goes on
+		[Desc("Units added to SquadSize for every minute of game time.")]
+		public readonly int SquadSizeGrowthPerMinute = 0;
+
+		[Desc("SquadSize stops growing at this size. 0 = no limit.")]
+		public readonly int MaximumSquadSize = 0;
+
+		// RAPX: bolder air strikes
+		[Desc("Each enemy anti-air unit near a target counts as this many of the air squad's units:",
+			"the air squad only strikes where its size beats that count, and flees when it doesn't.")]
+		public readonly int AirSquadAntiAirFactor = 3;
+
+		[Desc("The air squad waits at the base until it has this many aircraft.")]
+		public readonly int AirSquadMinimumSize = 1;
+
 		[Desc("Delay (in ticks) between giving out orders to units.")]
 		public readonly int AssignRolesInterval = 50;
 
@@ -411,7 +426,7 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			// Create an attack force when we have enough units around our base.
 			// (don't bother leaving any behind for defense)
-			var randomizedSquadSize = Info.SquadSize + World.LocalRandom.Next(Info.SquadSizeRandomBonus);
+			var randomizedSquadSize = CurrentSquadSize() + World.LocalRandom.Next(Info.SquadSizeRandomBonus);
 
 			if (unitsHangingAroundTheBase.Count >= randomizedSquadSize)
 			{
@@ -425,6 +440,14 @@ namespace OpenRA.Mods.Common.Traits
 			}
 		}
 
+		// RAPX: SquadSize plus SquadSizeGrowthPerMinute per minute played, up to MaximumSquadSize
+		int CurrentSquadSize()
+		{
+			var minutes = (int)((long)World.WorldTick * World.Timestep / 60000);
+			var size = Info.SquadSize + Info.SquadSizeGrowthPerMinute * minutes;
+			return Info.MaximumSquadSize > 0 ? Math.Min(size, Math.Max(Info.SquadSize, Info.MaximumSquadSize)) : size;
+		}
+
 		void TryToRushAttack(IBot bot)
 		{
 			var ownUnits = activeUnits
@@ -436,7 +459,8 @@ namespace OpenRA.Mods.Common.Traits
 					&& !Info.ExcludeFromSquadsTypes.Contains(unit.Info.Name))
 				.ToList();
 
-			if (ownUnits.Count < Info.SquadSize)
+			var squadSize = CurrentSquadSize();
+			if (ownUnits.Count < squadSize)
 				return;
 
 			var allEnemyBaseBuilder = FindEnemies(
@@ -444,7 +468,7 @@ namespace OpenRA.Mods.Common.Traits
 				ownUnits[0])
 				.ToList();
 
-			if (allEnemyBaseBuilder.Count == 0 || ownUnits.Count < Info.SquadSize)
+			if (allEnemyBaseBuilder.Count == 0 || ownUnits.Count < squadSize)
 				return;
 
 			foreach (var enemyBaseBuilder in allEnemyBaseBuilder)

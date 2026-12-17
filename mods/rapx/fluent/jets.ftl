@@ -209,15 +209,6 @@ actor-jet-mig3 =
       Generation tier 0
       Flown by: Vanguard, Russia
 
-actor-jet-la11 =
-    .name = LaV-11 Fang
-    .description =
-    Piston-engined fighter from the 1940s.
-      Cheap and quick to build
-      Strong vs Infantry and Light armor
-      Generation tier 0
-      Flown by: Vanguard, Russia, China
-
 actor-jet-mig21 =
     .name = MiK-21 Fishbone
     .description =

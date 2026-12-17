@@ -1035,15 +1035,6 @@ actor-jet-l39 =
         Thế hệ cấp 2
         Được lái bởi: Ukraina, Cuba, Ai Cập
 
-actor-jet-la11 =
-    .name = LaV-11 Fang
-    .description =
-        Tiêm kích động cơ piston từ thập niên 1940.
-        Rẻ và đóng nhanh
-        Mạnh trước Bộ binh và Giáp nhẹ
-        Thế hệ cấp 0
-        Được lái bởi: Tiên phong, Nga, Trung Quốc
-
 actor-jet-m2000 =
     .name = Mirago 2000
     .description =
@@ -2874,10 +2865,6 @@ catalogue-jet-j20 =
 catalogue-jet-l39 =
     .role = Cường kích hạng nhẹ, cấp 2
     .lore = L-39U Albatross: máy bay huấn luyện tấn công hạng nhẹ, hiệu quả bất ngờ trước bộ binh, giáp nhẹ và drone.
-
-catalogue-jet-la11 =
-    .role = Tiêm kích động cơ piston, cấp 0
-    .lore = LaV-11 Fang: tiêm kích động cơ hình sao bền bỉ từ thập niên 1940. Rẻ và nhanh để triển khai số đông.
 
 catalogue-jet-m2000 =
     .role = Tiêm kích đa năng, cấp 3
@@ -5365,8 +5352,8 @@ label-px-category-other = Khác
 label-px-color-title = MÀU ĐỘI
 
 label-px-control-scheme-desc =
-    .ra2 = Nhấp trái để chọn và ra lệnh, nhấp phải để bỏ chọn, kéo phải để cuộn. Phím kiểu RA2 (T, G, D, Z…).
-    .ra2-right = Nhấp phải để ra lệnh, kéo phải để cuộn. Phím kiểu RA2 (T, G, D, Z…).
+    .ra2 = Nhấp trái để chọn và ra lệnh, nhấp phải để bỏ chọn, kéo phải để cuộn. Phím kiểu cổ điển (T, G, D, Z…).
+    .ra2-right = Nhấp phải để ra lệnh, kéo phải để cuộn. Phím kiểu cổ điển (T, G, D, Z…).
     .openra = Chuột và phím tiêu chuẩn của OpenRA.
     .custom = Tổ hợp cài đặt riêng của bạn. Chọn một sơ đồ để đặt lại mọi thứ.
 
@@ -5467,7 +5454,7 @@ label-px-info-status = TRẠNG THÁI
 
 label-px-info-subtitle = BÁO CÁO TRẬN ĐẤU
 
-label-px-mainmenu-kicker = RED ALERT  //  PROJECT X
+label-px-mainmenu-kicker = PROJECT X
 
 label-px-music-soundtrack = NHẠC NỀN
 
@@ -5667,7 +5654,7 @@ label-win-state-lost = Thua
 
 label-win-state-won = Thắng
 
-loadscreen-disclaimer = Không liên kết với hoặc được chứng thực bởi Electronic Arts. Command & Conquer và Red Alert là thương hiệu của Electronic Arts Inc.
+loadscreen-disclaimer = Không liên kết với hoặc được chứng thực bởi Electronic Arts. Command & Conquer và các tên liên quan là thương hiệu của Electronic Arts Inc.
 
 loadscreen-loading = Đang tiếp nhiên liệu cho đoàn xe tăng..., Đang hiệu chỉnh pháo binh..., Đang họp giao ban chỉ huy mặt trận..., Đang nạp năng lượng cuộn Tesla..., Đang điều động phi đội tiêm kích..., Đang rải bãi mìn..., Đang giải mã tín hiệu địch..., Đang tinh luyện quặng..., Đang triển khai xưởng xây dựng..., Đang đồng bộ đường truyền radar..., Đang phân hạch nguyên tử...
 
@@ -5733,9 +5720,9 @@ mirror-mode =
     .flip = Lật
     .rotate = Xoay
 
-mod-title = RedAlert Project X
+mod-title = Project X
 
-mod-windowtitle = RedAlert Project X
+mod-windowtitle = Project X
 
 nothing-selected = Không có gì được chọn.
 
@@ -6195,8 +6182,8 @@ options-peace-treaty =
         }
 
 options-px-control-scheme =
-    .ra2 = Red Alert 2
-    .ra2-right = Red Alert 2 (lệnh bằng chuột phải)
+    .ra2 = RTS cổ điển
+    .ra2-right = RTS cổ điển (lệnh bằng chuột phải)
     .openra = Mặc định OpenRA
     .custom = Tùy chỉnh
 

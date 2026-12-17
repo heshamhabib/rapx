@@ -65,8 +65,18 @@ namespace OpenRA.Mods.Common.Activities
 			var dat = self.World.Map.DistanceAboveTerrain(aircraft.CenterPosition);
 			var move = moveOverride != WVec.Zero ? moveOverride : (aircraft.Info.CanSlide ? aircraft.FlyStep(desiredFacing) : aircraft.FlyStep(aircraft.Facing));
 
+			// RAPX: a jet flying its own course follows its flight model's speed and roll-limited turn rate.
+			var model = moveOverride == WVec.Zero && !aircraft.Info.CanSlide && aircraft.FlightModel is { FlightModelActive: true }
+				? aircraft.FlightModel : null;
+			var turnSpeed = aircraft.GetTurnSpeed(idleTurn);
+			if (model != null)
+			{
+				move = aircraft.FlyStep(model.FlightSpeed(aircraft.MovementSpeed), aircraft.Facing);
+				turnSpeed = model.FlightTurnSpeed(turnSpeed, aircraft.Facing, desiredFacing);
+			}
+
 			var oldFacing = aircraft.Facing;
-			aircraft.Facing = Util.TickFacing(aircraft.Facing, desiredFacing, aircraft.GetTurnSpeed(idleTurn));
+			aircraft.Facing = Util.TickFacing(aircraft.Facing, desiredFacing, turnSpeed);
 
 			var roll = idleTurn ? aircraft.Info.IdleRoll ?? aircraft.Info.Roll : aircraft.Info.Roll;
 			if (roll != WAngle.Zero)
@@ -91,6 +101,7 @@ namespace OpenRA.Mods.Common.Activities
 			}
 
 			aircraft.SetPosition(self, aircraft.CenterPosition + move);
+			model?.FlightTicked(self, aircraft.Facing - oldFacing, move);
 		}
 
 		public static void FlyTick(Actor self, Aircraft aircraft, WAngle desiredFacing, WDist desiredAltitude, bool idleTurn = false)

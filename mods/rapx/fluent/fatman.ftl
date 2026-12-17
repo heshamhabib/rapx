@@ -3,7 +3,8 @@
 actor-bmbf =
     .name = Strategic Bomber Field
     .description =
-    Home of the AB-35 Longwing atomic bomber.
+    The first field comes with an AB-35 Longwing.
+    If the bomber is lost, build a new one here.
     Charges the Fatman Strike while the bomber is alive.
     USA only. Maximum 1 can be built.
     .fatmanpower-name = Fatman Strike
@@ -26,7 +27,8 @@ notification-fatman-detected = Atomic bomber detected.
 actor-sbmb =
     .name = Long-Range Aviation Base
     .description =
-    Home of the Tv-95 Bear strategic bomber.
+    The first base comes with a Tv-95 Bear.
+    If the bomber is lost, build a new one here.
     Charges the Thermonuclear Strike while the bomber is alive.
     Russia only. Maximum 1 can be built.
     .rds37power-name = Thermonuclear Strike

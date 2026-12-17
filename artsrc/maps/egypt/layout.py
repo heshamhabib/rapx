@@ -290,7 +290,7 @@ def write_map(grid, res, spawns, surface, landmarks, trees):
                f"\t\tEnemies: {', '.join(names)}\n"]
     for n in names:
         players.append(f"\tPlayerReference@{n}:\n\t\tName: {n}\n\t\tPlayable: True\n\t\tFaction: Random\n\t\tEnemies: Creeps\n")
-    yaml = ("MapFormat: 12\n\nRequiresMod: ra\n\nTitle: Egypt: Cairo and Giza\n\nAuthor: RedAlert Project X\n\n"
+    yaml = ("MapFormat: 12\n\nRequiresMod: ra\n\nTitle: Egypt: Cairo and Giza\n\nAuthor: Project X\n\n"
             f"Tileset: TEMPERAT\n\nMapSize: {W},{H}\n\nBounds: 1,1,{NX},{NY}\n\nVisibility: Lobby\n\n"
             "Categories: World Cities\n\nPlayers:\n" + "".join(players) + "\nActors:\n" + "".join(actors) +
             "\nRules:\n\tWorld:\n\t\tPxWeatherManager:\n\t\t\tFixed: Clear\n")

@@ -371,7 +371,7 @@ World:
 	ValidateOrder:
 	DebugPauseState:
 	RadarPings:
-	StartGameNotification:
+	# No "Battle control initiated" (StartGameNotification) when a game or the menu/lobby finishes loading (user, 2026-12-13)
 	ObjectivesPanel:
 		PanelName: SKIRMISH_STATS
 	LoadWidgetAtGameStart:

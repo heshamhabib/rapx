@@ -1,6 +1,6 @@
 Metadata:
 	Title: mod-title
-	Version: 0.1.5-pilot
+	Version: 0.1.6-pilot
 	Website: https://www.openra.net
 	WindowTitle: mod-windowtitle
 
@@ -27,6 +27,7 @@ Rules:
 	ra|rules/player.yaml
 	ra|rules/palettes.yaml
 	ra|rules/world.yaml
+	ra|rules/film-grades.yaml
 	ra|rules/defaults.yaml
 	ra|rules/vehicles.yaml
 	ra|rules/husks.yaml
@@ -319,8 +320,12 @@ Hotkeys:
 
 LoadScreen: FullscreenImageLoadScreen
 	Background: ra|uibits/background.png
-	BackgroundFx: ra|uibits/boot-fx/boot-fx.yaml
-	LoadingImages: ra|uibits/loading/loading-01.png, ra|uibits/loading/loading-02.png, ra|uibits/loading/loading-03.png, ra|uibits/loading/loading-04.png, ra|uibits/loading/loading-05.png, ra|uibits/loading/loading-06.png, ra|uibits/loading/loading-07.png, ra|uibits/loading/loading-08.png, ra|uibits/loading/loading-09.png
+	# Starting a skirmish always shows this (user's key art, 2026-12-13); leaving a game shows a random LoadingImages image
+	GameImage: ra|uibits/loading/skirmish.png
+	# Boot art glow (logo glow, flickers, embers) off: user, 2026-12-17. Uncomment to bring it back
+	#BackgroundFx: ra|uibits/boot-fx/boot-fx.yaml
+	# Leaving a game: Project X art only (loading-01..09.png have RED ALERT painted in their logo; kept for a repaint)
+	LoadingImages: ra|uibits/loading/skirmish.png, ra|uibits/background.png
 
 ServerTraits:
 	LobbyCommands

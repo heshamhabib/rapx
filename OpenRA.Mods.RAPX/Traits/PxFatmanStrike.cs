@@ -10,9 +10,12 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Activities;
+using OpenRA.Effects;
 using OpenRA.GameRules;
+using OpenRA.Graphics;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Mods.Common.Effects;
 using OpenRA.Mods.Common.Traits;
@@ -30,6 +33,15 @@ namespace OpenRA.Mods.RAPX.Traits
 		[FieldLoader.Require]
 		[Desc("Bomber actor types that fly the strike.")]
 		public readonly string[] Bombers = Array.Empty<string>();
+
+		[Desc("Siren heard by every player, started so that it ends as the bomb lands (the bomb's own blast follows).")]
+		public readonly string ImpactSiren = null;
+
+		[Desc("Length of " + nameof(ImpactSiren) + " in milliseconds.")]
+		public readonly int ImpactSirenLength = 0;
+
+		[Desc("Ticks the bomb takes to fall from cruise altitude (the weapon's GravityBomb).")]
+		public readonly int BombFallTicks = 58;
 
 		public override object Create(ActorInitializer init) { return new PxFatmanStrikePower(init.Self, this); }
 	}
@@ -84,8 +96,54 @@ namespace OpenRA.Mods.RAPX.Traits
 				self.World.AddFrameEndTask(w => w.Add(beacon));
 			}
 
-			bomber.Trait<PxStrategicBomber>().Strike(bomber, target, beacon);
+			var strategicBomber = bomber.Trait<PxStrategicBomber>();
+			strategicBomber.Strike(bomber, target, beacon);
+
+			if (info.ImpactSiren != null)
+				self.World.AddFrameEndTask(w => w.Add(new PxImpactSiren(bomber, target, info, strategicBomber.Info.DropRange)));
 		}
+	}
+
+	// Starts the power's siren when the bomber's time to impact (flight to the drop point + the bomb's fall) has come
+	// down to the siren's length, so the siren runs out as the bomb lands; at once if the target is closer than that.
+	sealed class PxImpactSiren : IEffect
+	{
+		readonly Actor bomber;
+		readonly WPos target;
+		readonly PxFatmanStrikePowerInfo info;
+		readonly WDist dropRange;
+		readonly Aircraft aircraft;
+
+		public PxImpactSiren(Actor bomber, WPos target, PxFatmanStrikePowerInfo info, WDist dropRange)
+		{
+			this.bomber = bomber;
+			this.target = target;
+			this.info = info;
+			this.dropRange = dropRange;
+			aircraft = bomber.TraitOrDefault<Aircraft>();
+		}
+
+		public void Tick(World world)
+		{
+			// No bomb is coming any more
+			if (bomber.IsDead || !bomber.IsInWorld)
+			{
+				world.AddFrameEndTask(w => w.Remove(this));
+				return;
+			}
+
+			var speed = Math.Max(1, aircraft?.MovementSpeed ?? 1);
+			var distance = Math.Max(0, (target - bomber.CenterPosition).HorizontalLength - dropRange.Length);
+			var ticksLeft = distance / speed + info.BombFallTicks;
+			var sirenTicks = (info.ImpactSirenLength + world.Timestep - 1) / Math.Max(1, world.Timestep);
+			if (ticksLeft > sirenTicks)
+				return;
+
+			Game.Sound.Play(SoundType.UI, info.ImpactSiren);
+			world.AddFrameEndTask(w => w.Remove(this));
+		}
+
+		public IEnumerable<IRenderable> Render(WorldRenderer wr) { return Enumerable.Empty<IRenderable>(); }
 	}
 
 	[Desc("A strategic bomber that only drops its bomb when a PxFatmanStrikePower sends it (it has no normal attack).")]

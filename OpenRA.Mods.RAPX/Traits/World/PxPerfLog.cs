@@ -12,6 +12,7 @@
 using System;
 using System.Globalization;
 using System.Linq;
+using OpenRA.Graphics;
 using OpenRA.Support;
 using OpenRA.Traits;
 
@@ -27,7 +28,7 @@ namespace OpenRA.Mods.RAPX.Traits
 		public override object Create(ActorInitializer init) { return new PxPerfLog(this); }
 	}
 
-	public sealed class PxPerfLog : ITick
+	public sealed class PxPerfLog : ITick, IWorldLoaded
 	{
 		const int AblateTicks = 250;
 
@@ -46,6 +47,9 @@ namespace OpenRA.Mods.RAPX.Traits
 		int ticks;
 		int lastFrame;
 		long lastTime;
+		WorldRenderer worldRenderer;
+
+		void IWorldLoaded.WorldLoaded(World w, WorldRenderer wr) { worldRenderer = wr; }
 
 		public PxPerfLog(PxPerfLogInfo info)
 		{
@@ -78,7 +82,7 @@ namespace OpenRA.Mods.RAPX.Traits
 			var ms = Game.RunTime - lastTime;
 			lastFrame = Game.RenderFrame;
 			lastTime = Game.RunTime;
-			if (ticks == info.Interval)
+			if (ticks == info.Interval || worldRenderer == null)
 				return;
 
 			var fps = ms > 0 ? 1000.0 * frames / ms : 0;
@@ -96,7 +100,7 @@ namespace OpenRA.Mods.RAPX.Traits
 				$"tickms={(ms / (double)info.Interval).ToString("0.0", CultureInfo.InvariantCulture)} actors={self.World.Actors.Count()} " +
 				$"particles={Graphics.PxParticles.LiveTotal} effects={self.World.Effects.Count()} " +
 				$"step={self.World.Timestep} catchup={Game.LogicCatchUpTicks} retries={Game.LogicOrderRetries} " + string.Join(" ", parts) +
-				$" ablate={ablating}" +
+				$" ablate={ablating} fx={Graphics.PxFxStats.Report(frames, worldRenderer)} fill={Graphics.PxFillGovernor.LastDemand.ToString("0.0", CultureInfo.InvariantCulture)}/{Graphics.PxFillGovernor.Keep.ToString("0.00", CultureInfo.InvariantCulture)}" +
 				$" wtime={weatherTime.ToString("0.0", CultureInfo.InvariantCulture)} downscale={Game.Renderer.WorldDownscaleFactor.ToString("0.###", CultureInfo.InvariantCulture)} passes={passes}");
 		}
 	}

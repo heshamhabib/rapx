@@ -36,6 +36,9 @@ namespace OpenRA.Mods.Common.Traits
 		int cachedBuildings;
 		int minimumExcessPower;
 
+		// RAPX: buildings that found no room, and the tick until which the bot builds something else instead
+		readonly Dictionary<string, int> noRoomUntil = new();
+
 		bool itemQueuedThisTick = false;
 
 		WaterCheck waterState = WaterCheck.NotChecked;
@@ -183,7 +186,11 @@ namespace OpenRA.Mods.Common.Traits
 				{
 					AIUtils.BotDebug($"{player} has nowhere to place {currentBuilding.Item}");
 					bot.QueueOrder(Order.CancelProduction(queue.Actor, currentBuilding.Item, 1));
-					failCount += failCount;
+
+					// RAPX: stock added failCount to itself (always 0), so the bot never gave up and, with a build order,
+					// retried the same building forever (an Air Base on a small island). Skip it for a while instead.
+					failCount++;
+					noRoomUntil[currentBuilding.Item] = world.WorldTick + baseBuilder.Info.StructureProductionResumeDelay;
 
 					// If we just reached the maximum fail count, cache the number of current structures
 					if (failCount == baseBuilder.Info.MaximumFailedPlacementAttempts)
@@ -220,8 +227,8 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			var available = buildables.Where(actor =>
 			{
-				// Are we able to build this?
-				if (!actors.Contains(actor.Name))
+				// Are we able to build this? (RAPX: and did it find room last time?)
+				if (!actors.Contains(actor.Name) || HasNoRoom(actor.Name))
 					return false;
 
 				if (!baseBuilder.Info.BuildingLimits.TryGetValue(actor.Name, out var limit))
@@ -240,6 +247,11 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			return playerPower == null || actorInfo.TraitInfos<PowerInfo>().Where(i => i.EnabledByDefault)
 				.Sum(p => p.Amount) + playerPower.ExcessPower >= baseBuilder.Info.MinimumExcessPower;
+		}
+
+		bool HasNoRoom(string name)
+		{
+			return noRoomUntil.TryGetValue(name, out var until) && until > world.WorldTick;
 		}
 
 		ActorInfo ChooseBuildingToBuild(ProductionQueue queue)
@@ -272,6 +284,48 @@ namespace OpenRA.Mods.Common.Traits
 				{
 					AIUtils.BotDebug("{0} decided to build {1}: Priority override (would be low power)", queue.Actor.Owner, power.Name);
 					return power;
+				}
+			}
+
+			// RAPX: follow the build order (air base, tech centre, superweapon...) before anything else
+			if (baseBuilder.Info.PriorityBuildings != null)
+			{
+				var wanted = new Dictionary<string, int>();
+				foreach (var name in baseBuilder.Info.PriorityBuildings)
+				{
+					wanted[name] = wanted.GetValueOrDefault(name) + 1;
+					if (baseBuilder.Info.BuildingDelays != null &&
+						baseBuilder.Info.BuildingDelays.TryGetValue(name, out var priorityDelay) && priorityDelay > world.WorldTick)
+						continue;
+
+					var actor = buildableThings.FirstOrDefault(b => b.Name == name);
+					if (actor == null || HasNoRoom(name))
+						continue;
+
+					var variants = actor.TraitInfoOrDefault<PlaceBuildingVariantsInfo>()?.Actors ?? Array.Empty<string>();
+					var count = playerBuildings.Count(a => a.Info.Name == name || variants.Contains(a.Info.Name)) +
+						(baseBuilder.BuildingsBeingProduced.TryGetValue(name, out var num) ? num : 0);
+					if (count >= wanted[name])
+						continue;
+
+					if (baseBuilder.Info.NavalProductionTypes.Contains(name)
+						&& (waterState == WaterCheck.NotEnoughWater
+							|| !AIUtils.IsAreaAvailable<GivesBuildableArea>(world, player, world.Map, baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes)))
+						continue;
+
+					if (!HasSufficientPowerForActor(actor))
+					{
+						if (power != null)
+						{
+							AIUtils.BotDebug("{0} decided to build {1}: Priority override (build order needs power)", queue.Actor.Owner, power.Name);
+							return power;
+						}
+
+						continue;
+					}
+
+					AIUtils.BotDebug("{0} decided to build {1}: Build order ({2} of {3})", queue.Actor.Owner, name, count + 1, wanted[name]);
+					return actor;
 				}
 			}
 
@@ -340,7 +394,7 @@ namespace OpenRA.Mods.Common.Traits
 					continue;
 
 				// Can we build this structure?
-				if (!buildableThings.Any(b => b.Name == name))
+				if (!buildableThings.Any(b => b.Name == name) || HasNoRoom(name))
 					continue;
 
 				// Check the number of this structure and its variants

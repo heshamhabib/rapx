@@ -17,16 +17,20 @@ using OpenRA.Primitives;
 namespace OpenRA.Mods.RAPX.Graphics
 {
 	/// <summary>
-	/// An area drawn as a hologram hexagon grid lying on the ground: faint near the centre and stronger towards the edge,
-	/// a glowing outline around the outer hexes, a pulse that lights the hexes as it rolls outwards, a few twinkling cells
-	/// and a crisp ring at the exact radius. Drawn in view space during the annotation pass (alpha blending only).
-	/// Lite = quieter version for showing several areas at once (no pulse or twinkle). The hex pattern is squashed
-	/// vertically by <c>tilt</c> (sin of the camera elevation) so the cells look like they lie on the ground as the
-	/// HD art camera sees it; the outer ring stays a true circle because that is the real radius in cells.
+	/// An area drawn as a tactical hologram lying on the ground, in the HUD's gold-and-bracket style. The middle stays
+	/// clear so the ground shows through: only a faint dot at every hex centre hints at the grid. The hexagon cells
+	/// appear in a band along the edge, fading in towards it over a soft glow; the exact radius is a radar-scope double
+	/// ring (a bold glowing outer ring, a dashed inner ring, tick marks between them, chevrons at the four points) with
+	/// highlights running round it. A thin scan ring rolls outwards and lights the cells it crosses, and the odd edge
+	/// cell twinkles. Drawn in view space during the annotation pass (alpha blending only). Lite = quieter version for
+	/// showing several areas at once (no scan, twinkle or running highlights). The hex pattern is squashed vertically by
+	/// <c>tilt</c> (sin of the camera elevation) so the cells lie on the ground as the HD art camera sees it; the ring
+	/// stays a true circle because that is the real radius in cells.
 	/// </summary>
 	public class PxHexGridRenderable : IRenderable, IFinalizedRenderable
 	{
-		const int RimSegments = 96;
+		const int RimSegments = 120;
+		const float Band = 2.6f;          // hex rings along the edge that show as cells
 		static readonly Color Shadow = Color.FromArgb(110, 0, 0, 0);
 
 		// Axial hex neighbours in edge order: edge e joins corners e and e + 1 and faces neighbour e.
@@ -41,7 +45,7 @@ namespace OpenRA.Mods.RAPX.Graphics
 		readonly float cellOpacity;
 		readonly float rimWidth;
 
-		// cellOpacity multiplies the cell fills and hex lines only (lower = more see-through grid);
+		// cellOpacity multiplies the cells, dots and glow only (lower = more see-through grid);
 		// rimWidth thickens the ring at the exact radius (bold outline).
 		public PxHexGridRenderable(WPos centerPosition, WDist radius, WDist hexSize, Color color, float opacity, bool lite, float tilt = 1f,
 			float cellOpacity = 1f, float rimWidth = 1f)
@@ -70,6 +74,9 @@ namespace OpenRA.Mods.RAPX.Graphics
 
 		public void Render(WorldRenderer wr)
 		{
+			// Isometric maps already draw the ground at half height, so the camera tilt would squash the hexes twice
+			var tilt = wr.World.Map.Grid.Type == MapGridType.RectangularIsometric ? 1f : this.tilt;
+
 			// Linear world -> view mapping (see PxRangeDomeRenderable): per-vertex int projection would jitter.
 			var scale = wr.Viewport.Zoom / Game.Settings.Graphics.UIScale;
 			var o = wr.Viewport.WorldToViewPx(wr.ScreenPosition(Pos));
@@ -84,9 +91,13 @@ namespace OpenRA.Mods.RAPX.Graphics
 			var time = Game.RunTime / 1000f;
 			var cr = Game.Renderer.RgbaColorRenderer;
 			var hot = Lerp(color, Color.White, 0.55f);
+			var outline = Lerp(color, Color.Black, 0.7f);
 			var a = opacity;
+			var ca = a * cellOpacity;
 			var r = (float)radius.Length;
 			var s = (float)hexSize.Length;
+			var band = MathF.Min(Band * s * 1.5f, r * 0.45f);   // width of the cell band, world units
+			var inner = r - band;
 
 			// Flat-topped hexes in axial coordinates; keep the ones whose centre lies inside the radius
 			// (minus a little so no hex pokes far past the ring).
@@ -98,84 +109,127 @@ namespace OpenRA.Mods.RAPX.Graphics
 					if (Length(HexCentre(q, rr, s, tilt)) <= limit)
 						cells.Add(new int2(q, rr));
 
-			var pulse = Frac(time / 2.6f);
-			var pulseRadius = pulse * r;
-			var corners = new float2[6];
-			var view = new float3[6];
-			var outline = Lerp(color, Color.Black, 0.7f);
+			var scan = Frac(time / 3.2f);
+			var scanRadius = (0.12f + 0.88f * scan) * r;
+			var scanFade = MathF.Sin(MathF.PI * scan);
 
+			// Soft glow just inside the ring, fading to nothing at the band's inner edge
+			var glowIn = r - band * 1.15f;
+			for (var i = 0; i < RimSegments; i++)
+			{
+				float t0 = MathF.PI * 2 * i / RimSegments, t1 = MathF.PI * 2 * (i + 1) / RimSegments;
+				var p0 = Ground(r * MathF.Cos(t0), r * MathF.Sin(t0));
+				var p1 = Ground(r * MathF.Cos(t1), r * MathF.Sin(t1));
+				var q0 = Ground(glowIn * MathF.Cos(t0), glowIn * MathF.Sin(t0));
+				var q1 = Ground(glowIn * MathF.Cos(t1), glowIn * MathF.Sin(t1));
+				var edge = WithAlpha(color, 30 * ca);
+				var clear = WithAlpha(color, 0);
+				cr.FillRect(p0, p1, q1, q0, edge, edge, clear, clear);
+			}
+
+			var corners = new float3[6];
 			foreach (var cell in cells)
 			{
 				var c = HexCentre(cell.X, cell.Y, s, tilt);
-				var d = Length(c) / r;
+				var dist = Length(c);
+
+				// The clear middle: a faint dot at the hex centre, none near the building, fading up towards the band
+				if (dist < inner)
+				{
+					var k = Math.Clamp((dist / r - 0.18f) / 0.5f, 0, 1);
+					if (k <= 0)
+						continue;
+
+					var front = lite ? 0 : MathF.Max(0, 1 - MathF.Abs(dist - scanRadius) / (1.4f * s)) * scanFade;
+					var dot = Ground(c.X, c.Y);
+					var dr = 1.7f + 1.1f * front;
+					var dc = WithAlpha(Lerp(color, Color.White, 0.3f + 0.5f * front), (34 + 76 * k + 140 * front) * ca);
+					cr.FillRect(new float3(dot.X - dr, dot.Y, 0), new float3(dot.X, dot.Y - dr * 0.6f, 0),
+						new float3(dot.X + dr, dot.Y, 0), new float3(dot.X, dot.Y + dr * 0.6f, 0), dc, dc, dc, dc);
+					continue;
+				}
+
+				// The band: cells fade in towards the ring
+				var e = Math.Clamp((dist - inner) / band, 0, 1);
 				for (var i = 0; i < 6; i++)
 				{
 					var angle = MathF.PI / 3 * i;
-					corners[i] = new float2(c.X + 0.94f * s * MathF.Cos(angle), c.Y + 0.94f * s * tilt * MathF.Sin(angle));
-					view[i] = Ground(corners[i].X, corners[i].Y);
+					corners[i] = Ground(c.X + 0.9f * s * MathF.Cos(angle), c.Y + 0.9f * s * tilt * MathF.Sin(angle));
 				}
 
-				// Cell fill: clear around the building (annotations draw over it), a faint base that grows towards the edge,
-				// the pulse front and the odd twinkling cell.
-				var clear = Math.Clamp((d - 0.12f) / 0.2f, 0, 1);
-				var fill = 22 * d * d;
+				var lit = 0f;
 				if (!lite)
 				{
-					var front = 1 - MathF.Min(1, MathF.Abs(Length(c) - pulseRadius) / (1.2f * s));
-					fill += 42 * front * front * (1 - pulse * 0.6f);
-
+					lit = MathF.Max(0, 1 - MathF.Abs(dist - scanRadius) / (1.2f * s)) * scanFade;
 					var seed = Hash(cell.X, cell.Y);
 					var twinkle = MathF.Sin(time * (0.7f + seed * 0.6f) + seed * 40);
-					if (seed > 0.8f && twinkle > 0.96f)
-						fill += 40 * (twinkle - 0.96f) / 0.04f;
+					if (seed > 0.75f && twinkle > 0.94f)
+						lit = MathF.Max(lit, (twinkle - 0.94f) / 0.06f);
 				}
 
-				fill *= clear;
-
-				var fc = WithAlpha(color, fill * a * cellOpacity);
-				cr.FillRect(view[0], view[1], view[2], view[3], fc, fc, fc, fc);
-				cr.FillRect(view[3], view[4], view[5], view[0], fc, fc, fc, fc);
-
-				// Edges (cells are inset, so neighbours never share a line); edges with no neighbour form the border.
-				for (var e = 0; e < 6; e++)
+				if (lit > 0.02f)
 				{
-					var border = !cells.Contains(cell + Neighbours[e]);
-					var p = view[e];
-					var q = view[(e + 1) % 6];
-					if (border)
+					var fc = WithAlpha(color, 46 * lit * ca);
+					cr.FillRect(corners[0], corners[1], corners[2], corners[3], fc, fc, fc, fc);
+					cr.FillRect(corners[3], corners[4], corners[5], corners[0], fc, fc, fc, fc);
+				}
+
+				var edgeAlpha = (25 + 150 * e * e + 80 * lit) * ca;
+				for (var k = 0; k < 6; k++)
+				{
+					if (cells.Contains(cell + Neighbours[k]) || dist > limit - s)
 					{
-						cr.DrawLine(p, q, 5f, WithAlpha(color, 40 * a * cellOpacity));
-						cr.DrawLine(p, q, 2.6f, WithAlpha(outline, 120 * a * cellOpacity));
-						cr.DrawLine(p, q, 1.4f, WithAlpha(hot, 220 * a * cellOpacity));
-					}
-					else
-					{
-						// Dark underline so the bright line still reads on snow
-						var edgeAlpha = ((lite ? 30 : 45) + (lite ? 80 : 130) * d * d) * (0.35f + 0.65f * clear);
-						cr.DrawLine(p, q, 2.6f, WithAlpha(outline, edgeAlpha * 0.45f * a * cellOpacity));
-						cr.DrawLine(p, q, 1.1f, WithAlpha(hot, edgeAlpha * a * cellOpacity));
+						cr.DrawLine(corners[k], corners[(k + 1) % 6], 2.4f, WithAlpha(outline, edgeAlpha * 0.4f));
+						cr.DrawLine(corners[k], corners[(k + 1) % 6], 1f, WithAlpha(hot, edgeAlpha));
 					}
 				}
 			}
 
-			// Exact radius: dark outline for contrast on snow, soft glow, bright core and (full mode) running highlights.
-			var rim = new float3[RimSegments];
-			for (var i = 0; i < RimSegments; i++)
+			// The scan ring itself: a thin bright line rolling outwards through the clear middle
+			if (!lite && scanFade > 0.05f)
+				DrawRing(cr, Ground, scanRadius, 1.2f, WithAlpha(hot, 70 * scanFade * ca), 0);
+
+			// Radar-scope rim: bold outer ring, dashed inner ring, ticks between, chevrons at the four points
+			var ringIn = r - 0.55f * s;
+			DrawRing(cr, Ground, r, 7f * rimWidth, WithAlpha(color, 30 * a * MathF.Min(2, rimWidth)), 0);
+			DrawRing(cr, Ground, r, 3f * rimWidth, WithAlpha(Shadow, Shadow.A * a), 0);
+			DrawRing(cr, Ground, r, 1.5f * rimWidth, WithAlpha(hot, 220 * a), 0);
+			DrawRing(cr, Ground, ringIn, 1.1f, WithAlpha(hot, 120 * a), 3);
+
+			const int Ticks = 72;
+			for (var i = 0; i < Ticks; i++)
 			{
-				var t = MathF.PI * 2 * i / RimSegments;
-				rim[i] = Ground(r * MathF.Cos(t), r * MathF.Sin(t));
+				var t = MathF.PI * 2 * i / Ticks;
+				var major = i % 9 == 0;
+				var t0 = major ? r - 1.1f * s : ringIn;
+				var from = Ground(t0 * MathF.Cos(t), t0 * MathF.Sin(t));
+				var to = Ground(r * MathF.Cos(t), r * MathF.Sin(t));
+				cr.DrawLine(from, to, major ? 2f : 1f, WithAlpha(hot, (major ? 200 : 90) * a));
 			}
 
-			cr.DrawPolygon(rim, 6f * rimWidth, WithAlpha(color, 35 * a * MathF.Min(2, rimWidth)));
-			cr.DrawPolygon(rim, 3f * rimWidth, WithAlpha(Shadow, Shadow.A * a));
-			cr.DrawPolygon(rim, 1.4f * rimWidth, WithAlpha(hot, 210 * a));
+			// Ground x runs down-right on isometric maps, right on square ones
+			var turn = wr.World.Map.Grid.Type == MapGridType.RectangularIsometric ? MathF.PI / 4 : 0;
+			for (var k = 0; k < 4; k++)
+			{
+				// A chevron on the ring pointing outwards, at the screen's top, right, bottom and left
+				var t = turn + k * MathF.PI / 2;
+				var w = 0.05f;
+				var tip = Ground((r + 0.9f * s) * MathF.Cos(t), (r + 0.9f * s) * MathF.Sin(t));
+				var l = Ground((r + 0.2f * s) * MathF.Cos(t - w), (r + 0.2f * s) * MathF.Sin(t - w));
+				var rt = Ground((r + 0.2f * s) * MathF.Cos(t + w), (r + 0.2f * s) * MathF.Sin(t + w));
+				cr.DrawLine(l, tip, 4f, WithAlpha(Shadow, Shadow.A * a));
+				cr.DrawLine(tip, rt, 4f, WithAlpha(Shadow, Shadow.A * a));
+				cr.DrawLine(l, tip, 2f, WithAlpha(hot, 235 * a));
+				cr.DrawLine(tip, rt, 2f, WithAlpha(hot, 235 * a));
+			}
+
 			if (lite)
 				return;
 
 			for (var k = 0; k < 3; k++)
 			{
 				var t = -time * 0.4f + k * MathF.PI * 2 / 3;
-				const int Arc = 10;
+				const int Arc = 12;
 				for (var i = 0; i < Arc; i++)
 				{
 					var f = MathF.Sin(MathF.PI * (i + 0.5f) / Arc);
@@ -185,6 +239,27 @@ namespace OpenRA.Mods.RAPX.Graphics
 						2.4f * rimWidth, WithAlpha(Color.White, 230 * a * f));
 				}
 			}
+		}
+
+		// A ring at radius rr on the ground; dash > 0 draws it as dashes of that many segments with equal gaps
+		static void DrawRing(RgbaColorRenderer cr, Func<float, float, float3> ground, float rr, float width, Color c, int dash)
+		{
+			var pts = new float3[RimSegments];
+			for (var i = 0; i < RimSegments; i++)
+			{
+				var t = MathF.PI * 2 * i / RimSegments;
+				pts[i] = ground(rr * MathF.Cos(t), rr * MathF.Sin(t));
+			}
+
+			if (dash <= 0)
+			{
+				cr.DrawPolygon(pts, width, c);
+				return;
+			}
+
+			for (var i = 0; i < RimSegments; i++)
+				if (i / dash % 2 == 0)
+					cr.DrawLine(pts[i], pts[(i + 1) % RimSegments], width, c);
 		}
 
 		static float2 HexCentre(int q, int r, float size, float tilt)

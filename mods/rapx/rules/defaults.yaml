@@ -47,7 +47,6 @@
 
 ^GainsExperience:
 	GainsExperience:
-		LevelUpNotification: LevelUp
 		LevelUpTextNotification: notification-unit-promoted
 		Conditions:
 			200: rank-veteran
@@ -645,8 +644,11 @@
 	-AmbientSound@PASS:
 	-PxFlareDispenser:
 	-PxStrikeFormation:
-	AmbientSound@ENGINE:
-		SoundFiles: ra|audio/aircraft/rotor.wav
+	# The rotor only while the local player has it selected (user, 2026-12-17: helicopter sound too noisy;
+	# OpenRA.Mods.RAPX/Traits/Sound/PxSelectedLoopSound.cs); the plane's jet engine removed
+	-AmbientSound@ENGINE:
+	PxSelectedLoopSound@ENGINE:
+		SoundFile: ra|audio/aircraft/rotor.wav
 		RequiresCondition: airborne
 	Tooltip:
 		GenericName: meta-helicopter-generic-name

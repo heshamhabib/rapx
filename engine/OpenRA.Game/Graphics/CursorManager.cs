@@ -40,15 +40,19 @@ namespace OpenRA.Graphics
 		readonly bool hardwareCursorsDisabled = false;
 		bool hardwareCursorsDoubled = false;
 
-		// Cursor art authored at 2x (ChromeMetrics HighDensityCursors): shown at half its pixel size
-		readonly bool highDensity;
+		// Cursor art pixels per screen point (ChromeMetrics CursorDensity, or 2 for HighDensityCursors): the art is
+		// shown at 1 / density of its pixel size, so high-DPI screens and the macOS pointer-size zoom get real detail
+		readonly int density = 1;
 
 		public CursorManager(CursorProvider cursorProvider, int cursorSheetSize)
 		{
 			hardwareCursorsDisabled = Game.Settings.Graphics.DisableHardwareCursors;
 
 			graphicSettings = Game.Settings.Graphics;
-			ChromeMetrics.TryGet("HighDensityCursors", out highDensity);
+			if (ChromeMetrics.TryGet("CursorDensity", out int cursorDensity))
+				density = Math.Max(1, cursorDensity);
+			else if (ChromeMetrics.TryGet("HighDensityCursors", out bool highDensity) && highDensity)
+				density = 2;
 			sheetBuilder = new SheetBuilder(SheetType.BGRA, cursorSheetSize);
 
 			// Sort the cursors for better packing onto the sheet.
@@ -93,8 +97,8 @@ namespace OpenRA.Graphics
 					c.Bounds = Rectangle.Union(c.Bounds, new Rectangle(hotspot, f.Size));
 				}
 
-				// Pad bottom-right edge to make the frame size a multiple of 8 (16 for 2x art, which may be halved)
-				var align = highDensity ? 16 : 8;
+				// Pad bottom-right edge to make the frame size a multiple of 8 even after the art is shrunk by its density
+				var align = 8 * density;
 				c.PaddedSize = align * new int2((c.Bounds.Width + align - 1) / align, (c.Bounds.Height + align - 1) / align);
 
 				cursors.Add(kv.Key, c);
@@ -208,7 +212,7 @@ namespace OpenRA.Graphics
 			var mousePos = isLocked ? lockedPosition : Viewport.LastMousePos;
 			renderer.RgbaSpriteRenderer.DrawSprite(cursorSprite,
 				mousePos,
-				cursorScale / Game.Renderer.WindowScale / (highDensity ? 2 : 1));
+				cursorScale / Game.Renderer.WindowScale / density);
 		}
 
 		public void Lock()
@@ -276,7 +280,7 @@ namespace OpenRA.Graphics
 				}
 			}
 
-			return Game.Renderer.Window.CreateHardwareCursor(name, new Size(newWidth, newHeight), rgbaData, hotspot, graphicSettings.CursorDouble, highDensity);
+			return Game.Renderer.Window.CreateHardwareCursor(name, new Size(newWidth, newHeight), rgbaData, hotspot, graphicSettings.CursorDouble, density);
 		}
 
 		void ClearHardwareCursors()

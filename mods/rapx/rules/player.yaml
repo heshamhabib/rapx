@@ -12,6 +12,29 @@ EditorPlayer:
 Player:
 	Inherits: ^BasePlayer
 	PxTreatyPlayer:
+	# USA radio call-outs (artsrc/audio/make_radio_callouts.py, sources in artsrc/audio/radio/source/SOURCE.md)
+	PxRadioChatter:
+		Factions: usa
+		Prefix: ra|audio/radio/usa/
+		KillSounds: tango-down.ogg, target-neutralized.ogg
+		SniperKillSounds: sniper-down.ogg
+		SniperTypes: snip
+		HeliKillSounds: chopper-down.ogg
+		EngageSounds: engaging-enemy.ogg, fire-at-will.ogg
+		LosingGroundSounds: losing-ground.ogg
+		EnemyHeliSounds: heli-inbound.ogg
+		UavSounds: uav-overhead.ogg
+		UavTypes: u2
+		HostilesSounds: hostiles-inbound.ogg, enemy-on-the-move.ogg
+		BaseTypes: fact
+		PromotionSounds: good-work.ogg
+		PowerSounds:
+			# Spy-captured powers (powerproxy.* in misc.yaml) use the default order names
+			SovietParatroopers: send-cavalry.ogg
+			ParatroopersPowerInfoOrder: send-cavalry.ogg
+			UkraineParabombs: air-support-inbound.ogg
+			AirstrikePowerInfoOrder: air-support-inbound.ogg
+			RedSmoke: artillery-inbound.ogg
 	# Sidebar category chips (IDEA-05). Add new buildings to the right category's Actors list.
 	PxBuildCategory@command:
 		Queue: Building
@@ -101,10 +124,11 @@ Player:
 		Icon: coast
 		Order: 40
 	TechTree:
+	# LowPowerModifier 100 on every queue: low power never slows building or training (user's call 2026-12-13)
 	ClassicProductionQueue@Building:
 		Type: Building
 		DisplayOrder: 0
-		LowPowerModifier: 300
+		LowPowerModifier: 100
 		ReadyAudio: ConstructionComplete
 		ReadyTextNotification: notification-construction-complete
 		BlockedAudio: NoBuild
@@ -118,7 +142,7 @@ Player:
 	ClassicProductionQueue@Defense:
 		Type: Defense
 		DisplayOrder: 1
-		LowPowerModifier: 300
+		LowPowerModifier: 100
 		ReadyAudio: ConstructionComplete
 		ReadyTextNotification: notification-construction-complete
 		BlockedAudio: NoBuild
@@ -132,7 +156,7 @@ Player:
 	ClassicProductionQueue@Vehicle:
 		Type: Vehicle
 		DisplayOrder: 3
-		LowPowerModifier: 300
+		LowPowerModifier: 100
 		ReadyAudio: UnitReady
 		ReadyTextNotification: notification-unit-ready
 		BlockedAudio: NoBuild
@@ -147,7 +171,7 @@ Player:
 	ClassicProductionQueue@Infantry:
 		Type: Infantry
 		DisplayOrder: 2
-		LowPowerModifier: 300
+		LowPowerModifier: 100
 		ReadyAudio: UnitReady
 		ReadyTextNotification: notification-unit-ready
 		BlockedAudio: NoBuild
@@ -161,7 +185,7 @@ Player:
 	ClassicProductionQueue@Ship:
 		Type: Ship
 		DisplayOrder: 5
-		LowPowerModifier: 300
+		LowPowerModifier: 100
 		ReadyAudio: UnitReady
 		ReadyTextNotification: notification-unit-ready
 		BlockedAudio: NoBuild
@@ -175,7 +199,7 @@ Player:
 	PxAirfieldProductionQueue@Aircraft:
 		Type: Aircraft
 		DisplayOrder: 4
-		LowPowerModifier: 300
+		LowPowerModifier: 100
 		ReadyAudio: UnitReady
 		ReadyTextNotification: notification-unit-ready
 		BlockedAudio: NoBuild
@@ -207,8 +231,6 @@ Player:
 		SelectableCash: 2500, 5000, 10000, 20000, 50000, 100000, 1000000, 10000000, 100000000, 1000000000, 10000000000, 100000000000, 1000000000000
 		InsufficientFundsNotification: InsufficientFunds
 		InsufficientFundsTextNotification: notification-insufficient-funds
-		CashTickUpNotification: CashTickUp
-		CashTickDownNotification: CashTickDown
 	DeveloperMode:
 		CheckboxDisplayOrder: 10
 	GpsWatcher:

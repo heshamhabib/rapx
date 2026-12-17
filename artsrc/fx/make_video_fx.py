@@ -66,7 +66,7 @@ LOOP_BLEND = 0.25
 #   group     name of the group's master clip (fires: start/loop/end share crop, scale and origin)
 CLIPS = {
     # Ground explosions
-    "cannon-1": {}, "cannon-2": {},
+    "cannon-1": {}, "cannon-2": {}, "cannon-3": {},
     "dirt-1": {"strict": True}, "dirt-2": {"strict": True},
     "artillery-1": {}, "artillery-2": {},
     # both film their own missile diving in (from a fixed side, ~1.3 s before the blast): the game draws its own

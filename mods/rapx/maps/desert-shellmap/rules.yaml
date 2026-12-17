@@ -13,10 +13,9 @@ World:
 	-SpawnStartingUnits:
 	-MapStartingLocations:
 	MusicPlaylist:
-		BackgroundMusic: sector4
+		BackgroundMusic: apexdrop
 		AllowMuteBackgroundMusic: true
 		DisableWorldSounds: true
-	-StartGameNotification:
 
 ^ExistsInWorld:
 	GivesExperience:

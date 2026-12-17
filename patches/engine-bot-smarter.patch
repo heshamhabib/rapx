@@ -1,0 +1,227 @@
+--- a/OpenRA.Mods.Common/Traits/BotModules/BaseBuilderBotModule.cs
++++ b/OpenRA.Mods.Common/Traits/BotModules/BaseBuilderBotModule.cs
+@@ -132,6 +132,12 @@
+ 
+ 		[Desc("When should the AI start building specific buildings.")]
+ 		public readonly Dictionary<string, int> BuildingDelays = null;
++
++		// RAPX: a tech path (air base, tech centre, superweapon...) the bot follows before spending on the rest
++		[Desc("Build order: buildings the AI builds first, in this order, as soon as it can build them.",
++			"A name listed again means one more of it (proc, proc = two refineries).",
++			"Buildings it can't build yet (missing prerequisites) are skipped until it can. BuildingDelays still apply.")]
++		public readonly string[] PriorityBuildings = null;
+ 
+ 		[Desc("Only queue construction of a new structure when above this requirement.")]
+ 		public readonly int ProductionMinCashRequirement = 500;
+--- a/OpenRA.Mods.Common/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManager.cs
++++ b/OpenRA.Mods.Common/Traits/BotModules/BotModuleLogic/BaseBuilderQueueManager.cs
+@@ -36,6 +36,9 @@
+ 		int cachedBuildings;
+ 		int minimumExcessPower;
+ 
++		// RAPX: buildings that found no room, and the tick until which the bot builds something else instead
++		readonly Dictionary<string, int> noRoomUntil = new();
++
+ 		bool itemQueuedThisTick = false;
+ 
+ 		WaterCheck waterState = WaterCheck.NotChecked;
+@@ -183,8 +186,12 @@
+ 				{
+ 					AIUtils.BotDebug($"{player} has nowhere to place {currentBuilding.Item}");
+ 					bot.QueueOrder(Order.CancelProduction(queue.Actor, currentBuilding.Item, 1));
+-					failCount += failCount;
+ 
++					// RAPX: stock added failCount to itself (always 0), so the bot never gave up and, with a build order,
++					// retried the same building forever (an Air Base on a small island). Skip it for a while instead.
++					failCount++;
++					noRoomUntil[currentBuilding.Item] = world.WorldTick + baseBuilder.Info.StructureProductionResumeDelay;
++
+ 					// If we just reached the maximum fail count, cache the number of current structures
+ 					if (failCount == baseBuilder.Info.MaximumFailedPlacementAttempts)
+ 					{
+@@ -220,8 +227,8 @@
+ 		{
+ 			var available = buildables.Where(actor =>
+ 			{
+-				// Are we able to build this?
+-				if (!actors.Contains(actor.Name))
++				// Are we able to build this? (RAPX: and did it find room last time?)
++				if (!actors.Contains(actor.Name) || HasNoRoom(actor.Name))
+ 					return false;
+ 
+ 				if (!baseBuilder.Info.BuildingLimits.TryGetValue(actor.Name, out var limit))
+@@ -242,6 +249,11 @@
+ 				.Sum(p => p.Amount) + playerPower.ExcessPower >= baseBuilder.Info.MinimumExcessPower;
+ 		}
+ 
++		bool HasNoRoom(string name)
++		{
++			return noRoomUntil.TryGetValue(name, out var until) && until > world.WorldTick;
++		}
++
+ 		ActorInfo ChooseBuildingToBuild(ProductionQueue queue)
+ 		{
+ 			var buildableThings = queue.BuildableItems().ToList();
+@@ -272,6 +284,48 @@
+ 				{
+ 					AIUtils.BotDebug("{0} decided to build {1}: Priority override (would be low power)", queue.Actor.Owner, power.Name);
+ 					return power;
++				}
++			}
++
++			// RAPX: follow the build order (air base, tech centre, superweapon...) before anything else
++			if (baseBuilder.Info.PriorityBuildings != null)
++			{
++				var wanted = new Dictionary<string, int>();
++				foreach (var name in baseBuilder.Info.PriorityBuildings)
++				{
++					wanted[name] = wanted.GetValueOrDefault(name) + 1;
++					if (baseBuilder.Info.BuildingDelays != null &&
++						baseBuilder.Info.BuildingDelays.TryGetValue(name, out var priorityDelay) && priorityDelay > world.WorldTick)
++						continue;
++
++					var actor = buildableThings.FirstOrDefault(b => b.Name == name);
++					if (actor == null || HasNoRoom(name))
++						continue;
++
++					var variants = actor.TraitInfoOrDefault<PlaceBuildingVariantsInfo>()?.Actors ?? Array.Empty<string>();
++					var count = playerBuildings.Count(a => a.Info.Name == name || variants.Contains(a.Info.Name)) +
++						(baseBuilder.BuildingsBeingProduced.TryGetValue(name, out var num) ? num : 0);
++					if (count >= wanted[name])
++						continue;
++
++					if (baseBuilder.Info.NavalProductionTypes.Contains(name)
++						&& (waterState == WaterCheck.NotEnoughWater
++							|| !AIUtils.IsAreaAvailable<GivesBuildableArea>(world, player, world.Map, baseBuilder.Info.CheckForWaterRadius, baseBuilder.Info.WaterTerrainTypes)))
++						continue;
++
++					if (!HasSufficientPowerForActor(actor))
++					{
++						if (power != null)
++						{
++							AIUtils.BotDebug("{0} decided to build {1}: Priority override (build order needs power)", queue.Actor.Owner, power.Name);
++							return power;
++						}
++
++						continue;
++					}
++
++					AIUtils.BotDebug("{0} decided to build {1}: Build order ({2} of {3})", queue.Actor.Owner, name, count + 1, wanted[name]);
++					return actor;
+ 				}
+ 			}
+ 
+@@ -340,7 +394,7 @@
+ 					continue;
+ 
+ 				// Can we build this structure?
+-				if (!buildableThings.Any(b => b.Name == name))
++				if (!buildableThings.Any(b => b.Name == name) || HasNoRoom(name))
+ 					continue;
+ 
+ 				// Check the number of this structure and its variants
+--- a/OpenRA.Mods.Common/Traits/BotModules/SquadManagerBotModule.cs
++++ b/OpenRA.Mods.Common/Traits/BotModules/SquadManagerBotModule.cs
+@@ -61,7 +61,15 @@
+ 
+ 		[Desc("SquadSize stops growing at this size. 0 = no limit.")]
+ 		public readonly int MaximumSquadSize = 0;
++
++		// RAPX: bolder air strikes
++		[Desc("Each enemy anti-air unit near a target counts as this many of the air squad's units:",
++			"the air squad only strikes where its size beats that count, and flees when it doesn't.")]
++		public readonly int AirSquadAntiAirFactor = 3;
+ 
++		[Desc("The air squad waits at the base until it has this many aircraft.")]
++		public readonly int AirSquadMinimumSize = 1;
++
+ 		[Desc("Delay (in ticks) between giving out orders to units.")]
+ 		public readonly int AssignRolesInterval = 50;
+ 
+--- a/OpenRA.Mods.Common/Traits/BotModules/Squads/States/AirStates.cs
++++ b/OpenRA.Mods.Common/Traits/BotModules/Squads/States/AirStates.cs
+@@ -17,8 +17,6 @@
+ {
+ 	abstract class AirStateBase : StateBase
+ 	{
+-		protected const int MissileUnitMultiplier = 3;
+-
+ 		protected static int CountAntiAirUnits(Squad owner, IReadOnlyCollection<Actor> units)
+ 		{
+ 			if (units.Count == 0)
+@@ -96,7 +94,7 @@
+ 			if (unitsAroundPos.Count == 0)
+ 				return true;
+ 
+-			if (CountAntiAirUnits(owner, unitsAroundPos) * MissileUnitMultiplier < owner.Units.Count)
++			if (CountAntiAirUnits(owner, unitsAroundPos) * owner.SquadManager.Info.AirSquadAntiAirFactor < owner.Units.Count)
+ 			{
+ 				detectedEnemyTarget = unitsAroundPos.Random(owner.Random);
+ 				return true;
+@@ -108,7 +106,7 @@
+ 		// Checks the number of anti air enemies around units
+ 		protected virtual bool ShouldFlee(Squad owner)
+ 		{
+-			return ShouldFlee(owner, enemies => CountAntiAirUnits(owner, enemies) * MissileUnitMultiplier > owner.Units.Count);
++			return ShouldFlee(owner, enemies => CountAntiAirUnits(owner, enemies) * owner.SquadManager.Info.AirSquadAntiAirFactor > owner.Units.Count);
+ 		}
+ 	}
+ 
+@@ -127,6 +125,10 @@
+ 				return;
+ 			}
+ 
++			// RAPX: gather a strike group first
++			if (owner.Units.Count < owner.SquadManager.Info.AirSquadMinimumSize)
++				return;
++
+ 			var e = FindDefenselessTarget(owner);
+ 			if (e == null)
+ 				return;
+--- a/OpenRA.Mods.Common/Traits/BotModules/UnitBuilderBotModule.cs
++++ b/OpenRA.Mods.Common/Traits/BotModules/UnitBuilderBotModule.cs
+@@ -49,6 +49,10 @@
+ 		[Desc("Queue a unit on every idle queue category per check, instead of one category per check.")]
+ 		public readonly bool FillAllQueues = false;
+ 
++		[Desc("Planes (aircraft that can't hover) skip the one-plane-per-rearm-building check,",
++			"for mods whose production queue already limits planes to the airfields' parking slots.")]
++		public readonly bool PlanesUseQueueLimit = false;
++
+ 		public override object Create(ActorInitializer init) { return new UnitBuilderBotModule(init.Self, this); }
+ 	}
+ 
+@@ -204,11 +208,15 @@
+ 
+ 				var unitCount = allUnits.Count(a => a.Info.Name == unit.Name);
+ 				if (Info.UnitLimits != null && Info.UnitLimits.TryGetValue(unit.Name, out var count) && unitCount >= count)
++					continue;
++
++				// RAPX: an aircraft without a free rearm building is skipped, so the queue still builds something else
++				if (!HasAdequateAirUnitReloadBuildings(unit))
+ 					continue;
+ 
+ 				var error = allUnits.Length > 0 ? unitCount * 100 / allUnits.Length - share : -1;
+ 				if (error < 0)
+-					return HasAdequateAirUnitReloadBuildings(unit) ? unit : null;
++					return unit;
+ 
+ 				if (error < desiredError)
+ 				{
+@@ -217,14 +225,14 @@
+ 				}
+ 			}
+ 
+-			return desiredUnit != null ? (HasAdequateAirUnitReloadBuildings(desiredUnit) ? desiredUnit : null) : null;
++			return desiredUnit;
+ 		}
+ 
+ 		// For mods like RA (number of RearmActors must match the number of aircraft)
+ 		bool HasAdequateAirUnitReloadBuildings(ActorInfo actorInfo)
+ 		{
+ 			var aircraftInfo = actorInfo.TraitInfoOrDefault<AircraftInfo>();
+-			if (aircraftInfo == null)
++			if (aircraftInfo == null || (Info.PlanesUseQueueLimit && !aircraftInfo.CanHover))
+ 				return true;
+ 
+ 			// If actor isn't Rearmable, it doesn't need a RearmActor to reload

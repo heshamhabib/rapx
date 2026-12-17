@@ -1,5 +1,5 @@
 ## mainmenu.yaml
-label-px-mainmenu-kicker = RED ALERT  //  PROJECT X
+label-px-mainmenu-kicker = PROJECT X
 label-px-mainmenu-title = Command Center
 label-px-version-kicker = PROJECT X  //  VERSION
 label-px-version-engine = OPENRA { $engine }
@@ -171,6 +171,18 @@ button-command-bar-stop =
 
     Acts immediately on selected targets.
 
+button-command-bar-select-type-screen =
+    .tooltip = Select Type on Screen
+    .tooltipdesc =
+    Selects every unit of the selected types on screen.
+
+button-command-bar-select-type-map =
+    .tooltip = Select Type on Map
+    .tooltipdesc =
+    Selects every unit of the selected types across the whole map.
+
+button-command-bar-select-type-hotkey = Hotkey { $key }: once for the screen, twice for the map.
+
 button-command-bar-queue-orders =
     .tooltip = Waypoint Mode
     .tooltipdesc =
@@ -294,14 +306,14 @@ label-px-control-scheme = Control Scheme:
 label-px-mouse-style = Mouse Style:
 
 options-px-control-scheme =
-    .ra2 = Red Alert 2
-    .ra2-right = Red Alert 2 (right-click orders)
+    .ra2 = Classic RTS
+    .ra2-right = Classic RTS (right-click orders)
     .openra = OpenRA default
     .custom = Custom
 
 label-px-control-scheme-desc =
-    .ra2 = Left click selects and gives orders, right click deselects, right drag scrolls. RA2 keys (T, G, D, Z…).
-    .ra2-right = Right click gives orders, right drag scrolls. RA2 keys (T, G, D, Z…).
+    .ra2 = Left click selects and gives orders, right click deselects, right drag scrolls. Classic keys (T, G, D, Z…).
+    .ra2-right = Right click gives orders, right drag scrolls. Classic keys (T, G, D, Z…).
     .openra = The standard OpenRA mouse and keys.
     .custom = Your own mix of settings. Pick a scheme to reset everything.
 
@@ -391,6 +403,7 @@ label-peace-treaty-hint = TYPE /ENDTREATY TO VOTE FOR WAR
 
 ## Enemy remaining counter (top right of the battlefield)
 label-px-enemy-remaining-structures = ENEMY STRUCTURES
+label-px-hud-powers = POWERS
 label-px-enemy-remaining-forces = ENEMY FORCES
 label-px-enemy-remaining-detail-structures = { $buildings } BUILDINGS · { $mobile } MCV
 label-px-enemy-remaining-detail-forces = { $buildings } BUILDINGS · { $mobile } UNITS

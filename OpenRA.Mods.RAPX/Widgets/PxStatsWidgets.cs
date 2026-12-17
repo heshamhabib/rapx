@@ -241,15 +241,9 @@ namespace OpenRA.Mods.RAPX.Widgets
 
 			var metaFont = Game.Renderer.Fonts[MetaFont];
 			var nation = FluentProvider.GetMessage(faction.Name).ToUpperInvariant();
-			var side = faction.Side switch
-			{
-				"Union" => PxText.T("THE UNION"),
-				"Vanguard" => PxText.T("THE VANGUARD"),
-				_ => null
-			};
 
-			var meta = side != null ? $"{nation}  ·  {side}" : nation;
-			metaFont.DrawText(meta, new float2(tagBox.Right + 12, tagY - 4), Color.FromArgb(200, 201, 208));
+			// Every nation stands on its own: show the nation only, never its arsenal side
+			metaFont.DrawText(nation, new float2(tagBox.Right + 12, tagY - 4), Color.FromArgb(200, 201, 208));
 
 			// Status chip
 			string status;

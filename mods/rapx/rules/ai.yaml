@@ -196,27 +196,28 @@ Player:
 	BaseBuilderBotModule@rush:
 		RequiresCondition: enable-rush-ai
 		MinimumExcessPower: 60
-		MaximumExcessPower: 160
-		ExcessPowerIncrement: 40
+		MaximumExcessPower: 150
+		ExcessPowerIncrement: 30
 		ExcessPowerIncreaseThreshold: 4
 		ConstructionYardTypes: fact
 		RefineryTypes: proc
 		PowerTypes: powr, apwr
 		BarracksTypes: barr, tent
 		VehiclesFactoryTypes: weap
-		ProductionTypes: afld, afld.ukraine, barr, hpad, kenn, tent, weap
+		ProductionTypes: abas, afbs, afld, afld.ukraine, barr, hpad, kenn, tent, weap
 		NavalProductionTypes: spen, syrd
 		SiloTypes: silo
 		DefenseTypes: agun, asat, bmd, flak, ftur, gun, hbox, lsam, msam, pbox, ptwr, sam, tsla
+		NewProductionCashThreshold: 2500
 		BuildingLimits:
-			abas: 1
+			abas: 2
 			abrn: 1
-			afbs: 1
-			afld: 2
-			afld.ukraine: 2
+			afbs: 2
+			afld: 6
+			afld.ukraine: 6
 			asat: 2
 			atek: 1
-			barr: 1
+			barr: 2
 			bmbf: 1
 			bmd: 1
 			dome: 1
@@ -234,22 +235,22 @@ Player:
 			proc: 4
 			sacm: 1
 			sbmb: 1
-			spen: 1
+			spen: 2
 			stek: 1
 			supl: 1
-			syrd: 1
-			tent: 1
-			weap: 2
+			syrd: 2
+			tent: 2
+			weap: 3
 		BuildingFractions:
-			abas: 1
+			abas: 3
 			abrn: 1
-			afbs: 1
-			afld: 2
-			afld.ukraine: 2
+			afbs: 3
+			afld: 8
+			afld.ukraine: 8
 			agun: 5
 			asat: 1
 			atek: 1
-			barr: 1
+			barr: 3
 			bmbf: 1
 			bmd: 1
 			dome: 10
@@ -259,7 +260,7 @@ Player:
 			gap: 2
 			gun: 7
 			hbox: 7
-			hpad: 2
+			hpad: 4
 			iron: 1
 			kenn: 1
 			lnch: 1
@@ -269,7 +270,7 @@ Player:
 			mslo: 1
 			oilr: 2
 			pbox: 7
-			proc: 30
+			proc: 10
 			ptwr: 5
 			sacm: 1
 			sam: 5
@@ -278,24 +279,33 @@ Player:
 			stek: 1
 			supl: 1
 			syrd: 1
-			tent: 1
+			tent: 3
 			tsla: 5
-			weap: 2
+			weap: 5
 		BuildingDelays:
-			dome: 4500
+			dome: 3000
+		PriorityBuildings: proc, proc, barr, tent, weap, dome, afld, afld, hpad, proc, fix, atek, stek, agun, agun, sam, sam, mslo, iron, bmbf, sbmb, abas, afld, abrn, supl, gap, mi6, lnch, afbs, afld
 	SquadManagerBotModule@rush:
 		RequiresCondition: enable-rush-ai && !treaty
-		SquadSize: 20
+		SquadSize: 15
+		SquadSizeRandomBonus: 15
+		AirSquadAntiAirFactor: 1
+		AirSquadMinimumSize: 4
+		SquadSizeGrowthPerMinute: 3
+		MaximumSquadSize: 70
 		NavalUnitsTypes: bb, ca, cg, dd, hcru, lha, msub, pt, ss, cv1, cv2, cv3, cv4, cvcn, cveg, cvfr, cvgb, cvin, cvir, cvit, cvjp, cvru, cvsu, cvtr
 		ExcludeFromSquadsTypes: harv, mcv, e6, spy.england, b17t, b29t, b314, b52t, c130, c141, c17, e8c, il76, y20, tu95, yb35, mnly, aw101, jet.an225, jet.v22, mi17, mi26, tran, qtnk, truk, mtrk, jet.gapgen
 		ConstructionYardTypes: fact
 		NavalProductionTypes: spen, syrd
-		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.la11, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.x47, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
+		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.x47, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
 		AircraftTargetType: AirborneActor
 		ProtectionTypes: harv, mcv, fact, abas, abrn, afbs, afld, afld.ukraine, agun, apwr, asat, atek, barr, bmbf, bmd, dome, fix, flak, ftur, gap, gun, hbox, hpad, iron, kenn, lnch, lsam, mi6, msam, mslo, oilr, pbox, powr, proc, ptwr, sacm, sam, sbmb, silo, spen, stek, supl, syrd, tent, tsla, weap
 		IgnoredEnemyTargetTypes: AirborneActor
 	UnitBuilderBotModule@rush:
 		RequiresCondition: enable-rush-ai
+		ProductionInterval: 15
+		PlanesUseQueueLimit: true
+		FillAllQueues: true
 		UnitsToBuild:
 			bdrd: 40
 			cybt: 40
@@ -371,54 +381,53 @@ Player:
 			mrj: 3
 			scar: 3
 			scr2: 3
-			jet.a10: 12
-			jet.b2: 12
-			jet.b52: 12
-			jet.f104: 12
-			jet.f117: 12
-			jet.f14: 12
-			jet.f16: 12
-			jet.f2: 12
-			jet.f22: 12
-			jet.f4: 12
-			jet.grom: 12
-			jet.harrier: 12
-			jet.he177: 12
-			jet.ho229: 12
-			jet.j20: 12
-			jet.l39: 12
-			jet.la11: 12
-			jet.m2000: 12
-			jet.mig21: 12
-			jet.mig23: 12
-			jet.mig25: 12
-			jet.mig3: 12
-			jet.qaher: 12
-			jet.rafale: 12
-			jet.saeqeh: 12
-			jet.seavixen: 12
-			jet.sr71: 12
-			jet.su25: 12
-			jet.su27: 12
-			jet.su30: 12
-			jet.su35: 12
-			jet.su47: 12
-			jet.swarm: 12
-			jet.tu160: 12
-			jet.typhoon: 12
-			jet.vulcan: 12
-			jet.x47: 12
-			jet.yak141: 12
-			jet.yf23: 12
-			jet.zeppelin: 12
-			mig: 12
-			yak: 12
-			heli: 12
-			hind: 12
-			ka52: 12
-			mh60: 12
-			mi35: 12
-			tiger: 12
+			jet.a10: 20
+			jet.b2: 20
+			jet.b52: 20
+			jet.f104: 20
+			jet.f117: 20
+			jet.f14: 20
+			jet.f16: 20
+			jet.f2: 20
+			jet.f22: 20
+			jet.f4: 20
+			jet.grom: 20
+			jet.harrier: 20
+			jet.he177: 20
+			jet.ho229: 20
+			jet.j20: 20
+			jet.l39: 20
+			jet.m2000: 20
+			jet.mig21: 20
+			jet.mig23: 20
+			jet.mig25: 20
+			jet.mig3: 20
+			jet.qaher: 20
+			jet.rafale: 20
+			jet.saeqeh: 20
+			jet.seavixen: 20
+			jet.sr71: 20
+			jet.su25: 20
+			jet.su27: 20
+			jet.su30: 20
+			jet.su35: 20
+			jet.su47: 20
+			jet.swarm: 20
+			jet.tu160: 20
+			jet.typhoon: 20
+			jet.vulcan: 20
+			jet.x47: 20
+			jet.yak141: 20
+			jet.yf23: 20
+			jet.zeppelin: 20
+			mig: 20
+			yak: 20
+			heli: 15
+			hind: 15
+			ka52: 15
+			mh60: 15
+			mi35: 15
+			tiger: 15
 			lsat: 8
 			b17t: 6
 			b29t: 6
@@ -466,48 +475,48 @@ Player:
 			truk: 2
 			mtrk: 3
 		UnitLimits:
-			croc: 4
-			dog: 4
-			medi: 3
-			mech: 2
+			croc: 8
+			dog: 8
+			medi: 6
+			mech: 4
 			e6: 3
 			spy.england: 2
 			dtrk: 2
 			e7: 2
 			stnk: 2
-			harv: 8
-			arty: 6
-			chunmu: 6
-			fajir5: 6
-			fatah: 6
-			grad: 6
-			hailstorm: 6
-			himax: 6
-			hlfr: 6
-			kasirga: 6
-			lrx: 6
-			marz: 6
-			mlrs: 6
-			phx16: 6
-			pinak: 6
-			saetta: 6
-			saqr36: 6
-			toz1: 6
-			type12: 6
-			v2rl: 6
-			vilkra: 6
-			zolf: 6
-			ftrk: 4
-			gurz: 4
-			m16: 4
-			meads: 4
-			spyd: 4
+			harv: 16
+			arty: 12
+			chunmu: 12
+			fajir5: 12
+			fatah: 12
+			grad: 12
+			hailstorm: 12
+			himax: 12
+			hlfr: 12
+			kasirga: 12
+			lrx: 12
+			marz: 12
+			mlrs: 12
+			phx16: 12
+			pinak: 12
+			saetta: 12
+			saqr36: 12
+			toz1: 12
+			type12: 12
+			v2rl: 12
+			vilkra: 12
+			zolf: 12
+			ftrk: 8
+			gurz: 8
+			m16: 8
+			meads: 8
+			spyd: 8
 			jet.gapgen: 1
 			mgg: 1
 			mrj: 1
 			scar: 2
 			scr2: 2
-			lsat: 4
+			lsat: 8
 			b17t: 2
 			b29t: 2
 			b314: 2
@@ -535,39 +544,40 @@ Player:
 			cvru: 1
 			cvsu: 1
 			cvtr: 1
-			aw101: 2
-			jet.an225: 2
-			jet.v22: 2
-			mi17: 2
-			mi26: 2
-			tran: 2
+			aw101: 4
+			jet.an225: 4
+			jet.v22: 4
+			mi17: 4
+			mi26: 4
+			tran: 4
 			qtnk: 1
 			truk: 1
 			mtrk: 2
 	BaseBuilderBotModule@normal:
 		RequiresCondition: enable-normal-ai
 		MinimumExcessPower: 60
-		MaximumExcessPower: 200
-		ExcessPowerIncrement: 40
+		MaximumExcessPower: 150
+		ExcessPowerIncrement: 30
 		ExcessPowerIncreaseThreshold: 4
 		ConstructionYardTypes: fact
 		RefineryTypes: proc
 		PowerTypes: powr, apwr
 		BarracksTypes: barr, tent
 		VehiclesFactoryTypes: weap
-		ProductionTypes: afld, afld.ukraine, barr, hpad, kenn, tent, weap
+		ProductionTypes: abas, afbs, afld, afld.ukraine, barr, hpad, kenn, tent, weap
 		NavalProductionTypes: spen, syrd
 		SiloTypes: silo
 		DefenseTypes: agun, asat, bmd, flak, ftur, gun, hbox, lsam, msam, pbox, ptwr, sam, tsla
+		NewProductionCashThreshold: 3500
 		BuildingLimits:
-			abas: 1
+			abas: 2
 			abrn: 1
-			afbs: 1
-			afld: 2
-			afld.ukraine: 2
+			afbs: 2
+			afld: 4
+			afld.ukraine: 4
 			asat: 2
 			atek: 1
-			barr: 1
+			barr: 2
 			bmbf: 1
 			bmd: 1
 			dome: 1
@@ -589,18 +599,18 @@ Player:
 			stek: 1
 			supl: 1
 			syrd: 1
-			tent: 1
+			tent: 2
 			weap: 2
 		BuildingFractions:
-			abas: 2
+			abas: 3
 			abrn: 1
-			afbs: 2
-			afld: 4
-			afld.ukraine: 4
+			afbs: 3
+			afld: 6
+			afld.ukraine: 6
 			agun: 3
 			asat: 1
 			atek: 1
-			barr: 1
+			barr: 3
 			bmbf: 1
 			bmd: 1
 			dome: 1
@@ -620,7 +630,7 @@ Player:
 			mslo: 1
 			oilr: 3
 			pbox: 7
-			proc: 15
+			proc: 10
 			ptwr: 5
 			sacm: 1
 			sam: 3
@@ -629,24 +639,33 @@ Player:
 			stek: 1
 			supl: 1
 			syrd: 1
-			tent: 1
+			tent: 3
 			tsla: 5
-			weap: 6
+			weap: 5
 		BuildingDelays:
 			dome: 3000
+		PriorityBuildings: proc, proc, barr, tent, weap, dome, afld, hpad, proc, fix, atek, stek, agun, agun, sam, sam, afld, mslo, iron, bmbf, sbmb, abas, supl, abrn, mi6, lnch, afld
 	SquadManagerBotModule@normal:
 		RequiresCondition: enable-normal-ai && !treaty
-		SquadSize: 40
+		SquadSize: 15
+		SquadSizeRandomBonus: 15
+		AirSquadAntiAirFactor: 1
+		AirSquadMinimumSize: 3
+		SquadSizeGrowthPerMinute: 2
+		MaximumSquadSize: 50
 		NavalUnitsTypes: bb, ca, cg, dd, hcru, lha, msub, pt, ss, cv1, cv2, cv3, cv4, cvcn, cveg, cvfr, cvgb, cvin, cvir, cvit, cvjp, cvru, cvsu, cvtr
 		ExcludeFromSquadsTypes: harv, mcv, e6, spy.england, b17t, b29t, b314, b52t, c130, c141, c17, e8c, il76, y20, tu95, yb35, mnly, aw101, jet.an225, jet.v22, mi17, mi26, tran, qtnk, truk, mtrk, jet.gapgen
 		ConstructionYardTypes: fact
 		NavalProductionTypes: spen, syrd
-		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.la11, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.x47, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
+		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.x47, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
 		AircraftTargetType: AirborneActor
 		ProtectionTypes: harv, mcv, fact, abas, abrn, afbs, afld, afld.ukraine, agun, apwr, asat, atek, barr, bmbf, bmd, dome, fix, flak, ftur, gap, gun, hbox, hpad, iron, kenn, lnch, lsam, mi6, msam, mslo, oilr, pbox, powr, proc, ptwr, sacm, sam, sbmb, silo, spen, stek, supl, syrd, tent, tsla, weap
 		IgnoredEnemyTargetTypes: AirborneActor
 	UnitBuilderBotModule@normal:
 		RequiresCondition: enable-normal-ai
+		ProductionInterval: 20
+		PlanesUseQueueLimit: true
+		FillAllQueues: true
 		UnitsToBuild:
 			bdrd: 30
 			cybt: 30
@@ -738,7 +757,6 @@ Player:
 			jet.ho229: 20
 			jet.j20: 20
 			jet.l39: 20
-			jet.la11: 20
 			jet.m2000: 20
 			jet.mig21: 20
 			jet.mig23: 20
@@ -764,12 +782,12 @@ Player:
 			jet.zeppelin: 20
 			mig: 20
 			yak: 20
-			heli: 20
-			hind: 20
-			ka52: 20
-			mh60: 20
-			mi35: 20
-			tiger: 20
+			heli: 15
+			hind: 15
+			ka52: 15
+			mh60: 15
+			mi35: 15
+			tiger: 15
 			lsat: 10
 			b17t: 6
 			b29t: 6
@@ -817,48 +835,48 @@ Player:
 			truk: 2
 			mtrk: 3
 		UnitLimits:
-			croc: 4
-			dog: 4
-			medi: 3
-			mech: 2
+			croc: 6
+			dog: 6
+			medi: 4
+			mech: 3
 			e6: 3
 			spy.england: 2
 			dtrk: 2
 			e7: 2
 			stnk: 2
-			harv: 8
-			arty: 6
-			chunmu: 6
-			fajir5: 6
-			fatah: 6
-			grad: 6
-			hailstorm: 6
-			himax: 6
-			hlfr: 6
-			kasirga: 6
-			lrx: 6
-			marz: 6
-			mlrs: 6
-			phx16: 6
-			pinak: 6
-			saetta: 6
-			saqr36: 6
-			toz1: 6
-			type12: 6
-			v2rl: 6
-			vilkra: 6
-			zolf: 6
-			ftrk: 4
-			gurz: 4
-			m16: 4
-			meads: 4
-			spyd: 4
+			harv: 12
+			arty: 9
+			chunmu: 9
+			fajir5: 9
+			fatah: 9
+			grad: 9
+			hailstorm: 9
+			himax: 9
+			hlfr: 9
+			kasirga: 9
+			lrx: 9
+			marz: 9
+			mlrs: 9
+			phx16: 9
+			pinak: 9
+			saetta: 9
+			saqr36: 9
+			toz1: 9
+			type12: 9
+			v2rl: 9
+			vilkra: 9
+			zolf: 9
+			ftrk: 6
+			gurz: 6
+			m16: 6
+			meads: 6
+			spyd: 6
 			jet.gapgen: 1
 			mgg: 1
 			mrj: 1
 			scar: 2
 			scr2: 2
-			lsat: 4
+			lsat: 6
 			b17t: 2
 			b29t: 2
 			b314: 2
@@ -886,30 +904,31 @@ Player:
 			cvru: 1
 			cvsu: 1
 			cvtr: 1
-			aw101: 2
-			jet.an225: 2
-			jet.v22: 2
-			mi17: 2
-			mi26: 2
-			tran: 2
+			aw101: 3
+			jet.an225: 3
+			jet.v22: 3
+			mi17: 3
+			mi26: 3
+			tran: 3
 			qtnk: 1
 			truk: 1
 			mtrk: 2
 	BaseBuilderBotModule@turtle:
 		RequiresCondition: enable-turtle-ai
 		MinimumExcessPower: 60
-		MaximumExcessPower: 250
-		ExcessPowerIncrement: 50
+		MaximumExcessPower: 150
+		ExcessPowerIncrement: 30
 		ExcessPowerIncreaseThreshold: 4
 		ConstructionYardTypes: fact
 		RefineryTypes: proc
 		PowerTypes: powr, apwr
 		BarracksTypes: barr, tent
 		VehiclesFactoryTypes: weap
-		ProductionTypes: afld, afld.ukraine, barr, hpad, kenn, tent, weap
+		ProductionTypes: abas, afbs, afld, afld.ukraine, barr, hpad, kenn, tent, weap
 		NavalProductionTypes: spen, syrd
 		SiloTypes: silo
 		DefenseTypes: agun, asat, bmd, flak, ftur, gun, hbox, lsam, msam, pbox, ptwr, sam, tsla
+		NewProductionCashThreshold: 5000
 		BuildingLimits:
 			abas: 1
 			abrn: 1
@@ -985,19 +1004,25 @@ Player:
 			weap: 3
 		BuildingDelays:
 			dome: 3000
+		PriorityBuildings: proc, proc, barr, tent, weap, dome, afld, hpad, fix, agun, agun, sam, sam, atek, stek
 	SquadManagerBotModule@turtle:
 		RequiresCondition: enable-turtle-ai && !treaty
 		SquadSize: 10
+		SquadSizeRandomBonus: 30
+		AirSquadAntiAirFactor: 2
+		AirSquadMinimumSize: 2
 		NavalUnitsTypes: bb, ca, cg, dd, hcru, lha, msub, pt, ss, cv1, cv2, cv3, cv4, cvcn, cveg, cvfr, cvgb, cvin, cvir, cvit, cvjp, cvru, cvsu, cvtr
 		ExcludeFromSquadsTypes: harv, mcv, e6, spy.england, b17t, b29t, b314, b52t, c130, c141, c17, e8c, il76, y20, tu95, yb35, mnly, aw101, jet.an225, jet.v22, mi17, mi26, tran, qtnk, truk, mtrk, jet.gapgen
 		ConstructionYardTypes: fact
 		NavalProductionTypes: spen, syrd
-		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.la11, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.x47, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
+		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.x47, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
 		AircraftTargetType: AirborneActor
 		ProtectionTypes: harv, mcv, fact, abas, abrn, afbs, afld, afld.ukraine, agun, apwr, asat, atek, barr, bmbf, bmd, dome, fix, flak, ftur, gap, gun, hbox, hpad, iron, kenn, lnch, lsam, mi6, msam, mslo, oilr, pbox, powr, proc, ptwr, sacm, sam, sbmb, silo, spen, stek, supl, syrd, tent, tsla, weap
 		IgnoredEnemyTargetTypes: AirborneActor
 	UnitBuilderBotModule@turtle:
 		RequiresCondition: enable-turtle-ai
+		ProductionInterval: 30
+		PlanesUseQueueLimit: true
 		UnitsToBuild:
 			bdrd: 30
 			cybt: 30
@@ -1090,7 +1115,6 @@ Player:
 			jet.ho229: 20
 			jet.j20: 20
 			jet.l39: 20
-			jet.la11: 20
 			jet.m2000: 20
 			jet.mig21: 20
 			jet.mig23: 20
@@ -1251,24 +1275,25 @@ Player:
 	BaseBuilderBotModule@naval:
 		RequiresCondition: enable-naval-ai
 		MinimumExcessPower: 60
-		MaximumExcessPower: 400
-		ExcessPowerIncrement: 40
+		MaximumExcessPower: 150
+		ExcessPowerIncrement: 30
 		ExcessPowerIncreaseThreshold: 4
 		ConstructionYardTypes: fact
 		RefineryTypes: proc
 		PowerTypes: powr, apwr
 		BarracksTypes: barr, tent
 		VehiclesFactoryTypes: weap
-		ProductionTypes: afld, afld.ukraine, barr, hpad, kenn, tent, weap
+		ProductionTypes: abas, afbs, afld, afld.ukraine, barr, hpad, kenn, tent, weap
 		NavalProductionTypes: spen, syrd
 		SiloTypes: silo
 		DefenseTypes: agun, asat, bmd, flak, ftur, gun, hbox, lsam, msam, pbox, ptwr, sam, tsla
+		NewProductionCashThreshold: 5000
 		BuildingLimits:
 			abas: 1
 			abrn: 1
 			afbs: 1
-			afld: 2
-			afld.ukraine: 2
+			afld: 4
+			afld.ukraine: 4
 			asat: 2
 			atek: 1
 			barr: 1
@@ -1277,7 +1302,7 @@ Player:
 			dome: 1
 			fix: 1
 			gap: 2
-			hpad: 3
+			hpad: 4
 			iron: 1
 			lnch: 1
 			lsam: 2
@@ -1338,19 +1363,26 @@ Player:
 			dome: 3000
 			fix: 20000
 			tsla: 21000
+		PriorityBuildings: proc, proc, barr, tent, weap, dome, syrd, syrd, spen, spen, afld, afld, hpad, hpad, atek, stek, agun, agun, sam, sam, mslo, iron, bmbf, sbmb, abas, afld, supl
 	SquadManagerBotModule@naval:
 		RequiresCondition: enable-naval-ai && !treaty
 		SquadSize: 1
+		SquadSizeRandomBonus: 30
+		AirSquadAntiAirFactor: 1
+		AirSquadMinimumSize: 4
 		NavalUnitsTypes: bb, ca, cg, dd, hcru, lha, msub, pt, ss, cv1, cv2, cv3, cv4, cvcn, cveg, cvfr, cvgb, cvin, cvir, cvit, cvjp, cvru, cvsu, cvtr
 		ExcludeFromSquadsTypes: harv, mcv, e6, spy.england, b17t, b29t, b314, b52t, c130, c141, c17, e8c, il76, y20, tu95, yb35, mnly, aw101, jet.an225, jet.v22, mi17, mi26, tran, qtnk, truk, mtrk, jet.gapgen
 		ConstructionYardTypes: fact
 		NavalProductionTypes: spen, syrd
-		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.la11, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.x47, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
+		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.x47, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
 		AircraftTargetType: AirborneActor
 		ProtectionTypes: harv, mcv, fact, abas, abrn, afbs, afld, afld.ukraine, agun, apwr, asat, atek, barr, bmbf, bmd, dome, fix, flak, ftur, gap, gun, hbox, hpad, iron, kenn, lnch, lsam, mi6, msam, mslo, oilr, pbox, powr, proc, ptwr, sacm, sam, sbmb, silo, spen, stek, supl, syrd, tent, tsla, weap
 		IgnoredEnemyTargetTypes: AirborneActor
 	UnitBuilderBotModule@naval:
 		RequiresCondition: enable-naval-ai
+		ProductionInterval: 20
+		PlanesUseQueueLimit: true
+		FillAllQueues: true
 		UnitsToBuild:
 			bdrd: 10
 			cybt: 10
@@ -1424,7 +1456,6 @@ Player:
 			jet.ho229: 30
 			jet.j20: 30
 			jet.l39: 30
-			jet.la11: 30
 			jet.m2000: 30
 			jet.mig21: 30
 			jet.mig23: 30

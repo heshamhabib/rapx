@@ -19,9 +19,10 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from PIL.PngImagePlugin import PngInfo
 
 F = 48          # design frame size in cursor units; all drawing coordinates below use these units
-OUT = 64        # output frame size in pixels. The art is 2x density (metrics.yaml HighDensityCursors),
-                # so a frame shows as OUT / 2 = 32 points on screen
-SS = 4          # supersampling factor
+OUT = 128       # output frame size in pixels. The art is 4x density (metrics.yaml CursorDensity: 4), so a frame
+                # shows as OUT / 4 = 32 points on screen; macOS gets every pixel, so its Accessibility pointer
+                # size zoom (2-3x) and Retina screens show real detail (2026-12-17: 2x art looked blocky)
+SS = 8          # supersampling factor
 N = F * SS
 COLS = 16
 

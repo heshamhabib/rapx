@@ -331,19 +331,6 @@ jet.mig3:
 		Filename: ra|bits/hd/jets/mik-3-strela.png
 		-TilesetFilenames:
 
-jet.la11:
-	Inherits: yak
-	idle:
-		Filename: ra|bits/hd/units/lav-11-fang.png
-		Start: 0
-		Length: 1
-		Facings: 32
-		UseClassicFacings: False
-		Scale: 0.3333
-	icon:
-		Filename: ra|bits/hd/jets/lav-11-fang.png
-		-TilesetFilenames:
-
 jet.mig21:
 	Inherits: mig
 	idle:

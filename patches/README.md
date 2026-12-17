@@ -41,6 +41,11 @@ engine-gpu-memory-and-fill.patch
 engine-graphics-card-info.patch
 engine-languages.patch
 engine-showcase-maps.patch
+engine-music-selection.patch
+engine-bot-big-armies.patch
+engine-music-track-picks.patch
+engine-nuke-impact-siren.patch
+engine-flight-model.patch
 ```
 
 ## Upgrading the engine

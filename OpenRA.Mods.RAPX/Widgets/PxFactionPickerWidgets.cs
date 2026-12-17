@@ -21,8 +21,8 @@ using OpenRA.Widgets;
 namespace OpenRA.Mods.RAPX.Widgets
 {
 	/// <summary>
-	/// Faction dropdown panel shown as a card grid: the first group (Union) fills the left column, the second
-	/// (Vanguard) the right column and any further group (Random) a row along the bottom. Used as the lobby's
+	/// Faction dropdown panel shown as a card grid: every nation in one alphabetical two-column grid (no side
+	/// grouping, each nation is independent), then the "Any" random option along the bottom. Used as the lobby's
 	/// FACTION_DROPDOWN_TEMPLATE, so the engine still creates the items and handles the selection.
 	/// </summary>
 	public class PxFactionPickerPanelWidget : ScrollPanelWidget
@@ -92,72 +92,90 @@ namespace OpenRA.Mods.RAPX.Widgets
 				var p = panel;
 				var width = p.Bounds.Width - 2 * p.Padding;
 				var columnWidth = (width - p.ColumnGap) / 2;
-				var columnY = new[] { p.TitleHeight, p.TitleHeight };
 				var group = -1;
-				var bottomY = 0;
-				var bottomX = 0;
-				var bottomRow = new List<Widget>();
+				var nations = new List<Widget>();
+				var randomHeaders = new List<Widget>();
+				var randomItems = new List<Widget>();
 
+				// The engine groups nations by Side (one header each), with the random options last. Every nation
+				// stands on its own here: side headers are hidden and the nations share one alphabetical grid.
 				foreach (var w in children)
 				{
 					if (w.Id == "HEADER")
 					{
 						group++;
-						if (group < 2)
-						{
-							w.Bounds.X = p.Padding + group * (columnWidth + p.ColumnGap);
-							w.Bounds.Y = columnY[group];
-							w.Bounds.Width = columnWidth;
-							columnY[group] += w.Bounds.Height + p.CardGap;
-						}
+						if (IsRandomGroup(w) || group >= 2)
+							randomHeaders.Add(w);
 						else
-						{
-							bottomY = Math.Max(columnY[0], columnY[1]) + p.RowGap;
-							w.Bounds.X = p.Padding;
-							w.Bounds.Y = bottomY;
-							w.Bounds.Width = width;
-							bottomY += w.Bounds.Height + p.CardGap;
-						}
+							Hide(w);
 
 						continue;
 					}
 
-					var column = Math.Max(group, 0);
-					if (column < 2)
-					{
-						w.Bounds.X = p.Padding + column * (columnWidth + p.ColumnGap);
-						w.Bounds.Y = columnY[column];
-						w.Bounds.Width = columnWidth;
-						columnY[column] += w.Bounds.Height + p.CardGap;
-					}
+					var id = FactionId(w);
+					if (id == "RandomAllies" || id == "RandomSoviet")
+						Hide(w);
+					else if (id == "Random" || randomHeaders.Count > 0)
+						randomItems.Add(w);
 					else
-						bottomRow.Add(w);
+						nations.Add(w);
 				}
 
-				// Random options share the bottom row
-				if (bottomRow.Count > 0)
+				var y = p.TitleHeight + 4;
+				var sorted = nations.OrderBy(Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+				for (var i = 0; i < sorted.Count; i++)
 				{
-					var itemWidth = (width - (bottomRow.Count - 1) * p.CardGap) / bottomRow.Count;
-					foreach (var w in bottomRow)
-					{
-						w.Bounds.X = p.Padding + bottomX;
-						w.Bounds.Y = bottomY;
-						w.Bounds.Width = itemWidth;
-						w.Bounds.Height = 50;
-						bottomX += itemWidth + p.CardGap;
-					}
-
-					bottomY += 50;
+					var w = sorted[i];
+					var column = i % 2;
+					w.Bounds.X = p.Padding + column * (columnWidth + p.ColumnGap);
+					w.Bounds.Y = y;
+					w.Bounds.Width = columnWidth;
+					if (column == 1 || i == sorted.Count - 1)
+						y += w.Bounds.Height + p.CardGap;
 				}
 
-				p.ContentHeight = Math.Max(Math.Max(columnY[0], columnY[1]), bottomY) + p.Padding;
+				foreach (var w in randomHeaders)
+				{
+					y += p.RowGap;
+					w.Bounds.X = p.Padding;
+					w.Bounds.Y = y;
+					w.Bounds.Width = width;
+					y += w.Bounds.Height + p.CardGap;
+				}
+
+				foreach (var w in randomItems)
+				{
+					w.Bounds.X = p.Padding;
+					w.Bounds.Y = y;
+					w.Bounds.Width = columnWidth;
+					w.Bounds.Height = 50;
+					y += 50 + p.CardGap;
+				}
+
+				p.ContentHeight = y + p.Padding;
+			}
+
+			static void Hide(Widget w)
+			{
+				w.IsVisible = () => false;
+				w.Bounds.Height = 0;
+			}
+
+			static string FactionId(Widget w) => w.GetOrNull<ImageWidget>("FLAG")?.GetImageName?.Invoke();
+
+			static string Name(Widget w) => w.GetOrNull<LabelWidget>("LABEL")?.GetText?.Invoke() ?? "";
+
+			static bool IsRandomGroup(Widget header)
+			{
+				var text = Name(header);
+				return text == FluentProvider.GetMessage("faction-random.name") || text == "Random" || text == PxText.T("Random");
 			}
 		}
 	}
 
 	/// <summary>
-	/// Draws a faction card's large flag, motto, special ability and side accent (Mode Card), a side header
-	/// (Mode Header), or the large flag and side on the player row's faction button (Mode Button).
+	/// Draws a faction card's large flag, motto, special ability and accent (Mode Card), a group header
+	/// (Mode Header), or the large flag and motto on the player row's faction button (Mode Button).
 	/// The faction id comes from the sibling flag image that the lobby logic binds.
 	/// </summary>
 	public class PxFactionDecorWidget : Widget
@@ -179,6 +197,8 @@ namespace OpenRA.Mods.RAPX.Widgets
 		static readonly Color SovietText = Color.FromArgb(255, 138, 122);
 		static readonly Color Neutral = Color.FromArgb(110, 111, 120);
 		static readonly Color Gold = Color.FromArgb(255, 209, 102);
+		static readonly Color NationAccent = Color.FromArgb(255, 106, 85);
+		static readonly Color NationText = Color.FromArgb(185, 186, 194);
 
 		readonly ModData modData;
 		Dictionary<string, (string Side, string Motto, string Special)> factions;
@@ -253,13 +273,17 @@ namespace OpenRA.Mods.RAPX.Widgets
 					WidgetUtils.DrawSprite(sprite, new float2(rb.X + 8, y), FlagSize);
 
 				var font = Game.Renderer.Fonts[SpecialFont];
-				var label = side == "Random" ? PxText.T("RANDOM") : PxText.T(side).ToUpperInvariant();
-				font.DrawText(label, new float2(rb.X + FlagSize.X + 16, rb.Bottom - font.Measure(label).Y - 6), SideText(side));
+				// Nations are independent: show the motto, not the arsenal side
+				var label = side == "Random" ? PxText.T("RANDOM") : motto.ToUpperInvariant();
+				label = WidgetUtils.TruncateText(label, rb.Right - rb.X - FlagSize.X - 22, font);
+				font.DrawText(label, new float2(rb.X + FlagSize.X + 16, rb.Bottom - font.Measure(label).Y - 6),
+					side == "Random" ? SideText(side) : NationText);
 				return;
 			}
 
-			// Card: side accent, large flag, motto and special line under the engine's name label
-			WidgetUtils.FillRectWithColor(new Rectangle(rb.X, rb.Y + 2, 3, rb.Height - 4), SideColor(side));
+			// Card: accent, large flag, motto and special line under the engine's name label. One accent for every
+			// nation so the picker never reads as two blocs
+			WidgetUtils.FillRectWithColor(new Rectangle(rb.X, rb.Y + 2, 3, rb.Height - 4), side == "Random" ? Neutral : NationAccent);
 			if (sprite != null)
 			{
 				WidgetUtils.FillRectWithColor(new Rectangle(rb.X + 11, y + 2, FlagSize.X, FlagSize.Y), Color.FromArgb(140, 0, 0, 0));

@@ -1035,15 +1035,6 @@ actor-jet-l39 =
         代次：2
         装备国家：乌克兰、古巴、埃及
 
-actor-jet-la11 =
-    .name = LaV-11 獠牙
-    .description =
-        1940 年代的活塞式战斗机。
-        造价低廉，建造迅速
-        克制：步兵和轻装甲
-        代次：0
-        装备国家：先锋、俄罗斯、中国
-
 actor-jet-m2000 =
     .name = 幻影 2000
     .description =
@@ -2874,10 +2865,6 @@ catalogue-jet-j20 =
 catalogue-jet-l39 =
     .role = 轻型攻击，第 2 代
     .lore = L-39U 信天翁：轻型攻击教练机，对付步兵、轻装甲和无人机效果出奇地好。
-
-catalogue-jet-la11 =
-    .role = 活塞式战斗机，第 0 代
-    .lore = LaV-11 獠牙：1940 年代坚固的星形发动机战斗机。便宜，可迅速大量部署。
 
 catalogue-jet-m2000 =
     .role = 多用途战斗机，第 3 代
@@ -5365,8 +5352,8 @@ label-px-category-other = 其他
 label-px-color-title = 队伍颜色
 
 label-px-control-scheme-desc =
-    .ra2 = 左键选择并下达命令，右键取消选择，右键拖动平移。红警 2 按键（T、G、D、Z……）。
-    .ra2-right = 右键下达命令，右键拖动平移。红警 2 按键（T、G、D、Z……）。
+    .ra2 = 左键选择并下达命令，右键取消选择，右键拖动平移。经典按键（T、G、D、Z……）。
+    .ra2-right = 右键下达命令，右键拖动平移。经典按键（T、G、D、Z……）。
     .openra = 标准 OpenRA 鼠标与按键。
     .custom = 你自己的设置组合。选择一个方案即可全部重置。
 
@@ -5467,7 +5454,7 @@ label-px-info-status = 状态
 
 label-px-info-subtitle = 战报
 
-label-px-mainmenu-kicker = RED ALERT  //  PROJECT X
+label-px-mainmenu-kicker = PROJECT X
 
 label-px-music-soundtrack = 原声音乐
 
@@ -5667,7 +5654,7 @@ label-win-state-lost = 失败
 
 label-win-state-won = 胜利
 
-loadscreen-disclaimer = 与 Electronic Arts 无关，亦未获其认可。Command & Conquer 和 Red Alert 是 Electronic Arts Inc. 的商标。
+loadscreen-disclaimer = 与 Electronic Arts 无关，亦未获其认可。Command & Conquer 及相关名称是 Electronic Arts Inc. 的商标。
 
 loadscreen-loading = 正在为坦克纵队加油……, 正在校准火炮……, 正在向前线指挥官简报……, 正在为磁暴线圈充能……, 正在紧急起飞战斗机联队……, 正在布设雷场……, 正在破译敌方通讯……, 正在精炼矿石……, 正在部署建造厂……, 正在同步雷达上行链路……, 正在分裂原子……
 
@@ -5733,9 +5720,9 @@ mirror-mode =
     .flip = 翻转
     .rotate = 旋转
 
-mod-title = RedAlert Project X
+mod-title = Project X
 
-mod-windowtitle = RedAlert Project X
+mod-windowtitle = Project X
 
 nothing-selected = 未选择任何内容。
 
@@ -6195,8 +6182,8 @@ options-peace-treaty =
         }
 
 options-px-control-scheme =
-    .ra2 = 红警 2
-    .ra2-right = 红警 2（右键下令）
+    .ra2 = 经典即时战略
+    .ra2-right = 经典即时战略（右键下令）
     .openra = OpenRA 默认
     .custom = 自定义
 

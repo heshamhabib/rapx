@@ -345,28 +345,6 @@ JET.L39.Husk:
 	Tooltip:
 		Name: actor-jet-l39.name
 
-JET.LA11:
-	WithPxJetTrail:
-		RequiresCondition: airborne
-		Wingtips: 207,725,0, 207,-725,0
-		Engines: 0,0,0
-		Density: 0
-		Afterburner: false
-		VapourMin: 0.08
-
-JET.LA11:
-	SpawnActorOnDeath:
-		Actor: JET.LA11.Husk
-
-JET.LA11.Husk:
-	Inherits: YAK.Husk
-	RenderSprites:
-		Image: jet.la11
-	WithPxCrashFx:
-		Size: 0.80
-	Tooltip:
-		Name: actor-jet-la11.name
-
 JET.M2000:
 	WithPxJetTrail:
 		RequiresCondition: airborne

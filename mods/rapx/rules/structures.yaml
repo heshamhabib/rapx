@@ -60,9 +60,10 @@ MSLO:
 		DescentVelocity: 140
 		# Keep the beacon (and its countdown clock) until the impact: the missile only leaves after MissileDelay
 		BeaconRemoveAdvance: -33
-		# Nuclear launch siren (CC0, artsrc/audio/siren/README.md) for the launcher and every other player
-		LaunchSound: ra|audio/superweapons/nuke-siren.wav
-		IncomingSound: ra|audio/superweapons/nuke-siren.wav
+		# Air-raid siren for every player, timed to run out as the missile detonates (its blast follows);
+		# artsrc/audio/siren/README.md
+		ImpactSiren: ra|audio/superweapons/impact-siren.ogg
+		ImpactSirenLength: 11150
 		DisplayTimerRelationships: Ally, Neutral, Enemy
 		DisplayBeacon: True
 		DisplayRadarPing: True
@@ -717,8 +718,7 @@ PBOX:
 		PortCones: 88, 88, 88, 88, 88, 88
 	PxRenderRangeDome:
 		FallbackRange: 6c0
-	Power:
-		Amount: -20
+	# No power use (user, 2026-12-13)
 	DetectCloaked:
 		Range: 6c0
 
@@ -826,8 +826,7 @@ GUN:
 	AttackTurreted:
 		PauseOnCondition: build-incomplete
 	WithMuzzleOverlay:
-	Power:
-		Amount: -40
+	# No power use (user, 2026-12-13)
 	DetectCloaked:
 		Range: 6c0
 	-BodyOrientation:

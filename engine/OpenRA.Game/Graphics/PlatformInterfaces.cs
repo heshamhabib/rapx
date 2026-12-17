@@ -81,8 +81,8 @@ namespace OpenRA
 		void GrabWindowMouseFocus();
 		void ReleaseWindowMouseFocus();
 
-		// highDensity: the image is authored at 2x, so show it at half its pixel size (full resolution on high-DPI displays)
-		IHardwareCursor CreateHardwareCursor(string name, Size size, byte[] data, int2 hotspot, bool pixelDouble, bool highDensity = false);
+		// density: image pixels per screen point (the art is authored at that many times its shown size)
+		IHardwareCursor CreateHardwareCursor(string name, Size size, byte[] data, int2 hotspot, bool pixelDouble, int density = 1);
 		void SetHardwareCursor(IHardwareCursor cursor);
 		void SetWindowTitle(string title);
 		void SetRelativeMouseMode(bool mode);

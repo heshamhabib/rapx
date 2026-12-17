@@ -200,8 +200,8 @@ UNIT_ROLES = {
 	'support':    ({'rush': 3, 'normal': 3, 'turtle': 3, 'naval': 3}, 1),
 	'spycar':     ({'rush': 3, 'normal': 3, 'turtle': 3, 'naval': 0}, 2),
 	'minelayer':  ({'rush': 0, 'normal': 0, 'turtle': 2, 'naval': 0}, 2),
-	'jet':        ({'rush': 12, 'normal': 20, 'turtle': 20, 'naval': 30}, None),
-	'heli':       ({'rush': 12, 'normal': 20, 'turtle': 20, 'naval': 30}, None),
+	'jet':        ({'rush': 20, 'normal': 20, 'turtle': 20, 'naval': 30}, None),
+	'heli':       ({'rush': 15, 'normal': 15, 'turtle': 20, 'naval': 30}, None),
 	'satellite':  ({'rush': 8, 'normal': 10, 'turtle': 10, 'naval': 10}, 4),
 	'airlift':    ({'rush': 6, 'normal': 6, 'turtle': 4, 'naval': 6}, 2),
 	'bomber':     ({'rush': 5, 'normal': 5, 'turtle': 5, 'naval': 5}, 1),
@@ -249,18 +249,61 @@ BUILDING_ROLES = {
 
 # Ticks before the AI starts on a building (radar first comes in early otherwise)
 BUILDING_DELAYS = {
-	'rush': {'dome': 4500},
+	'rush': {'dome': 3000},
 	'normal': {'dome': 3000},
 	'turtle': {'dome': 3000},
 	'naval': {'dome': 3000, 'fix': 20000, 'tsla': 21000},
 }
 
+# Big armies (Hard/Brutal = rush, Normal): more production buildings, every factory busy, waves that grow with time.
+# Factories share one queue per type (more of them only speed it up), so the money goes to airfields instead: every
+# airfield parking slot is one more jet. Few refineries: a refinery-heavy base looked dumb (2026-12-17).
+# Building limits per personality, over the BUILDING_ROLES ones
+BUILDING_LIMITS = {
+	'rush': {'barracks': 2, 'factory': 3, 'helipad': 3, 'airfield': 6, 'bigairfield': 2, 'refinery': 4, 'naval': 2},
+	'normal': {'barracks': 2, 'factory': 2, 'helipad': 3, 'airfield': 4, 'bigairfield': 2, 'refinery': 4},
+	'naval': {'airfield': 4, 'helipad': 4},
+}
+
+# Building fractions per personality, over the BUILDING_ROLES ones (more of the base is production)
+BUILDING_FRACTIONS = {
+	'rush': {'refinery': 10, 'barracks': 3, 'factory': 5, 'helipad': 4, 'airfield': 8, 'bigairfield': 3},
+	'normal': {'refinery': 10, 'barracks': 3, 'factory': 5, 'helipad': 4, 'airfield': 6, 'bigairfield': 3},
+}
+
+# Build order (PriorityBuildings): built first, in this order, as soon as the AI can build them. A name listed again
+# means one more of it. Buildings a nation can't build (other side, missing prerequisites, superweapons off in the
+# lobby) are skipped until it can. Then the fractions above fill the rest of the base. Without this the AI spent its
+# money on refineries and defences and never got to the air base, tech centre or superweapons.
+# 'a|b' = the first of these the mod has (rapx-isometric has no AFLD or AGUN: its airfield is ABAS).
+_CORE = 'proc proc barr tent weap dome'
+_AIR, _AA = 'afld|abas', 'agun|flak'
+BUILD_ORDER = {
+	'rush': f'{_CORE} {_AIR} {_AIR} hpad proc fix atek stek {_AA} {_AA} sam sam mslo iron bmbf sbmb abas {_AIR} abrn '
+		f'supl gap mi6 lnch afbs {_AIR}',
+	'normal': f'{_CORE} {_AIR} hpad proc fix atek stek {_AA} {_AA} sam sam {_AIR} mslo iron bmbf sbmb abas supl abrn mi6 '
+		f'lnch {_AIR}',
+	'turtle': f'{_CORE} {_AIR} hpad fix {_AA} {_AA} sam sam atek stek',
+	'naval': f'{_CORE} syrd syrd spen spen {_AIR} {_AIR} hpad hpad atek stek {_AA} {_AA} sam sam mslo iron bmbf sbmb '
+		f'abas {_AIR} supl',
+}
+
+# Unit limits of capped roles are multiplied by this (more artillery, anti-air and harvesters in a big army)
+UNIT_LIMIT_SCALE = {'rush': 2, 'normal': 1.5}
+SCALED_UNIT_ROLES = ('arty', 'aa', 'harvester', 'satellite', 'transport', 'dog', 'medic', 'mechanic')
+
 PERSONALITIES = {
-	# condition, base builder power settings, squad size
-	'rush': dict(condition='enable-rush-ai', power=(60, 160, 40), squad=20),
-	'normal': dict(condition='enable-normal-ai', power=(60, 200, 40), squad=40),
-	'turtle': dict(condition='enable-turtle-ai', power=(60, 250, 50), squad=10),
-	'naval': dict(condition='enable-naval-ai', power=(60, 400, 40), squad=1),
+	# condition, base builder power settings, attack squad: (size, random bonus, growth per minute, maximum size),
+	# air squad: (enemy anti-air counts as this many aircraft, aircraft gathered before the first strike),
+	# unit production: (ticks between checks, every queue each check), build more production above this cash
+	'rush': dict(condition='enable-rush-ai', power=(60, 150, 30), squad=(15, 15, 3, 70), air=(1, 4),
+		production=(15, True), new_production_cash=2500),
+	'normal': dict(condition='enable-normal-ai', power=(60, 150, 30), squad=(15, 15, 2, 50), air=(1, 3),
+		production=(20, True), new_production_cash=3500),
+	'turtle': dict(condition='enable-turtle-ai', power=(60, 150, 30), squad=(10, 30, 0, 0), air=(2, 2),
+		production=(30, False), new_production_cash=5000),
+	'naval': dict(condition='enable-naval-ai', power=(60, 150, 30), squad=(1, 30, 0, 0), air=(1, 4),
+		production=(20, True), new_production_cash=5000),
 }
 
 ANY_AI = 'enable-rush-ai || enable-normal-ai || enable-turtle-ai || enable-naval-ai'
@@ -478,6 +521,9 @@ def main():
 	for role in units:
 		units[role].sort()
 	buildings.sort()
+	# Without AFLD (rapx-isometric) the Air Base is the everyday airfield: give it the airfield limits
+	if 'afld' not in buildings:
+		BUILDINGS['abas'] = 'airfield'
 
 	def by_role(role):
 		return units.get(role, [])
@@ -489,7 +535,7 @@ def main():
 		+ by_role('minelayer') + by_role('transport') + by_role('madtank') + by_role('supplytruck') + by_role('crusher') \
 		+ ['jet.gapgen']
 	defences = [b for b in buildings if BUILDINGS[b].startswith(('defence', 'antiair', 'missile', 'asat'))]
-	production = [b for b in buildings if BUILDINGS[b] in ('barracks', 'kennel', 'factory', 'helipad', 'airfield')]
+	production = [b for b in buildings if BUILDINGS[b] in ('barracks', 'kennel', 'factory', 'helipad', 'airfield', 'bigairfield')]
 	protection = ['harv', 'mcv', 'fact'] + [b for b in buildings if BUILDINGS[b] != 'wall']
 
 	out = [HEADER.rstrip('\n'), SUPPORT_POWERS.rstrip('\n')]
@@ -537,10 +583,13 @@ def main():
 		fractions = {}
 		limits = {}
 		for b in buildings:
-			share, limit = BUILDING_ROLES[BUILDINGS[b]]
-			if share[p] > 0:
-				fractions[b] = share[p]
-			if limit is not None and share[p] > 0:
+			role = BUILDINGS[b]
+			share, limit = BUILDING_ROLES[role]
+			fraction = BUILDING_FRACTIONS.get(p, {}).get(role, share[p])
+			limit = BUILDING_LIMITS.get(p, {}).get(role, limit)
+			if fraction > 0:
+				fractions[b] = fraction
+			if limit is not None and fraction > 0:
 				limits[b] = limit
 		lines = [f'\tBaseBuilderBotModule@{p}:',
 			f'\t\tRequiresCondition: {cfg["condition"]}',
@@ -556,14 +605,26 @@ def main():
 			f'\t\tProductionTypes: {yaml_list(production)}',
 			'\t\tNavalProductionTypes: spen, syrd',
 			'\t\tSiloTypes: silo',
-			f'\t\tDefenseTypes: {yaml_list(defences)}']
+			f'\t\tDefenseTypes: {yaml_list(defences)}',
+			f'\t\tNewProductionCashThreshold: {cfg["new_production_cash"]}']
 		lines += dict_block('\t\t', 'BuildingLimits', limits)
 		lines += dict_block('\t\t', 'BuildingFractions', fractions)
 		lines += dict_block('\t\t', 'BuildingDelays', BUILDING_DELAYS[p])
+		order = []
+		for alternatives in BUILD_ORDER[p].split():
+			order += [b for b in alternatives.split('|') if b in buildings][:1]
+		lines.append(f'\t\tPriorityBuildings: {yaml_list(order)}')
 
+		size, bonus, growth, biggest = cfg['squad']
 		lines += [f'\tSquadManagerBotModule@{p}:',
 			f'\t\tRequiresCondition: {cfg["condition"]} && !treaty',
-			f'\t\tSquadSize: {cfg["squad"]}',
+			f'\t\tSquadSize: {size}',
+			f'\t\tSquadSizeRandomBonus: {bonus}',
+			f'\t\tAirSquadAntiAirFactor: {cfg["air"][0]}',
+			f'\t\tAirSquadMinimumSize: {cfg["air"][1]}']
+		if growth:
+			lines += [f'\t\tSquadSizeGrowthPerMinute: {growth}', f'\t\tMaximumSquadSize: {biggest}']
+		lines += [
 			f'\t\tNavalUnitsTypes: {yaml_list(naval)}',
 			f'\t\tExcludeFromSquadsTypes: {yaml_list(excluded)}',
 			'\t\tConstructionYardTypes: fact',
@@ -578,11 +639,18 @@ def main():
 		for role, (share, limit) in UNIT_ROLES.items():
 			if share[p] <= 0:
 				continue
+			if limit is not None and role in SCALED_UNIT_ROLES:
+				limit = round(limit * UNIT_LIMIT_SCALE.get(p, 1))
 			for u in by_role(role):
 				to_build[u] = share[p]
 				if limit is not None:
 					unit_limits[u] = limit
-		lines += [f'\tUnitBuilderBotModule@{p}:', f'\t\tRequiresCondition: {cfg["condition"]}']
+		interval, fill_all = cfg['production']
+		lines += [f'\tUnitBuilderBotModule@{p}:', f'\t\tRequiresCondition: {cfg["condition"]}',
+			f'\t\tProductionInterval: {interval}',
+			'\t\tPlanesUseQueueLimit: true']
+		if fill_all:
+			lines.append('\t\tFillAllQueues: true')
 		lines += dict_block('\t\t', 'UnitsToBuild', to_build)
 		lines += dict_block('\t\t', 'UnitLimits', unit_limits)
 		out.append('\n'.join(lines))

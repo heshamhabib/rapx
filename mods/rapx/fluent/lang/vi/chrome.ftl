@@ -201,7 +201,7 @@ faction-allies =
 faction-usa =
     .name = Hoa Kỳ
     .description = Hoa Kỳ: Kho vũ khí của dân chủ
-     Đầy đủ kho vũ khí Liên minh
+     Đầy đủ kho vũ khí
      Đòn Fatman: máy bay ném bom nguyên tử AB-35
 
 faction-england =
@@ -224,37 +224,37 @@ faction-germany =
 faction-turkey =
     .name = Thổ Nhĩ Kỳ
     .description = Thổ Nhĩ Kỳ: Cửa ngõ các lục địa
-     Đầy đủ kho vũ khí Tiên phong
+     Đầy đủ kho vũ khí
      Đơn vị đặc biệt sắp ra mắt
 
 faction-pakistan =
     .name = Pakistan
     .description = Pakistan: Người giữ núi
-     Đầy đủ kho vũ khí Tiên phong
+     Đầy đủ kho vũ khí
      Đơn vị đặc biệt sắp ra mắt
 
 faction-japan =
     .name = Nhật Bản
     .description = Nhật Bản: Mặt trời mọc
-     Đầy đủ kho vũ khí Liên minh
+     Đầy đủ kho vũ khí
      Đơn vị đặc biệt sắp ra mắt
 
 faction-southkorea =
     .name = Hàn Quốc
     .description = Hàn Quốc: Lá chắn bán đảo
-     Đầy đủ kho vũ khí Liên minh
+     Đầy đủ kho vũ khí
      Đơn vị đặc biệt sắp ra mắt
 
 faction-italy =
     .name = Ý
     .description = Ý: Quân đoàn Địa Trung Hải
-     Đầy đủ kho vũ khí Liên minh
+     Đầy đủ kho vũ khí
      Đơn vị đặc biệt sắp ra mắt
 
 faction-iran =
     .name = Iran
     .description = Iran: Bậc thầy drone
-     Đầy đủ kho vũ khí Tiên phong
+     Đầy đủ kho vũ khí
      Đơn vị đặc biệt sắp ra mắt
 
 faction-soviet =
@@ -275,25 +275,25 @@ faction-ukraine =
 faction-cuba =
     .name = Cuba
     .description = Cuba: Pháo đài đảo
-     Đầy đủ kho vũ khí Tiên phong
+     Đầy đủ kho vũ khí
      Đơn vị đặc biệt sắp ra mắt
 
 faction-india =
     .name = Ấn Độ
     .description = Ấn Độ: Cường quốc đang lên
-     Đầy đủ kho vũ khí Tiên phong
+     Đầy đủ kho vũ khí
      Đơn vị đặc biệt sắp ra mắt
 
 faction-egypt =
     .name = Ai Cập
     .description = Ai Cập: Bộ chỉ huy sa mạc
-     Đầy đủ kho vũ khí Liên minh
+     Đầy đủ kho vũ khí
      Đơn vị đặc biệt sắp ra mắt
 
 faction-china =
     .name = Trung Quốc
     .description = Trung Quốc: Rồng đỏ
-     Đầy đủ kho vũ khí Tiên phong
+     Đầy đủ kho vũ khí
      Đơn vị đặc biệt sắp ra mắt
 
 faction-random =

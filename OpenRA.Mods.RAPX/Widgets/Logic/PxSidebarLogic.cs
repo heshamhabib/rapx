@@ -53,7 +53,18 @@ namespace OpenRA.Mods.RAPX.Widgets.Logic
 
 			var emblem = widget.GetOrNull<ImageWidget>("FACTION_EMBLEM");
 			if (emblem != null)
-				emblem.GetImageName = () => faction.Side == "Vanguard" ? "soviet" : "allies";
+			{
+				// The player's own nation flag; fall back to the old side emblem for a nation without one
+				var id = faction.InternalName;
+				if (ChromeProvider.TryGetImage("flags-large", id) != null)
+					emblem.GetImageName = () => id;
+				else
+				{
+					var side = faction.Side == "Vanguard" ? "soviet" : "allies";
+					emblem.GetImageCollection = () => "px-emblems";
+					emblem.GetImageName = () => side;
+				}
+			}
 
 			var factionName = widget.GetOrNull<LabelWidget>("FACTION_NAME");
 			if (factionName != null)

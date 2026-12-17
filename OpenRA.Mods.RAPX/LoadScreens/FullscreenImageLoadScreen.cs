@@ -24,8 +24,8 @@ using OpenRA.Primitives;
 namespace OpenRA.Mods.RAPX.LoadScreens
 {
 	/// <summary>
-	/// Full-window art with an animated progress bar. The first launch shows Background; every later map
-	/// load (starting a skirmish, leaving one) shows a random image from LoadingImages.
+	/// Full-window art with an animated progress bar. The first launch shows Background; starting a game shows
+	/// GameImage (or a random image from LoadingImages when unset); leaving one shows a random LoadingImages image.
 	/// Loading is synchronous, so progress is estimated from how many times the engine pinged the load
 	/// screen compared to the last load of the same kind (remembered in the support dir).
 	/// BackgroundFx (optional) is a PxMenuFx manifest of animated light drawn over Background.
@@ -58,6 +58,7 @@ namespace OpenRA.Mods.RAPX.LoadScreens
 
 		Dictionary<string, string> info;
 		string[] images = Array.Empty<string>();
+		string gameImage;
 		string[] messages = Array.Empty<string>();
 		readonly Dictionary<string, double> expected = new();
 
@@ -89,6 +90,7 @@ namespace OpenRA.Mods.RAPX.LoadScreens
 			this.info = info;
 			current = this;
 
+			gameImage = info.GetValueOrDefault("GameImage");
 			if (info.TryGetValue("LoadingImages", out var list))
 				images = list.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToArray();
 
@@ -109,7 +111,7 @@ namespace OpenRA.Mods.RAPX.LoadScreens
 				return;
 
 			var isExit = LastWorldType == WorldType.Regular;
-			Begin(isExit ? "exit" : "game", PickImage() ?? info.GetValueOrDefault("Background"));
+			Begin(isExit ? "exit" : "game", (isExit ? null : gameImage) ?? PickImage() ?? info.GetValueOrDefault("Background"));
 		}
 
 		void OnAfterGameStart() => Finish();

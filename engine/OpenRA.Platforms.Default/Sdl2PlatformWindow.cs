@@ -375,22 +375,22 @@ namespace OpenRA.Platforms.Default
 			return scaledData;
 		}
 
-		static byte[] HalvePixelData(byte[] data, Size size)
+		static byte[] ShrinkPixelData(byte[] data, Size size, int k)
 		{
-			// Box filter, weighting colour by alpha so transparent pixels do not darken the edges
-			var w = size.Width / 2;
-			var h = size.Height / 2;
+			// k x k box filter, weighting colour by alpha so transparent pixels do not darken the edges
+			var w = size.Width / k;
+			var h = size.Height / k;
 			var result = new byte[4 * w * h];
 			for (var y = 0; y < h; y++)
 			{
 				for (var x = 0; x < w; x++)
 				{
 					int b = 0, g = 0, r = 0, a = 0;
-					for (var j = 0; j < 2; j++)
+					for (var j = 0; j < k; j++)
 					{
-						for (var i = 0; i < 2; i++)
+						for (var i = 0; i < k; i++)
 						{
-							var src = 4 * ((2 * y + j) * size.Width + 2 * x + i);
+							var src = 4 * ((k * y + j) * size.Width + k * x + i);
 							var alpha = data[src + 3];
 							b += data[src] * alpha;
 							g += data[src + 1] * alpha;
@@ -407,30 +407,44 @@ namespace OpenRA.Platforms.Default
 						result[dest + 2] = (byte)(r / a);
 					}
 
-					result[dest + 3] = (byte)(a / 4);
+					result[dest + 3] = (byte)(a / (k * k));
 				}
 			}
 
 			return result;
 		}
 
-		public IHardwareCursor CreateHardwareCursor(string name, Size size, byte[] data, int2 hotspot, bool pixelDouble, bool highDensity = false)
+		public IHardwareCursor CreateHardwareCursor(string name, Size size, byte[] data, int2 hotspot, bool pixelDouble, int density = 1)
 		{
 			VerifyThreadAffinity();
 			try
 			{
 				// Points per image pixel for the macOS cursor image (1 = SDL's default behaviour)
-				var density = 1;
-				if (highDensity)
+				var cocoaDensity = 1;
+				if (density > 1)
 				{
-					// 2x art: keep every pixel on high-DPI displays, otherwise shrink it to its intended size
-					if (NativeWindowScale > 1.5f)
-						density = Platform.CurrentPlatform == PlatformType.OSX ? 2 : 1;
+					if (Platform.CurrentPlatform == PlatformType.OSX)
+					{
+						// macOS gets every pixel, sized in points: it scales the image smoothly to the screen, and the
+						// Accessibility pointer size zoom (often 2-3x) enlarges real detail instead of a few big pixels.
+						// The player's "double cursor" option halves the density instead of doubling the pixels
+						cocoaDensity = density;
+						if (pixelDouble && cocoaDensity % 2 == 0)
+						{
+							cocoaDensity /= 2;
+							pixelDouble = false;
+						}
+					}
 					else
 					{
-						data = HalvePixelData(data, size);
-						size = new Size(size.Width / 2, size.Height / 2);
-						hotspot /= 2;
+						// Shrink the art to the screen's own density: 1 pixel per point, 2 on high-DPI screens
+						var shrink = density / (NativeWindowScale > 1.5f ? Math.Min(2, density) : 1);
+						if (shrink > 1)
+						{
+							data = ShrinkPixelData(data, size, shrink);
+							size = new Size(size.Width / shrink, size.Height / shrink);
+							hotspot /= shrink;
+						}
 					}
 				}
 
@@ -451,7 +465,7 @@ namespace OpenRA.Platforms.Default
 					hotspot *= 2;
 				}
 
-				var cursor = new Sdl2HardwareCursor(size, data, hotspot, density);
+				var cursor = new Sdl2HardwareCursor(size, data, hotspot, cocoaDensity);
 				return cursor.Cursor == IntPtr.Zero ? null : cursor;
 			}
 			catch (Exception ex)

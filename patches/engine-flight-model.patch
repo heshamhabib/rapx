@@ -1,0 +1,95 @@
+diff --git a/OpenRA.Mods.Common/Activities/Air/Fly.cs b/OpenRA.Mods.Common/Activities/Air/Fly.cs
+index acdbb9a..a9105b2 100644
+--- a/OpenRA.Mods.Common/Activities/Air/Fly.cs
++++ b/OpenRA.Mods.Common/Activities/Air/Fly.cs
+@@ -65,8 +65,18 @@ public static void FlyTick(Actor self, Aircraft aircraft, WAngle desiredFacing,
+ 			var dat = self.World.Map.DistanceAboveTerrain(aircraft.CenterPosition);
+ 			var move = moveOverride != WVec.Zero ? moveOverride : (aircraft.Info.CanSlide ? aircraft.FlyStep(desiredFacing) : aircraft.FlyStep(aircraft.Facing));
+ 
++			// RAPX: a jet flying its own course follows its flight model's speed and roll-limited turn rate.
++			var model = moveOverride == WVec.Zero && !aircraft.Info.CanSlide && aircraft.FlightModel is { FlightModelActive: true }
++				? aircraft.FlightModel : null;
++			var turnSpeed = aircraft.GetTurnSpeed(idleTurn);
++			if (model != null)
++			{
++				move = aircraft.FlyStep(model.FlightSpeed(aircraft.MovementSpeed), aircraft.Facing);
++				turnSpeed = model.FlightTurnSpeed(turnSpeed, aircraft.Facing, desiredFacing);
++			}
++
+ 			var oldFacing = aircraft.Facing;
+-			aircraft.Facing = Util.TickFacing(aircraft.Facing, desiredFacing, aircraft.GetTurnSpeed(idleTurn));
++			aircraft.Facing = Util.TickFacing(aircraft.Facing, desiredFacing, turnSpeed);
+ 
+ 			var roll = idleTurn ? aircraft.Info.IdleRoll ?? aircraft.Info.Roll : aircraft.Info.Roll;
+ 			if (roll != WAngle.Zero)
+@@ -91,6 +101,7 @@ public static void FlyTick(Actor self, Aircraft aircraft, WAngle desiredFacing,
+ 			}
+ 
+ 			aircraft.SetPosition(self, aircraft.CenterPosition + move);
++			model?.FlightTicked(self, aircraft.Facing - oldFacing, move);
+ 		}
+ 
+ 		public static void FlyTick(Actor self, Aircraft aircraft, WAngle desiredFacing, WDist desiredAltitude, bool idleTurn = false)
+diff --git a/OpenRA.Mods.Common/Traits/Air/Aircraft.cs b/OpenRA.Mods.Common/Traits/Air/Aircraft.cs
+index c4f6fb0..02a4d98 100644
+--- a/OpenRA.Mods.Common/Traits/Air/Aircraft.cs
++++ b/OpenRA.Mods.Common/Traits/Air/Aircraft.cs
+@@ -225,6 +225,22 @@ IEnumerable<EditorActorOption> IEditorActorOptions.ActorOptions(ActorInfo ai, Wo
+ 		}
+ 	}
+ 
++	// RAPX: a fixed-wing flight model (OpenRA.Mods.RAPX PxFlightModel). Fly.FlyTick asks it for this tick's speed and
++	// turn rate whenever the aircraft flies its own course (no move override), then tells it how it moved.
++	public interface IAircraftFlightModel
++	{
++		bool FlightModelActive { get; }
++		int FlightSpeed(int cruiseSpeed);
++		WAngle FlightTurnSpeed(WAngle turnSpeed, WAngle facing, WAngle desiredFacing);
++		void FlightTicked(Actor self, WAngle turned, in WVec move);
++	}
++
++	// RAPX: replaces the attack activity AttackAircraft queues (OpenRA.Mods.RAPX PxAttackPasses); null keeps FlyAttack.
++	public interface IAircraftAttackActivity
++	{
++		Activity GetAttackActivity(Actor self, AttackSource source, in Target target, bool forceAttack, Color? targetLineColor);
++	}
++
+ 	public class Aircraft : PausableConditionalTrait<AircraftInfo>, ITick, ISync, IFacing, IPositionable, IMove,
+ 		INotifyAddedToWorld, INotifyRemovedFromWorld, INotifyActorDisposing, INotifyBecomingIdle, ICreationActivity,
+ 		IActorPreviewInitModifier, IDeathActorInitModifier, IIssueDeployOrder, IIssueOrder, IResolveOrder, IOrderVoice
+@@ -240,6 +256,9 @@ public class Aircraft : PausableConditionalTrait<AircraftInfo>, ITick, ISync, IF
+ 		INotifyCenterPositionChanged[] notifyCenterPositionChanged;
+ 		IOverrideAircraftLanding overrideAircraftLanding;
+ 
++		/// <summary>RAPX: the jet's flight model, if it has one.</summary>
++		public IAircraftFlightModel FlightModel { get; private set; }
++
+ 		[Sync]
+ 		public WAngle Facing
+ 		{
+@@ -372,6 +391,7 @@ protected override void Created(Actor self)
+ 			notifyMoving = self.TraitsImplementing<INotifyMoving>().ToArray();
+ 			positionOffsets = self.TraitsImplementing<IAircraftCenterPositionOffset>().ToArray();
+ 			overrideAircraftLanding = self.TraitOrDefault<IOverrideAircraftLanding>();
++			FlightModel = self.TraitOrDefault<IAircraftFlightModel>();
+ 			notifyCenterPositionChanged = self.TraitsImplementing<INotifyCenterPositionChanged>().ToArray();
+ 			base.Created(self);
+ 		}
+diff --git a/OpenRA.Mods.Common/Traits/Air/AttackAircraft.cs b/OpenRA.Mods.Common/Traits/Air/AttackAircraft.cs
+index 71536ae..d6d3116 100644
+--- a/OpenRA.Mods.Common/Traits/Air/AttackAircraft.cs
++++ b/OpenRA.Mods.Common/Traits/Air/AttackAircraft.cs
+@@ -50,6 +50,13 @@ public AttackAircraft(Actor self, AttackAircraftInfo info)
+ 		public override Activity GetAttackActivity(
+ 			Actor self, AttackSource source, in Target newTarget, bool allowMove, bool forceAttack, Color? targetLineColor = null)
+ 		{
++			foreach (var a in self.TraitsImplementing<IAircraftAttackActivity>())
++			{
++				var activity = a.GetAttackActivity(self, source, newTarget, forceAttack, targetLineColor);
++				if (activity != null)
++					return activity;
++			}
++
+ 			return new FlyAttack(self, source, newTarget, forceAttack, targetLineColor);
+ 		}
+ 

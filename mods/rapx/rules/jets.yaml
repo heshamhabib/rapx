@@ -68,9 +68,6 @@ AFLD:
 	ProvidesPrerequisite@jetwing.mig3:
 		Factions: soviet, russia
 		Prerequisite: jetwing.mig3
-	ProvidesPrerequisite@jetwing.la11:
-		Factions: soviet, russia, china
-		Prerequisite: jetwing.la11
 	ProvidesPrerequisite@jetwing.mig21:
 		Factions: soviet, russia, ukraine, cuba, india, china, pakistan, iran, egypt
 		Prerequisite: jetwing.mig21
@@ -718,32 +715,6 @@ JET.MIG3:
 		Speed: 160
 	PxNationalUnit:
 		Factions: soviet, russia
-	Selectable:
-		Bounds: 3000, 2800, 0, 0
-		DecorationBounds: 3328, 3104, 0, 220
-	PxAltitudeScale:
-		LandedScale: 0.6
-	-WithShadow:
-	WithShadow@SCALED:
-		Offset: 43, 128, 0
-		ZOffset: -129
-
-JET.LA11:
-	Inherits: YAK
-	Buildable:
-		Prerequisites: ~afld, ~jetwing.la11, ~techlevel.medium
-		BuildPaletteOrder: 246
-		Description: actor-jet-la11.description
-	Valued:
-		Cost: 700
-	Tooltip:
-		Name: actor-jet-la11.name
-	Health:
-		HP: 5000
-	Aircraft:
-		Speed: 160
-	PxNationalUnit:
-		Factions: soviet, russia, china
 	Selectable:
 		Bounds: 3000, 2800, 0, 0
 		DecorationBounds: 3328, 3104, 0, 220

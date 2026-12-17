@@ -252,7 +252,8 @@ for i, entry in enumerate(PRODUCTION):
 # command bar icons, 24x24 on a 32px pitch: base at row y=256, disabled at y=288, highlighted at y=320
 COMMANDS = ["attack-move:crosshair-arrow", "force-move:move", "force-attack:crosshair", "guard:checked-shield",
             "deploy:expand", "scatter:split-arrows", "stop:stop-sign", "queue-orders:path-distance",
-            "attack-anything:crossed-swords", "defend:shield", "return-fire:return-arrow", "hold-fire:halt"]
+            "attack-anything:crossed-swords", "defend:shield", "return-fire:return-arrow", "hold-fire:halt",
+            "select-type:three-friends", "select-type-map:treasure-map"]
 for i, entry in enumerate(COMMANDS):
     svg = entry.split(":")[1]
     icon(svg, i * 32, 256, 24, ICON)

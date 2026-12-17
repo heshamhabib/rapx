@@ -42,6 +42,17 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("Only queue construction of a new unit when above this requirement.")]
 		public readonly int ProductionMinCashRequirement = 500;
 
+		// RAPX: lets big bots keep every factory busy
+		[Desc("Delay (in ticks) between production checks. Must be >= netlag.")]
+		public readonly int ProductionInterval = UnitBuilderBotModule.FeedbackTime;
+
+		[Desc("Queue a unit on every idle queue category per check, instead of one category per check.")]
+		public readonly bool FillAllQueues = false;
+
+		[Desc("Planes (aircraft that can't hover) skip the one-plane-per-rearm-building check,",
+			"for mods whose production queue already limits planes to the airfields' parking slots.")]
+		public readonly bool PlanesUseQueueLimit = false;
+
 		public override object Create(ActorInitializer init) { return new UnitBuilderBotModule(init.Self, this); }
 	}
 
@@ -90,7 +101,7 @@ namespace OpenRA.Mods.Common.Traits
 
 			ticks++;
 
-			if (ticks % FeedbackTime == 0)
+			if (ticks % Info.ProductionInterval == 0)
 			{
 				ILookup<string, ProductionQueue> queuesByCategory = null;
 
@@ -117,7 +128,8 @@ namespace OpenRA.Mods.Common.Traits
 							// PERF: We tick only one type of valid queue at a time
 							// if AI gets enough cash, it can fill all of its queues with enough ticks
 							BuildRandomUnit(bot, queues);
-							break;
+							if (!Info.FillAllQueues)
+								break;
 						}
 					}
 				}
@@ -198,9 +210,13 @@ namespace OpenRA.Mods.Common.Traits
 				if (Info.UnitLimits != null && Info.UnitLimits.TryGetValue(unit.Name, out var count) && unitCount >= count)
 					continue;
 
+				// RAPX: an aircraft without a free rearm building is skipped, so the queue still builds something else
+				if (!HasAdequateAirUnitReloadBuildings(unit))
+					continue;
+
 				var error = allUnits.Length > 0 ? unitCount * 100 / allUnits.Length - share : -1;
 				if (error < 0)
-					return HasAdequateAirUnitReloadBuildings(unit) ? unit : null;
+					return unit;
 
 				if (error < desiredError)
 				{
@@ -209,14 +225,14 @@ namespace OpenRA.Mods.Common.Traits
 				}
 			}
 
-			return desiredUnit != null ? (HasAdequateAirUnitReloadBuildings(desiredUnit) ? desiredUnit : null) : null;
+			return desiredUnit;
 		}
 
 		// For mods like RA (number of RearmActors must match the number of aircraft)
 		bool HasAdequateAirUnitReloadBuildings(ActorInfo actorInfo)
 		{
 			var aircraftInfo = actorInfo.TraitInfoOrDefault<AircraftInfo>();
-			if (aircraftInfo == null)
+			if (aircraftInfo == null || (Info.PlanesUseQueueLimit && !aircraftInfo.CanHover))
 				return true;
 
 			// If actor isn't Rearmable, it doesn't need a RearmActor to reload

@@ -249,7 +249,7 @@ namespace OpenRA.Mods.RAPX.Projectiles
 		PxTrailLayer(World world)
 		{
 			this.world = world;
-			Particles = new PxParticles(world) { Max = PxParticles.GlobalBudget };
+			Particles = new PxParticles(world) { Max = PxParticles.GlobalBudget, Layer = "PxTrails" };
 			var b = world.Map.Bounds;
 			Anchor = new WPos((b.Left + b.Right) * 512, b.Bottom * 1024 + 2048, 0);
 		}

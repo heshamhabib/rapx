@@ -50,6 +50,13 @@ namespace OpenRA.Mods.Common.Traits
 		public override Activity GetAttackActivity(
 			Actor self, AttackSource source, in Target newTarget, bool allowMove, bool forceAttack, Color? targetLineColor = null)
 		{
+			foreach (var a in self.TraitsImplementing<IAircraftAttackActivity>())
+			{
+				var activity = a.GetAttackActivity(self, source, newTarget, forceAttack, targetLineColor);
+				if (activity != null)
+					return activity;
+			}
+
 			return new FlyAttack(self, source, newTarget, forceAttack, targetLineColor);
 		}
 

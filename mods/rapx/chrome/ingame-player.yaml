@@ -15,7 +15,7 @@ Container@PLAYER_WIDGETS:
 		Container@SUPPORT_POWERS:
 			Logic: SupportPowerBinLogic
 			X: 10
-			Y: 10
+			Y: 36
 			Children:
 				PxSupportPowers@SUPPORT_PALETTE:
 					IconSize: 80, 76
@@ -27,9 +27,16 @@ Container@PLAYER_WIDGETS:
 					HotkeyCount: 6
 		PxSupportPowerTimer@SUPPORT_POWER_TIMER:
 			X: 102
-			Y: 10
+			Y: 36
 			Width: 330
 			Order: Descending
+		PxHudCollapse@SUPPORT_POWERS_TOGGLE:
+			X: 10
+			Y: 10
+			Width: 80
+			Height: 20
+			Text: label-px-hud-powers
+			Targets: SUPPORT_PALETTE, SUPPORT_POWER_TIMER
 		PxTreatyBanner@PX_TREATY_BANNER:
 			X: (WINDOW_WIDTH - 320 - WIDTH) / 2
 			Y: 0
@@ -40,6 +47,14 @@ Container@PLAYER_WIDGETS:
 			Y: 10
 			Width: 230
 			Height: 46
+		PxHudCollapse@PX_ENEMY_REMAINING_TOGGLE:
+			X: WINDOW_WIDTH - 320 - 230 - 10 - 4 - WIDTH
+			Y: 10
+			Width: 16
+			Height: 46
+			Vertical: true
+			CollapsedOffset: 234, 0
+			Targets: PX_ENEMY_REMAINING
 		Background@PX_SELECTION_PANEL:
 			Logic: PxSelectionPanelLogic
 			Y: WINDOW_HEIGHT - HEIGHT
@@ -83,7 +98,7 @@ Container@PLAYER_WIDGETS:
 				Background@GROUPS_WELL:
 					X: 624
 					Y: 16
-					Width: PARENT_WIDTH - 624 - 282
+					Width: PARENT_WIDTH - 624 - 326
 					Height: 124
 					Background: px-well
 					Children:
@@ -93,9 +108,9 @@ Container@PLAYER_WIDGETS:
 							Part: Groups
 							SlotSize: 60, 46
 				Background@ACTIONS_WELL:
-					X: PARENT_WIDTH - 276
+					X: PARENT_WIDTH - 320
 					Y: 16
-					Width: 266
+					Width: 310
 					Height: 124
 					Background: px-well
 					Children:
@@ -111,7 +126,7 @@ Container@PLAYER_WIDGETS:
 							Logic: CommandBarLogic
 							X: 3
 							Y: 30
-							Width: 260
+							Width: 304
 							Height: 84
 							Children:
 								LogicKeyListener@MODIFIER_OVERRIDES:
@@ -255,6 +270,42 @@ Container@PLAYER_WIDGETS:
 											Y: 8
 											ImageCollection: px-command-icons
 											ImageName: queue-orders
+								Button@SELECT_TYPE_MAP:
+									Logic: PxSelectTypeButtonLogic
+									X: 264
+									Y: 0
+									Width: 40
+									Height: 40
+									VisualHeight: 0
+									Background: px-key
+									DisableKeySound: true
+									TooltipText: button-command-bar-select-type-map.tooltip
+									TooltipDesc: button-command-bar-select-type-map.tooltipdesc
+									TooltipContainer: TOOLTIP_CONTAINER
+									Children:
+										Image@ICON:
+											X: 8
+											Y: 8
+											ImageCollection: px-command-icons
+											ImageName: select-type-map
+								Button@SELECT_TYPE_SCREEN:
+									Logic: PxSelectTypeButtonLogic
+									X: 264
+									Y: 44
+									Width: 40
+									Height: 40
+									VisualHeight: 0
+									Background: px-key
+									DisableKeySound: true
+									TooltipText: button-command-bar-select-type-screen.tooltip
+									TooltipDesc: button-command-bar-select-type-screen.tooltipdesc
+									TooltipContainer: TOOLTIP_CONTAINER
+									Children:
+										Image@ICON:
+											X: 8
+											Y: 8
+											ImageCollection: px-command-icons
+											ImageName: select-type
 						Container@STANCE_BAR:
 							Logic: StanceSelectorLogic
 							X: 91
@@ -467,23 +518,23 @@ Container@PLAYER_WIDGETS:
 			Background: px-sidebar-bg
 			Children:
 				LogicTicker@PX_SIDEBAR_TICKER:
+				# Player's own nation flag (flags-large, 60x40); every nation is independent, no side emblem
 				Image@FACTION_EMBLEM:
 					X: 12
-					Y: 4
-					Width: 44
-					Height: 44
-					ImageCollection: px-emblems
-					ImageName: soviet
-				Label@FACTION_NAME:
-					X: 64
 					Y: 6
-					Width: 164
+					Width: 60
+					Height: 40
+					ImageCollection: flags-large
+				Label@FACTION_NAME:
+					X: 80
+					Y: 6
+					Width: 140
 					Height: 22
 					Font: PXSidebarTitle
 				Label@PLAYER_NAME:
-					X: 64
+					X: 80
 					Y: 28
-					Width: 164
+					Width: 140
 					Height: 14
 					Font: PXSidebarSmall
 					TextColor: FF6A55

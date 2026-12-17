@@ -152,7 +152,13 @@ namespace OpenRA.Mods.RAPX.Widgets.Logic
 
 			var count = widget.GetOrNull<LabelWidget>("TRACK_COUNT");
 			if (count != null)
-				count.GetText = () => PxText.F("{0} TRACKS · {1}", songs.Length, PxMusicCovers.Clock(totalLength));
+				count.GetText = () =>
+				{
+					var inGame = songs.Count(MusicPlaylist.IsIncluded);
+					return inGame == songs.Length
+						? PxText.F("{0} TRACKS · {1}", songs.Length, PxMusicCovers.Clock(totalLength))
+						: PxText.F("{0} OF {1} TRACKS IN GAME", inGame, songs.Length);
+				};
 
 			widget.Get("NO_MUSIC_LABEL").IsVisible = NoMusic;
 
@@ -165,6 +171,10 @@ namespace OpenRA.Mods.RAPX.Widgets.Logic
 				card.IsVisible = () => true;
 				card.IsCurrent = () => Shown() == song;
 				card.IsPlaying = () => Game.Sound.MusicPlaying;
+
+				// Ticked tracks are the ones the in-game playlist plays
+				card.IsIncluded = () => MusicPlaylist.IsIncluded(song);
+				card.OnIncludedChanged = included => MusicPlaylist.SetIncluded(song, included);
 				card.OnClick = () =>
 				{
 					if (Playing() == song && !playlist.CurrentSongIsBackground)

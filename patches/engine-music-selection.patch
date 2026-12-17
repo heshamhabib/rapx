@@ -1,0 +1,64 @@
+--- a/OpenRA.Game/Settings.cs
++++ b/OpenRA.Game/Settings.cs
+@@ -268,6 +268,9 @@
+ 		public bool CashTicks = true;
+ 		public bool Mute = false;
+ 		public bool MuteBackgroundMusic = false;
++
++		// RAPX: music filenames the player unticked in the lobby Music tab; the playlist skips them.
++		public string[] ExcludedMusic = Array.Empty<string>();
+ 	}
+ 
+ 	public class PlayerSettings
+--- a/OpenRA.Mods.Common/Traits/World/MusicPlaylist.cs
++++ b/OpenRA.Mods.Common/Traits/World/MusicPlaylist.cs
+@@ -88,10 +88,10 @@
+ 			else
+ 			{
+ 				// Start playback with a random song
+-				currentSong = random.FirstOrDefault();
++				currentSong = random.FirstOrDefault(IsIncluded);
+ 			}
+ 
+-			if (SongExists(info.StartingMusic))
++			if (SongExists(info.StartingMusic) && IsIncluded(world.Map.Rules.Music[info.StartingMusic]))
+ 			{
+ 				currentSong = world.Map.Rules.Music[info.StartingMusic];
+ 				CurrentSongIsBackground = false;
+@@ -217,19 +217,34 @@
+ 			if (!IsMusicAvailable)
+ 				return null;
+ 
+-			var songs = Game.Settings.Sound.Shuffle ? random : playlist;
++			// RAPX: skip tracks unticked in the lobby; the current one stays as the starting point
++			var songs = (Game.Settings.Sound.Shuffle ? random : playlist)
++				.Where(m => m == currentSong || IsIncluded(m)).ToArray();
+ 
+ 			var next = reverse ? songs.Reverse().SkipWhile(m => m != currentSong)
+ 				.Skip(1).FirstOrDefault() ?? songs.Reverse().FirstOrDefault() :
+ 				songs.SkipWhile(m => m != currentSong)
+ 				.Skip(1).FirstOrDefault() ?? songs.FirstOrDefault();
+ 
+-			if (SongExists(next))
++			if (SongExists(next) && IsIncluded(next))
+ 				return next;
+ 
+ 			return null;
+ 		}
+ 
++		// RAPX: false for tracks the player unticked in the lobby Music tab (Sound.ExcludedMusic).
++		public static bool IsIncluded(MusicInfo song)
++		{
++			return song != null && !Game.Settings.Sound.ExcludedMusic.Contains(song.Filename);
++		}
++
++		public static void SetIncluded(MusicInfo song, bool included)
++		{
++			var excluded = Game.Settings.Sound.ExcludedMusic.Where(f => f != song.Filename);
++			Game.Settings.Sound.ExcludedMusic = (included ? excluded : excluded.Append(song.Filename)).ToArray();
++			Game.Settings.Save();
++		}
++
+ 		public void Stop()
+ 		{
+ 			currentSong = null;

@@ -18,6 +18,14 @@ pxvideofx:
 		Offset: 0,0
 		Scale: 0.4452
 		ZOffset: 512
+	cannon-3:
+		Filename: ra|bits/hd/fx/video/cannon-3.png
+		Start: 0
+		Length: 49
+		Tick: 143
+		Offset: 0,0
+		Scale: 0.4452
+		ZOffset: 512
 	dirt-1:
 		Filename: ra|bits/hd/fx/video/dirt-1.png
 		Start: 0

@@ -1,0 +1,94 @@
+--- a/OpenRA.Mods.Common/Traits/BotModules/UnitBuilderBotModule.cs
++++ b/OpenRA.Mods.Common/Traits/BotModules/UnitBuilderBotModule.cs
+@@ -41,6 +41,13 @@
+ 
+ 		[Desc("Only queue construction of a new unit when above this requirement.")]
+ 		public readonly int ProductionMinCashRequirement = 500;
++
++		// RAPX: lets big bots keep every factory busy
++		[Desc("Delay (in ticks) between production checks. Must be >= netlag.")]
++		public readonly int ProductionInterval = UnitBuilderBotModule.FeedbackTime;
++
++		[Desc("Queue a unit on every idle queue category per check, instead of one category per check.")]
++		public readonly bool FillAllQueues = false;
+ 
+ 		public override object Create(ActorInitializer init) { return new UnitBuilderBotModule(init.Self, this); }
+ 	}
+@@ -90,7 +97,7 @@
+ 
+ 			ticks++;
+ 
+-			if (ticks % FeedbackTime == 0)
++			if (ticks % Info.ProductionInterval == 0)
+ 			{
+ 				ILookup<string, ProductionQueue> queuesByCategory = null;
+ 
+@@ -117,7 +124,8 @@
+ 							// PERF: We tick only one type of valid queue at a time
+ 							// if AI gets enough cash, it can fill all of its queues with enough ticks
+ 							BuildRandomUnit(bot, queues);
+-							break;
++							if (!Info.FillAllQueues)
++								break;
+ 						}
+ 					}
+ 				}
+--- a/OpenRA.Mods.Common/Traits/BotModules/SquadManagerBotModule.cs
++++ b/OpenRA.Mods.Common/Traits/BotModules/SquadManagerBotModule.cs
+@@ -55,6 +55,13 @@
+ 		[Desc("Random number of up to this many units is added to squad size when creating an attack squad.")]
+ 		public readonly int SquadSizeRandomBonus = 30;
+ 
++		// RAPX: attack waves that grow as the game goes on
++		[Desc("Units added to SquadSize for every minute of game time.")]
++		public readonly int SquadSizeGrowthPerMinute = 0;
++
++		[Desc("SquadSize stops growing at this size. 0 = no limit.")]
++		public readonly int MaximumSquadSize = 0;
++
+ 		[Desc("Delay (in ticks) between giving out orders to units.")]
+ 		public readonly int AssignRolesInterval = 50;
+ 
+@@ -411,7 +418,7 @@
+ 		{
+ 			// Create an attack force when we have enough units around our base.
+ 			// (don't bother leaving any behind for defense)
+-			var randomizedSquadSize = Info.SquadSize + World.LocalRandom.Next(Info.SquadSizeRandomBonus);
++			var randomizedSquadSize = CurrentSquadSize() + World.LocalRandom.Next(Info.SquadSizeRandomBonus);
+ 
+ 			if (unitsHangingAroundTheBase.Count >= randomizedSquadSize)
+ 			{
+@@ -423,6 +430,14 @@
+ 				foreach (var n in notifyIdleBaseUnits)
+ 					n.UpdatedIdleBaseUnits(unitsHangingAroundTheBase);
+ 			}
++		}
++
++		// RAPX: SquadSize plus SquadSizeGrowthPerMinute per minute played, up to MaximumSquadSize
++		int CurrentSquadSize()
++		{
++			var minutes = (int)((long)World.WorldTick * World.Timestep / 60000);
++			var size = Info.SquadSize + Info.SquadSizeGrowthPerMinute * minutes;
++			return Info.MaximumSquadSize > 0 ? Math.Min(size, Math.Max(Info.SquadSize, Info.MaximumSquadSize)) : size;
+ 		}
+ 
+ 		void TryToRushAttack(IBot bot)
+@@ -436,7 +451,8 @@
+ 					&& !Info.ExcludeFromSquadsTypes.Contains(unit.Info.Name))
+ 				.ToList();
+ 
+-			if (ownUnits.Count < Info.SquadSize)
++			var squadSize = CurrentSquadSize();
++			if (ownUnits.Count < squadSize)
+ 				return;
+ 
+ 			var allEnemyBaseBuilder = FindEnemies(
+@@ -444,7 +460,7 @@
+ 				ownUnits[0])
+ 				.ToList();
+ 
+-			if (allEnemyBaseBuilder.Count == 0 || ownUnits.Count < Info.SquadSize)
++			if (allEnemyBaseBuilder.Count == 0 || ownUnits.Count < squadSize)
+ 				return;
+ 
+ 			foreach (var enemyBaseBuilder in allEnemyBaseBuilder)

@@ -202,7 +202,7 @@ faction-allies =
 faction-usa =
     .name = 美国
     .description = 美国：民主兵工厂
-     完整的联盟军械库
+     完整军械库
      胖子打击：AB-35 原子轰炸机
 
 faction-england =
@@ -225,37 +225,37 @@ faction-germany =
 faction-turkey =
     .name = 土耳其
     .description = 土耳其：大陆之门
-     完整的先锋军械库
+     完整军械库
      特殊单位即将推出
 
 faction-pakistan =
     .name = 巴基斯坦
     .description = 巴基斯坦：山地守护者
-     完整的先锋军械库
+     完整军械库
      特殊单位即将推出
 
 faction-japan =
     .name = 日本
     .description = 日本：旭日
-     完整的联盟军械库
+     完整军械库
      特殊单位即将推出
 
 faction-southkorea =
     .name = 韩国
     .description = 韩国：半岛之盾
-     完整的联盟军械库
+     完整军械库
      特殊单位即将推出
 
 faction-italy =
     .name = 意大利
     .description = 意大利：地中海军团
-     完整的联盟军械库
+     完整军械库
      特殊单位即将推出
 
 faction-iran =
     .name = 伊朗
     .description = 伊朗：无人机大师
-     完整的先锋军械库
+     完整军械库
      特殊单位即将推出
 
 faction-soviet =
@@ -276,25 +276,25 @@ faction-ukraine =
 faction-cuba =
     .name = 古巴
     .description = 古巴：岛屿要塞
-     完整的先锋军械库
+     完整军械库
      特殊单位即将推出
 
 faction-india =
     .name = 印度
     .description = 印度：崛起之力
-     完整的先锋军械库
+     完整军械库
      特殊单位即将推出
 
 faction-egypt =
     .name = 埃及
     .description = 埃及：沙漠司令部
-     完整的联盟军械库
+     完整军械库
      特殊单位即将推出
 
 faction-china =
     .name = 中国
     .description = 中国：赤龙
-     完整的先锋军械库
+     完整军械库
      特殊单位即将推出
 
 faction-random =

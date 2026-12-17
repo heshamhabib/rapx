@@ -97,6 +97,9 @@ MIG:
 		Speed: 223
 		RepulsionSpeed: 40
 		MaximumPitch: 56
+	# IDEA-59 prototype: energy flight model + real attack passes (OpenRA.Mods.RAPX/Traits/PxFlightModel.cs, PxAttackPasses.cs)
+	PxFlightModel:
+	PxAttackPasses:
 	AutoTarget:
 		InitialStance: HoldFire
 		InitialStanceAI: HoldFire
@@ -203,8 +206,8 @@ YAK:
 TRAN:
 	Inherits: ^Helicopter
 	Inherits@CARGOPIPS: ^CargoPips
-	AmbientSound@ENGINE:
-		SoundFiles: ra|audio/aircraft/rotor-heavy.wav
+	PxSelectedLoopSound@ENGINE:
+		SoundFile: ra|audio/aircraft/rotor-heavy.wav
 		RequiresCondition: airborne
 	Buildable:
 		Queue: Aircraft
@@ -620,10 +623,8 @@ KA52:
 # Mi-17 Hip (Vanguard nations): the Vanguard's troop helicopter, 8 infantry and a door gun
 MI17:
 	Inherits: TRAN
-	-AmbientSound@ENGINE:
-	AmbientSound@ENGINE:
-		SoundFiles: ra|audio/aircraft/rotor.wav
-		RequiresCondition: airborne
+	PxSelectedLoopSound@ENGINE:
+		SoundFile: ra|audio/aircraft/rotor.wav
 	Buildable:
 		BuildPaletteOrder: 11
 		Prerequisites: ~hpad, ~structures.soviet, ~techlevel.medium

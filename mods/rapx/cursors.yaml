@@ -3,21 +3,21 @@ Cursors:
 	px-cursors.png:
 		default:
 			Start: 0
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		default-minimap:
 			Start: 0
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		joystick-all:
 			Start: 0
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		select:
 			Start: 1
 			Length: 4
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		move:
 			Start: 5
 			Length: 4
@@ -65,48 +65,48 @@ Cursors:
 			Start: 14
 		harvest:
 			Start: 15
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		harvest-minimap:
 			Start: 15
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		enter:
 			Start: 16
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		enter-minimap:
 			Start: 16
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		guard:
 			Start: 17
 		guard-minimap:
 			Start: 17
 		capture:
 			Start: 18
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		capture-minimap:
 			Start: 18
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		heal:
 			Start: 19
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		heal-minimap:
 			Start: 19
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		ability:
 			Start: 20
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		ability-minimap:
 			Start: 20
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		deploy:
 			Start: 21
 		deploy-blocked:
@@ -130,113 +130,113 @@ Cursors:
 			Length: 4
 		chrono-select:
 			Start: 33
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		chrono-target:
 			Start: 34
 			Length: 4
-			Y: 11
+			Y: 21
 		powerdown:
 			Start: 38
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		attackmove:
 			Start: 39
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		attackmove-minimap:
 			Start: 39
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		assaultmove:
 			Start: 40
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		assaultmove-minimap:
 			Start: 40
-			X: -27
-			Y: -27
+			X: -53
+			Y: -53
 		scroll-t:
 			Start: 41
-			Y: -19
+			Y: -37
 		scroll-t-blocked:
 			Start: 42
-			Y: -19
+			Y: -37
 		joystick-t-blocked:
 			Start: 42
-			Y: -19
+			Y: -37
 		scroll-tr:
 			Start: 43
-			X: 13
-			Y: -13
+			X: 27
+			Y: -27
 		scroll-tr-blocked:
 			Start: 44
-			X: 13
-			Y: -13
+			X: 27
+			Y: -27
 		joystick-tr-blocked:
 			Start: 44
-			X: 13
-			Y: -13
+			X: 27
+			Y: -27
 		scroll-r:
 			Start: 45
-			X: 19
+			X: 37
 		scroll-r-blocked:
 			Start: 46
-			X: 19
+			X: 37
 		joystick-r-blocked:
 			Start: 46
-			X: 19
+			X: 37
 		scroll-br:
 			Start: 47
-			X: 13
-			Y: 13
+			X: 27
+			Y: 27
 		scroll-br-blocked:
 			Start: 48
-			X: 13
-			Y: 13
+			X: 27
+			Y: 27
 		joystick-br-blocked:
 			Start: 48
-			X: 13
-			Y: 13
+			X: 27
+			Y: 27
 		scroll-b:
 			Start: 49
-			Y: 19
+			Y: 37
 		scroll-b-blocked:
 			Start: 50
-			Y: 19
+			Y: 37
 		joystick-b-blocked:
 			Start: 50
-			Y: 19
+			Y: 37
 		scroll-bl:
 			Start: 51
-			X: -13
-			Y: 13
+			X: -27
+			Y: 27
 		scroll-bl-blocked:
 			Start: 52
-			X: -13
-			Y: 13
+			X: -27
+			Y: 27
 		joystick-bl-blocked:
 			Start: 52
-			X: -13
-			Y: 13
+			X: -27
+			Y: 27
 		scroll-l:
 			Start: 53
-			X: -19
+			X: -37
 		scroll-l-blocked:
 			Start: 54
-			X: -19
+			X: -37
 		joystick-l-blocked:
 			Start: 54
-			X: -19
+			X: -37
 		scroll-tl:
 			Start: 55
-			X: -13
-			Y: -13
+			X: -27
+			Y: -27
 		scroll-tl-blocked:
 			Start: 56
-			X: -13
-			Y: -13
+			X: -27
+			Y: -27
 		joystick-tl-blocked:
 			Start: 56
-			X: -13
-			Y: -13
+			X: -27
+			Y: -27

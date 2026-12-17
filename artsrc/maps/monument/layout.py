@@ -252,7 +252,7 @@ def write_map(grid, res, spawns, surface, landmarks):
     for n in names:
         players.append(f"\tPlayerReference@{n}:\n\t\tName: {n}\n\t\tPlayable: True\n\t\tFaction: Random\n"
                        f"\t\tEnemies: Creeps\n")
-    yaml = ("MapFormat: 12\n\nRequiresMod: ra\n\nTitle: Monument City\n\nAuthor: RedAlert Project X\n\n"
+    yaml = ("MapFormat: 12\n\nRequiresMod: ra\n\nTitle: Monument City\n\nAuthor: Project X\n\n"
             f"Tileset: TEMPERAT\n\nMapSize: {W},{H}\n\nBounds: 1,1,{N},{N}\n\nVisibility: Lobby\n\n"
             "Categories: Conquest\n\nPlayers:\n" + "".join(players) + "\nActors:\n" + "".join(actors) +
             "\nRules:\n\tWorld:\n\t\tPxWeatherManager:\n\t\t\tFixed: Clear\n")

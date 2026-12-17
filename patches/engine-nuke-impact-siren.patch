@@ -1,0 +1,40 @@
+diff --git a/OpenRA.Mods.Common/Traits/SupportPowers/NukePower.cs b/OpenRA.Mods.Common/Traits/SupportPowers/NukePower.cs
+index 62468bc7..c4afce44 100644
+--- a/OpenRA.Mods.Common/Traits/SupportPowers/NukePower.cs
++++ b/OpenRA.Mods.Common/Traits/SupportPowers/NukePower.cs
+@@ -11,6 +11,7 @@
+ 
+ using System;
+ using System.Collections.Generic;
++using OpenRA.Effects;
+ using OpenRA.GameRules;
+ using OpenRA.Graphics;
+ using OpenRA.Mods.Common.Effects;
+@@ -87,6 +88,12 @@ public class NukePowerInfo : SupportPowerInfo
+ 		[Desc("RAPX: visual descent velocity in WDist / tick; zero uses " + nameof(FlightVelocity) + ".")]
+ 		public readonly WDist DescentVelocity = WDist.Zero;
+ 
++		[Desc("RAPX: siren heard by every player, started so that it ends as the missile detonates.")]
++		public readonly string ImpactSiren = null;
++
++		[Desc("RAPX: length of " + nameof(ImpactSiren) + " in milliseconds.")]
++		public readonly int ImpactSirenLength = 0;
++
+ 		[Desc("Descend immediately on the target.")]
+ 		public readonly bool SkipAscent = false;
+ 
+@@ -163,6 +170,14 @@ public override void Activate(Actor self, Order order, SupportPowerManager manag
+ 			base.Activate(self, order, manager);
+ 			PlayLaunchSounds();
+ 
++			// RAPX: the siren runs out as the missile detonates (MissileDelay + FlightDelay ticks from now)
++			if (info.ImpactSiren != null)
++			{
++				var sirenTicks = (info.ImpactSirenLength + self.World.Timestep - 1) / Math.Max(1, self.World.Timestep);
++				var delay = Math.Max(0, info.MissileDelay + info.FlightDelay - sirenTicks);
++				self.World.AddFrameEndTask(w => w.Add(new DelayedAction(delay, () => Game.Sound.Play(SoundType.UI, info.ImpactSiren))));
++			}
++
+ 			Activate(self, order.Target.CenterPosition);
+ 		}
+ 

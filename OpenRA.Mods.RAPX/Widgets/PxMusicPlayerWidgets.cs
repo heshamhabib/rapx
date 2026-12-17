@@ -682,6 +682,10 @@ namespace OpenRA.Mods.RAPX.Widgets
 		public Func<bool> IsCurrent = () => false;
 		public Func<bool> IsPlaying = () => false;
 
+		// The "play in game" tick box in the top-right corner (null hides it)
+		public Func<bool> IsIncluded;
+		public Action<bool> OnIncludedChanged;
+
 		float hoverLevel;
 		float liveLevel;
 
@@ -696,15 +700,44 @@ namespace OpenRA.Mods.RAPX.Widgets
 			Number = other.Number;
 			IsCurrent = other.IsCurrent;
 			IsPlaying = other.IsPlaying;
+			IsIncluded = other.IsIncluded;
+			OnIncludedChanged = other.OnIncludedChanged;
 		}
 
 		public override Widget Clone() { return new PxMusicCardWidget(this); }
+
+		Rectangle CheckBounds
+		{
+			get
+			{
+				var rb = RenderBounds;
+				return new Rectangle(rb.Right - 31, rb.Y + 9, 20, 20);
+			}
+		}
+
+		public override bool HandleMouseInput(MouseInput mi)
+		{
+			// Clicks on the tick box toggle it instead of playing the track
+			if (IsIncluded != null && mi.Button == MouseButton.Left && !HasMouseFocus && CheckBounds.Contains(mi.Location))
+			{
+				if (mi.Event == MouseInputEvent.Down)
+				{
+					OnIncludedChanged?.Invoke(!IsIncluded());
+					Game.Sound.PlayNotification(ModRules, null, "Sounds", ClickSound, null);
+				}
+
+				return true;
+			}
+
+			return base.HandleMouseInput(mi);
+		}
 
 		public override void Draw()
 		{
 			var rb = RenderBounds;
 			var hover = Ui.MouseOverWidget == this && !IsDisabled();
 			var current = IsCurrent();
+			var included = IsIncluded?.Invoke() ?? true;
 			var playing = current && IsPlaying();
 			hoverLevel += ((hover ? 1f : 0f) - hoverLevel) * 0.2f;
 			liveLevel += ((playing ? 1f : 0f) - liveLevel) * 0.08f;
@@ -715,7 +748,7 @@ namespace OpenRA.Mods.RAPX.Widgets
 			if (current)
 				PxMusicCovers.DrawLive(Song, art, liveLevel, 1f, 0.95f, 10, true);
 			else
-				PxMusicCovers.DrawCover(Song, art, 1.02f + 0.05f * hoverLevel, 0.62f + 0.35f * hoverLevel, 1f, true);
+				PxMusicCovers.DrawCover(Song, art, 1.02f + 0.05f * hoverLevel, (included ? 0.62f : 0.3f) + 0.35f * hoverLevel, 1f, true);
 
 			// Shade the left and bottom for the text
 			WidgetUtils.FillRectWithColor(new Rectangle(art.X, art.Y, art.Width * 2 / 3, art.Height),
@@ -738,7 +771,7 @@ namespace OpenRA.Mods.RAPX.Widgets
 			{
 				var tag = playing ? PxText.T("NOW PLAYING") : PxText.T("PAUSED");
 				var tw = PxWarChrome.SpacedWidth(small, tag, 1);
-				var chip = new Rectangle(art.Right - tw - 22, art.Y + 10, tw + 14, 18);
+				var chip = new Rectangle(art.Right - tw - 22 - (IsIncluded != null ? 28 : 0), art.Y + 10, tw + 14, 18);
 				WidgetUtils.FillRectWithColor(chip, playing ? PxDraw.Accent : Color.FromArgb(220, 40, 40, 46));
 				PxWarChrome.DrawSpaced(small, tag, chip.X + 7, chip.Y + 3, 1, Color.White);
 			}
@@ -758,12 +791,30 @@ namespace OpenRA.Mods.RAPX.Widgets
 				PxMusicButtonWidget.DrawGlyph(PxMusicGlyph.Play, c + new float2(1, 0), 7, Color.FromArgb(a, 255, 255, 255));
 			}
 
+			if (IsIncluded != null)
+				DrawCheck(CheckBounds, included, Ui.MouseOverWidget == this && CheckBounds.Contains(Viewport.LastMousePos));
+
 			// Frame
 			var frame = current ? PxDraw.Accent : PxWarChrome.Lerp(Color.FromArgb(255, 42, 43, 49), Color.FromArgb(255, 150, 152, 160), hoverLevel);
 			if (current)
 				PxWarChrome.DrawBorder(rb.InflateBy(2, 2, 2, 2), Color.FromArgb(playing ? (int)(50 + 60 * PxWarChrome.Pulse(1900)) : 40, PxDraw.Accent), 2);
 
 			PxWarChrome.DrawBorder(rb, frame, current ? 2 : 1);
+		}
+
+		static void DrawCheck(Rectangle box, bool on, bool hover)
+		{
+			WidgetUtils.FillRectWithColor(box, on ? PxDraw.Accent : Color.FromArgb(hover ? 230 : 190, 10, 10, 12));
+			PxWarChrome.DrawBorder(box, on ? PxDraw.AccentBright : Color.FromArgb(255, hover ? 230 : 170, hover ? 232 : 172, hover ? 238 : 180), 1);
+			if (!on)
+				return;
+
+			var r = Game.Renderer.RgbaColorRenderer;
+			var a = new float3(box.X + 5, box.Y + 10, 0);
+			var b = new float3(box.X + 9, box.Bottom - 5, 0);
+			var c = new float3(box.Right - 4, box.Y + 5, 0);
+			r.DrawLine(a, b, 2.5f, Color.White);
+			r.DrawLine(b, c, 2.5f, Color.White);
 		}
 	}
 }

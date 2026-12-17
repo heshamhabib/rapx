@@ -59,6 +59,11 @@ ABRN:
 	WithResupplyAnimation:
 		RequiresCondition: !build-incomplete
 	PxAirliftBase:
+	# Comes with the nation's transport (first one the owner may build), once per game; lost ones are rebuilt here
+	PxFreeProducedActor:
+		Actors: il76, c130, c17, y20, c141, b17t, b29t, b314, e8c, b52t
+		ProductionType: Airlift
+		RequiresCondition: !build-incomplete
 	ProvidesPrerequisite@buildingname:
 	ProvidesPrerequisite@ukraine:
 		Factions: ukraine, russia, india

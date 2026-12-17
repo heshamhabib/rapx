@@ -20,3 +20,7 @@ Downloaded but not used yet (all CC0): fs147819 F-18 flybys (Ears68), fs189446 J
 fs172667 Military Rotor Loop (UnderlinedDesigns), fs584326 Helicopter Loop (AntumDeluge), fs156906 UH-1 (Rmutt),
 fs241190 Helicopter Flyby (mil0001), fs322179 NH90 flyby (ikbenraar), oga-heli-wuxiascrub.ogg
 (https://opengameart.org/content/helicopter-sfx), oga-helicopter-aquinn.mp3 (https://opengameart.org/content/helicopter-sounds).
+
+## Jet missile launches (2026-12-16)
+
+`source/pixabay-76003-rocket-launch.mp3` = "Rocket Launch" (freesound_community, Pixabay id 76003, Pixabay Content License: free use, no credit needed), supplied by the user. Cut by `artsrc/audio/make_jet_launch_sounds.py` into jet-launch1-3.ogg (missiles) and jet-rocket1-3.ogg (rocket pods).

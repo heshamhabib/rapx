@@ -1,0 +1,18 @@
+# The film look of every map (OpenRA.Mods.RAPX/Traits/World/PxFilmGrade.cs): a gentle colour grade and a soft vignette,
+# drawn last over the world view, like a graded film print. The isometric build gives every painted map its own look;
+# here the fallback gives every map a light, neutral grade.
+#
+#   Shadows / Highlights   R,G,B multipliers: the split tone (cool shadows + warm highlights is the classic film look)
+#   Contrast, Pivot        the soft S-curve and the grey it turns round (night maps pivot lower: no crushed shadows)
+#   Vignette, VignetteSize how dark the corners get and where the fall-off starts; VignetteColor what they sink into
+#   Grain                  moving film grain in the mid-tones
+
+World:
+	# Every map without its own look: barely there
+	PxFilmGrade@fallback:
+		Fallback: true
+		Shadows: 0.97,0.99,1.03
+		Highlights: 1.02,1.0,0.97
+		Vignette: 0.28
+		VignetteColor: 0.3,0.3,0.32
+		Grain: 0.01

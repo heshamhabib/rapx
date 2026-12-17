@@ -43,15 +43,15 @@ namespace OpenRA.Mods.RAPX.Traits
 			if (attack == null || attack.IsTraitDisabled)
 				return;
 
-			// AttackAircraft resolved this order just before us (NotBefore) and queued its FlyAttack last.
+			// AttackAircraft resolved this order just before us (NotBefore) and queued its FlyAttack (or PxJetAttack) last.
 			var last = self.CurrentActivity;
 			while (last?.NextActivity != null)
 				last = last.NextActivity;
 
-			if (last is not FlyAttack queued || queued.State != ActivityState.Queued)
+			if (last is not (FlyAttack or PxJetAttack) || last.State != ActivityState.Queued)
 				return;
 
-			queued.Cancel(self, true);
+			last.Cancel(self, true);
 			var group = self.World.WorldActor.Trait<PxStrikeFormations>().Join(self, order.Target, order.Queued);
 			self.QueueActivity(new PxFormationStrike(self, order.Target, forceAttack, attack.Info.TargetLineColor, group));
 		}

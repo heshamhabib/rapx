@@ -63,6 +63,7 @@ namespace OpenRA.Mods.RAPX.Traits.Render
 		static readonly FieldInfo ScaleField = typeof(SpriteRenderable).GetField("scale", BindingFlags.NonPublic | BindingFlags.Instance);
 
 		readonly BodyOrientation body;
+		readonly PxFlightModel flightModel;
 		readonly MersenneTwister rng = new(Game.CosmeticRandom.Next());
 		WAngle lastYaw;
 		float bank; // radians, + = right wing down
@@ -76,6 +77,7 @@ namespace OpenRA.Mods.RAPX.Traits.Render
 			: base(info)
 		{
 			body = self.Trait<BodyOrientation>();
+			flightModel = self.TraitOrDefault<PxFlightModel>();
 		}
 
 		void StartRoll(Actor self, bool withFlares)
@@ -115,8 +117,11 @@ namespace OpenRA.Mods.RAPX.Traits.Render
 				return;
 			}
 
-			// Bank follows the turn rate, eased in and out (WAngle grows counter-clockwise: a left turn banks left)
-			var target = -Math.Clamp((float)turn / Info.FullBankTurn, -1, 1) * Info.MaxBank * MathF.PI / 180;
+			// Bank follows the turn rate, eased in and out (WAngle grows counter-clockwise: a left turn banks left);
+			// with a flight model it shows the jet's own roll, so it rolls in before the turn starts (IDEA-59)
+			var rate = flightModel != null && !flightModel.IsTraitDisabled && flightModel.Flying(self)
+				? flightModel.Bank / 1024f : Math.Clamp((float)turn / Info.FullBankTurn, -1, 1);
+			var target = -rate * Info.MaxBank * MathF.PI / 180;
 			bank += (target - bank) * 0.18f;
 
 			if (rollTick >= 0 && ++rollTick > Info.RollTicks)

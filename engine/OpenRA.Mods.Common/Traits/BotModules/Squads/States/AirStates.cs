@@ -17,8 +17,6 @@ namespace OpenRA.Mods.Common.Traits.BotModules.Squads
 {
 	abstract class AirStateBase : StateBase
 	{
-		protected const int MissileUnitMultiplier = 3;
-
 		protected static int CountAntiAirUnits(Squad owner, IReadOnlyCollection<Actor> units)
 		{
 			if (units.Count == 0)
@@ -96,7 +94,7 @@ namespace OpenRA.Mods.Common.Traits.BotModules.Squads
 			if (unitsAroundPos.Count == 0)
 				return true;
 
-			if (CountAntiAirUnits(owner, unitsAroundPos) * MissileUnitMultiplier < owner.Units.Count)
+			if (CountAntiAirUnits(owner, unitsAroundPos) * owner.SquadManager.Info.AirSquadAntiAirFactor < owner.Units.Count)
 			{
 				detectedEnemyTarget = unitsAroundPos.Random(owner.Random);
 				return true;
@@ -108,7 +106,7 @@ namespace OpenRA.Mods.Common.Traits.BotModules.Squads
 		// Checks the number of anti air enemies around units
 		protected virtual bool ShouldFlee(Squad owner)
 		{
-			return ShouldFlee(owner, enemies => CountAntiAirUnits(owner, enemies) * MissileUnitMultiplier > owner.Units.Count);
+			return ShouldFlee(owner, enemies => CountAntiAirUnits(owner, enemies) * owner.SquadManager.Info.AirSquadAntiAirFactor > owner.Units.Count);
 		}
 	}
 
@@ -126,6 +124,10 @@ namespace OpenRA.Mods.Common.Traits.BotModules.Squads
 				owner.FuzzyStateMachine.ChangeState(owner, new AirFleeState());
 				return;
 			}
+
+			// RAPX: gather a strike group first
+			if (owner.Units.Count < owner.SquadManager.Info.AirSquadMinimumSize)
+				return;
 
 			var e = FindDefenselessTarget(owner);
 			if (e == null)

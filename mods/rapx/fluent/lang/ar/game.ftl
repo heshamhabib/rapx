@@ -1035,15 +1035,6 @@ actor-jet-l39 =
         الجيل 2
         المشغلون: أوكرانيا، كوبا، مصر
 
-actor-jet-la11 =
-    .name = LaV-11 Fang
-    .description =
-        مقاتلة بمحرك مكبسي من الأربعينيات.
-        رخيصة وسريعة البناء
-        قوي ضد المشاة والمدرعات الخفيفة
-        الجيل 0
-        المشغلون: الطليعة، روسيا، الصين
-
 actor-jet-m2000 =
     .name = Mirago 2000
     .description =
@@ -2874,10 +2865,6 @@ catalogue-jet-j20 =
 catalogue-jet-l39 =
     .role = هجوم خفيف، الجيل 2
     .lore = L-39U Albatross: طائرة تدريب وهجوم خفيف فعالة على نحو مفاجئ ضد المشاة والمدرعات الخفيفة والمسيرات.
-
-catalogue-jet-la11 =
-    .role = مقاتلة مكبسية، الجيل 0
-    .lore = LaV-11 Fang: مقاتلة متينة بمحرك شعاعي من الأربعينيات. رخيصة وسريعة النشر بأعداد كبيرة.
 
 catalogue-jet-m2000 =
     .role = مقاتلة متعددة المهام، الجيل 3
@@ -5365,8 +5352,8 @@ label-px-category-other = أخرى
 label-px-color-title = لون الفريق
 
 label-px-control-scheme-desc =
-    .ra2 = النقر الأيسر يحدد ويصدر الأوامر، والنقر الأيمن يلغي التحديد، والسحب بالزر الأيمن يحرك الشاشة. مفاتيح RA2 (T، G، D، Z…).
-    .ra2-right = النقر الأيمن يصدر الأوامر، والسحب بالزر الأيمن يحرك الشاشة. مفاتيح RA2 (T، G، D، Z…).
+    .ra2 = النقر الأيسر يحدد ويصدر الأوامر، والنقر الأيمن يلغي التحديد، والسحب بالزر الأيمن يحرك الشاشة. مفاتيح كلاسيكية (T، G، D، Z…).
+    .ra2-right = النقر الأيمن يصدر الأوامر، والسحب بالزر الأيمن يحرك الشاشة. مفاتيح كلاسيكية (T، G، D، Z…).
     .openra = فأرة ومفاتيح OpenRA المعيارية.
     .custom = مزيجك الخاص من الإعدادات. اختر مخططا لإعادة ضبط كل شيء.
 
@@ -5467,7 +5454,7 @@ label-px-info-status = الحالة
 
 label-px-info-subtitle = تقرير المعركة
 
-label-px-mainmenu-kicker = RED ALERT  //  PROJECT X
+label-px-mainmenu-kicker = PROJECT X
 
 label-px-music-soundtrack = الموسيقى التصويرية
 
@@ -5667,7 +5654,7 @@ label-win-state-lost = خاسر
 
 label-win-state-won = فائز
 
-loadscreen-disclaimer = غير منتسب إلى Electronic Arts ولا معتمد منها. Command & Conquer و Red Alert علامتان تجاريتان لشركة Electronic Arts Inc.
+loadscreen-disclaimer = غير منتسب إلى Electronic Arts ولا معتمد منها. Command & Conquer والأسماء المرتبطة بها علامات تجارية لشركة Electronic Arts Inc.
 
 loadscreen-loading = تزويد أرتال الدبابات بالوقود...، معايرة المدفعية...، إحاطة قادة الميدان...، شحن ملفات تسلا...، حشد أسراب المقاتلات...، زرع حقول الألغام...، فك تشفير اتصالات العدو...، تكرير الخام...، نشر ساحات البناء...، مزامنة وصلة الرادار...، تفجير الذرات...
 
@@ -5733,9 +5720,9 @@ mirror-mode =
     .flip = قلب
     .rotate = تدوير
 
-mod-title = RedAlert Project X
+mod-title = Project X
 
-mod-windowtitle = RedAlert Project X
+mod-windowtitle = Project X
 
 nothing-selected = لا شيء محدد.
 
@@ -6195,8 +6182,8 @@ options-peace-treaty =
         }
 
 options-px-control-scheme =
-    .ra2 = Red Alert 2
-    .ra2-right = Red Alert 2 (أوامر بالنقر الأيمن)
+    .ra2 = استراتيجية كلاسيكية
+    .ra2-right = استراتيجية كلاسيكية (أوامر بالنقر الأيمن)
     .openra = افتراضي OpenRA
     .custom = مخصص
 

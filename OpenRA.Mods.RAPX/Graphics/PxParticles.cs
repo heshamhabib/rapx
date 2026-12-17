@@ -102,6 +102,9 @@ namespace OpenRA.Mods.RAPX.Graphics
 		public WPos Pos;
 		public float Scale, Alpha, Rotation;
 		public float3 Tint;
+
+		/// <summary>Fixed for the particle's whole life: picks which puffs PxFillGovernor keeps.</summary>
+		public uint Hash;
 	}
 
 	/// <summary>Draws a whole emitter's particles as one renderable instead of one SpriteRenderable per particle.
@@ -113,10 +116,12 @@ namespace OpenRA.Mods.RAPX.Graphics
 	{
 		readonly List<PxQuad> quads;
 		readonly WVec offset;
+		readonly string layer;
 
-		public PxParticlesRenderable(List<PxQuad> quads, WPos pos, int zOffset, WVec offset)
+		public PxParticlesRenderable(List<PxQuad> quads, WPos pos, int zOffset, WVec offset, string layer = "PxFx")
 		{
 			this.quads = quads;
+			this.layer = layer;
 			Pos = pos;
 			ZOffset = zOffset;
 			this.offset = offset;
@@ -126,8 +131,8 @@ namespace OpenRA.Mods.RAPX.Graphics
 		public int ZOffset { get; }
 		public bool IsDecoration => false;
 
-		public IRenderable WithZOffset(int newOffset) { return new PxParticlesRenderable(quads, Pos, newOffset, offset); }
-		public IRenderable OffsetBy(in WVec vec) { return new PxParticlesRenderable(quads, Pos + vec, ZOffset, offset + vec); }
+		public IRenderable WithZOffset(int newOffset) { return new PxParticlesRenderable(quads, Pos, newOffset, offset, layer); }
+		public IRenderable OffsetBy(in WVec vec) { return new PxParticlesRenderable(quads, Pos + vec, ZOffset, offset + vec, layer); }
 		public IRenderable AsDecoration() { return this; }
 		public IFinalizedRenderable PrepareRender(WorldRenderer wr) { return this; }
 
@@ -139,6 +144,10 @@ namespace OpenRA.Mods.RAPX.Graphics
 			// actually dropped the frame rate. Two passes mean at most one switch per emitter, and consecutive emitters
 			// that end and start in the same mode chain into one batch. Additive blending commutes, so order within the
 			// second pass does not matter, and the glows now draw over their own smoke, which reads better anyway.
+			if (PxFxStats.Skip(layer) || (layer.StartsWith("PxFx.", StringComparison.Ordinal) && PxFxStats.Skip("PxFx")))
+				return;
+
+			PxFillGovernor.BeginBatch(wr);
 			DrawPass(wr, false);
 			DrawPass(wr, true);
 		}
@@ -149,6 +158,8 @@ namespace OpenRA.Mods.RAPX.Graphics
 			var lighting = wr.TerrainLighting;
 			var tl = wr.Viewport.TopLeft;
 			var br = wr.Viewport.BottomRight;
+			var drawn = 0;
+			var pixels = 0.0;
 			foreach (var q in quads)
 			{
 				if (q.Sprite.BlendMode == BlendMode.Additive != additive)
@@ -167,12 +178,21 @@ namespace OpenRA.Mods.RAPX.Graphics
 				if (cx + h < tl.X || cx - h > br.X || cy + h < tl.Y || cy - h > br.Y)
 					continue;
 
-				var t = q.Alpha * q.Tint;
+				// Deep see-through smoke is thinned to the overdraw budget, the kept puffs made denser to match
+				var alpha = q.Alpha;
+				if (!additive && !PxFillGovernor.Admit(4.0 * Math.Abs(s.X * s.Y), q.Hash, ref alpha))
+					continue;
+
+				var t = alpha * q.Tint;
 				if (lighting != null)
 					t *= lighting.TintAt(pos);
 
-				wsr.DrawSprite(q.Sprite, null, p, q.Scale, t, q.Alpha, q.Rotation);
+				wsr.DrawSprite(q.Sprite, null, p, q.Scale, t, alpha, q.Rotation);
+				drawn++;
+				pixels += 4.0 * Math.Abs(s.X * s.Y);
 			}
+
+			PxFxStats.Add(layer + (additive ? "+" : ""), drawn, pixels);
 		}
 
 		public void RenderDebugGeometry(WorldRenderer wr) { }
@@ -254,9 +274,10 @@ namespace OpenRA.Mods.RAPX.Graphics
 		readonly List<PxQuad> flatQuads = new();
 		readonly MersenneTwister random = new(Game.CosmeticRandom.Next());
 
-		public PxParticles(World world)
+		public PxParticles(World world, [System.Runtime.CompilerServices.CallerFilePath] string creator = "")
 		{
 			this.world = world;
+			Layer = "PxFx." + System.IO.Path.GetFileNameWithoutExtension(creator);
 			sequenceSet = world.Map.Sequences;
 		}
 
@@ -467,6 +488,9 @@ namespace OpenRA.Mods.RAPX.Graphics
 		/// rings, light, shadows) sort just above the terrain instead. Particles over a cell for which hidden returns
 		/// true (e.g. fog) are skipped. The whole emitter draws as (at most) two batched renderables, one per layer,
 		/// so the world renderer never sees the individual particles.</summary>
+		/// <summary>Name of this emitter's layer in the developer counters and RAPX_PERF_ABLATE (PxFxStats).</summary>
+		public string Layer;
+
 		public IEnumerable<IRenderable> Render(WPos origin, int zBias, Func<WPos, bool> hidden = null)
 		{
 			airQuads.Clear();
@@ -594,14 +618,15 @@ namespace OpenRA.Mods.RAPX.Graphics
 					Alpha = alpha,
 					Tint = tint,
 					Rotation = new WAngle((int)angle).RendererRadians(),
+					Hash = PxFillGovernor.Hash(p.Life, p.Size, p.Frame),
 				});
 			}
 
 			if (flatQuads.Count > 0)
-				yield return new PxParticlesRenderable(flatQuads, origin, FlatZ, WVec.Zero);
+				yield return new PxParticlesRenderable(flatQuads, origin, FlatZ, WVec.Zero, Layer);
 
 			if (airQuads.Count > 0)
-				yield return new PxParticlesRenderable(airQuads, origin, zBias, WVec.Zero);
+				yield return new PxParticlesRenderable(airQuads, origin, zBias, WVec.Zero, Layer);
 		}
 	}
 }

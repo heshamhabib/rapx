@@ -1565,20 +1565,6 @@ jet.l39:
 		Offset: 0,0
 		Scale: 0.5
 
-jet.la11:
-	px-icon:
-		Filename: ra|bits/hd/icons/lav-11-fang.png
-		TilesetFilenames:
-			TEMPERAT: ra|bits/hd/icons/lav-11-fang.png
-			SNOW: ra|bits/hd/icons/lav-11-fang.png
-			DESERT: ra|bits/hd/icons/lav-11-fang.png
-			INTERIOR: ra|bits/hd/icons/lav-11-fang.png
-		Start: 0
-		Length: 1
-		Facings: 1
-		Offset: 0,0
-		Scale: 0.5
-
 jet.m2000:
 	px-icon:
 		Filename: ra|bits/hd/icons/mirago-2000.png

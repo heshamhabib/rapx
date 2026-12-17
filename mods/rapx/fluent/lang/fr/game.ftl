@@ -1035,15 +1035,6 @@ actor-jet-l39 =
         Génération 2
         En service : Ukraine, Cuba, Égypte
 
-actor-jet-la11 =
-    .name = LaV-11 Fang
-    .description =
-        Chasseur à moteur à pistons des années 1940.
-        Bon marché et rapide à construire
-        Fort contre Infanterie et Blindés légers
-        Génération 0
-        En service : Vanguard, Russie, Chine
-
 actor-jet-m2000 =
     .name = Mirago 2000
     .description =
@@ -2874,10 +2865,6 @@ catalogue-jet-j20 =
 catalogue-jet-l39 =
     .role = Attaque légère, génération 2
     .lore = Le L-39U Albatross : un avion d'entraînement et d'attaque léger étonnamment efficace contre l'infanterie, les blindés légers et les drones.
-
-catalogue-jet-la11 =
-    .role = Chasseur à pistons, génération 0
-    .lore = Le LaV-11 Fang : un robuste chasseur à moteur en étoile des années 1940. Bon marché et rapide à aligner en nombre.
 
 catalogue-jet-m2000 =
     .role = Chasseur multirôle, génération 3
@@ -5365,8 +5352,8 @@ label-px-category-other = Autre
 label-px-color-title = COULEUR D'ÉQUIPE
 
 label-px-control-scheme-desc =
-    .ra2 = Clic gauche pour sélectionner et donner des ordres, clic droit pour désélectionner, glisser droit pour défiler. Touches RA2 (T, G, D, Z…).
-    .ra2-right = Clic droit pour donner des ordres, glisser droit pour défiler. Touches RA2 (T, G, D, Z…).
+    .ra2 = Clic gauche pour sélectionner et donner des ordres, clic droit pour désélectionner, glisser droit pour défiler. Touches classiques (T, G, D, Z…).
+    .ra2-right = Clic droit pour donner des ordres, glisser droit pour défiler. Touches classiques (T, G, D, Z…).
     .openra = La souris et les touches standard d'OpenRA.
     .custom = Votre propre combinaison de réglages. Choisissez un schéma pour tout réinitialiser.
 
@@ -5467,7 +5454,7 @@ label-px-info-status = ÉTAT
 
 label-px-info-subtitle = RAPPORT DE BATAILLE
 
-label-px-mainmenu-kicker = RED ALERT  //  PROJECT X
+label-px-mainmenu-kicker = PROJECT X
 
 label-px-music-soundtrack = BANDE ORIGINALE
 
@@ -5667,7 +5654,7 @@ label-win-state-lost = Défaite
 
 label-win-state-won = Victoire
 
-loadscreen-disclaimer = Non affilié à Electronic Arts ni approuvé par elle. Command & Conquer et Red Alert sont des marques d'Electronic Arts Inc.
+loadscreen-disclaimer = Non affilié à Electronic Arts ni approuvé par elle. Command & Conquer et les noms associés sont des marques d'Electronic Arts Inc.
 
 loadscreen-loading = Ravitaillement des colonnes de chars..., Calibrage de l'artillerie..., Briefing des commandants..., Chargement des bobines Tesla..., Décollage d'urgence des escadrilles..., Pose des champs de mines..., Décryptage des transmissions ennemies..., Raffinage du minerai..., Déploiement des chantiers de construction..., Synchronisation de la liaison radar..., Fission des atomes...
 
@@ -5733,9 +5720,9 @@ mirror-mode =
     .flip = Retourner
     .rotate = Pivoter
 
-mod-title = RedAlert Project X
+mod-title = Project X
 
-mod-windowtitle = RedAlert Project X
+mod-windowtitle = Project X
 
 nothing-selected = Aucune sélection.
 
@@ -6195,8 +6182,8 @@ options-peace-treaty =
         }
 
 options-px-control-scheme =
-    .ra2 = Red Alert 2
-    .ra2-right = Red Alert 2 (ordres au clic droit)
+    .ra2 = RTS classique
+    .ra2-right = RTS classique (ordres au clic droit)
     .openra = OpenRA par défaut
     .custom = Personnalisé
 

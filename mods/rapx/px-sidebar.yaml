@@ -133,6 +133,10 @@ px-command-icons:
 		stop-disabled: 192, 288, 24, 24
 		queue-orders: 224, 256, 24, 24
 		queue-orders-disabled: 224, 288, 24, 24
+		select-type: 384, 256, 24, 24
+		select-type-disabled: 384, 288, 24, 24
+		select-type-map: 416, 256, 24, 24
+		select-type-map-disabled: 416, 288, 24, 24
 
 px-command-icons-highlighted:
 	Inherits: ^PXSidebar
@@ -153,6 +157,10 @@ px-command-icons-highlighted:
 		stop-disabled: 192, 288, 24, 24
 		queue-orders: 224, 320, 24, 24
 		queue-orders-disabled: 224, 288, 24, 24
+		select-type: 384, 320, 24, 24
+		select-type-disabled: 384, 288, 24, 24
+		select-type-map: 416, 320, 24, 24
+		select-type-map-disabled: 416, 288, 24, 24
 
 px-stance-icons:
 	Inherits: ^PXSidebar

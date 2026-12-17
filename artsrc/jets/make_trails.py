@@ -22,7 +22,7 @@ OUT = os.path.join(MOD, "rules", "jet-trails.yaml")
 WORLD_PER_SPRITE_PX = 1024 / 24 / 3
 
 # Aircraft with no jet engine: propeller planes get vapour only, airships nothing
-PROPS = {"yak", "jet.mig3", "jet.la11", "yb35", "tu95", "jet.he177"}
+PROPS = {"yak", "jet.mig3", "yb35", "tu95", "jet.he177"}
 SKIP = {"jet.zeppelin", "jet.swarm", "tran", "heli", "hind", "mh60", "jet.v22", "mi35", "ka52", "mi17", "mi26", "aw101", "tiger"}
 # Aircraft that get no trail (SKIP) or are built on a helicopter, but still need their own wreck (falling with their
 # own picture, not the MiG's): (wreck to inherit, effect size[, extra rule lines for the wreck])

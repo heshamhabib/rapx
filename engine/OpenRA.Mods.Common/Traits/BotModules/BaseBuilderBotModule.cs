@@ -133,6 +133,12 @@ namespace OpenRA.Mods.Common.Traits
 		[Desc("When should the AI start building specific buildings.")]
 		public readonly Dictionary<string, int> BuildingDelays = null;
 
+		// RAPX: a tech path (air base, tech centre, superweapon...) the bot follows before spending on the rest
+		[Desc("Build order: buildings the AI builds first, in this order, as soon as it can build them.",
+			"A name listed again means one more of it (proc, proc = two refineries).",
+			"Buildings it can't build yet (missing prerequisites) are skipped until it can. BuildingDelays still apply.")]
+		public readonly string[] PriorityBuildings = null;
+
 		[Desc("Only queue construction of a new structure when above this requirement.")]
 		public readonly int ProductionMinCashRequirement = 500;
 

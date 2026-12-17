@@ -93,7 +93,6 @@ JETS = [
     ("seavixen", "sea-vixa", "Sea Vixa", "de Havilland Sea Vixen", 2, "carrier", ["england"]),
     # --- Vanguard shared roster and Russia ---
     ("mig3", "mik-3-strela", "MiK-3 Strela", "MiG-3", 0, "piston", ["soviet", "russia"]),
-    ("la11", "lav-11-fang", "LaV-11 Fang", "Lavochkin La-11", 0, "piston", ["soviet", "russia", "china"]),
     ("mig21", "mik-21-fishbone", "MiK-21 Fishbone", "MiG-21", 2, "fighter",
      ["soviet", "russia", "ukraine", "cuba", "india", "china", "pakistan", "iran", "egypt"]),
     ("mig23", "mik-23-flintlock", "MiK-23 Flintlock", "MiG-23", 3, "multirole",

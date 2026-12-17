@@ -2,15 +2,20 @@
 # single version (centreline station) and a .Pair version (left + right pylon, fired left then right; one ammo each,
 # so each missile leaves its own pylon and disappears from the sprite). Rules: rules/jet-loadouts.yaml (generated).
 # Air-to-air missiles and guns hit aircraft too: jets fight jets.
+# All jet damage was raised +50% on 2026-12-17 (the user wanted more jet weapon power).
 
 # --- Air-to-air ---------------------------------------------------------------------------------------------------
 # Short range (AIM-9, R-73): agile, accurate, close in
+# Air-to-air missiles also strike ground targets when the jet is ordered to (a building, a tank): otherwise a fighter
+# sent at a building fired only its gun and flew home with every missile. Fighters still auto-target aircraft only
+# (AutoTargetPriority in jet-loadouts.yaml), so they never spend missiles on the ground by themselves.
 JetAAM.Short:
 	Inherits: ^AntiAirMissile
+	ValidTargets: Ground, Water, GroundActor, WaterActor, AirborneActor
 	ReloadDelay: 60
 	Range: 6c0
 	MinRange: 0c512
-	Report: ra|audio/sfx/missile1.ogg
+	Report: ra|audio/aircraft/jet-launch1.ogg, ra|audio/aircraft/jet-launch2.ogg, ra|audio/aircraft/jet-launch3.ogg
 	Projectile: PxRocket
 		Image: pxmissile
 		Sequence: aim9
@@ -19,7 +24,8 @@ JetAAM.Short:
 		Length: 540
 		Width: 34
 	Warhead@1Dam: SpreadDamage
-		Damage: 5200
+		Damage: 7800
+		ValidTargets: GroundActor, WaterActor, AirborneActor
 		Versus:
 			None: 100
 			Light: 80
@@ -42,7 +48,7 @@ JetAAM.Medium:
 		Length: 640
 		Width: 38
 	Warhead@1Dam: SpreadDamage
-		Damage: 4600
+		Damage: 6900
 JetAAM.Medium.Pair:
 	Inherits: JetAAM.Medium
 	Burst: 2
@@ -61,7 +67,7 @@ JetAAM.Long:
 		Length: 700
 		Width: 46
 	Warhead@1Dam: SpreadDamage
-		Damage: 7500
+		Damage: 11250
 		Versus:
 			Heavy: 110
 	Warhead@3Eff: PxExplosion
@@ -76,11 +82,15 @@ JetAAM.Long.Pair:
 JetAGM:
 	Inherits: Maverick
 	Burst: 1
+	Report: ra|audio/aircraft/jet-launch1.ogg, ra|audio/aircraft/jet-launch2.ogg, ra|audio/aircraft/jet-launch3.ogg
 	ReloadDelay: 35
 	Projectile: PxRocket
 		Image: pxmissile
 		Sequence: agm65
 		Length: 450
+	# Maverick's 7000 +50% (jet damage raised 2026-12-17)
+	Warhead@1Dam: SpreadDamage
+		Damage: 10500
 
 JetAGM.Pair:
 	Inherits: JetAGM
@@ -103,7 +113,7 @@ JetBomb:
 		Width: 60
 	Warhead@1Dam: SpreadDamage
 		Spread: 512
-		Damage: 9000
+		Damage: 13500
 		Versus:
 			None: 70
 			Wood: 100
@@ -127,7 +137,7 @@ JetNapalm:
 	Report: ra|audio/sfx/chute1.ogg
 	Warhead@1Dam: SpreadDamage
 		Spread: 640
-		Damage: 6000
+		Damage: 9000
 		Versus:
 			None: 100
 			Wood: 100
@@ -173,7 +183,7 @@ JetGBU:
 		Arc: 0.25
 	Warhead@1Dam: SpreadDamage
 		Spread: 256
-		Damage: 15000
+		Damage: 22500
 		Versus:
 			None: 40
 			Wood: 120
@@ -249,7 +259,7 @@ JetCluster.Bomblet:
 		StreakWidth: 8
 	Warhead@1Dam: SpreadDamage
 		Spread: 320
-		Damage: 700
+		Damage: 1050
 		Falloff: 100, 50, 20, 5
 		ValidTargets: GroundActor, WaterActor
 		Versus:
@@ -278,7 +288,7 @@ JetRockets:
 	ReloadDelay: 6
 	Range: 6c0
 	MinRange: 1c0
-	Report: ra|audio/sfx/missile6.ogg
+	Report: ra|audio/aircraft/jet-rocket1.ogg, ra|audio/aircraft/jet-rocket2.ogg, ra|audio/aircraft/jet-rocket3.ogg
 	Projectile: PxRocket
 		Image: pxmissile
 		Sequence: hydra
@@ -288,7 +298,7 @@ JetRockets:
 		Width: 26
 	Warhead@1Dam: SpreadDamage
 		Spread: 256
-		Damage: 2200
+		Damage: 3300
 		Versus:
 			None: 100
 			Wood: 60
@@ -330,7 +340,7 @@ JetGun.M61:
 		MuzzleFlare: 220
 		Inaccuracy: 260
 	Warhead@1Dam: SpreadDamage
-		Damage: 1300
+		Damage: 1950
 		ValidTargets: GroundActor, WaterActor, AirborneActor
 		Versus:
 			None: 120
@@ -352,7 +362,7 @@ JetGun.GAU8:
 		MuzzleFlare: 300
 	Warhead@1Dam: SpreadDamage
 		Spread: 160
-		Damage: 3200
+		Damage: 4800
 		Versus:
 			None: 90
 			Wood: 70
@@ -376,7 +386,7 @@ JetGun.GSh30:
 	Burst: 4
 	BurstDelays: 3
 	Warhead@1Dam: SpreadDamage
-		Damage: 2000
+		Damage: 3000
 		Versus:
 			Heavy: 40
 
@@ -440,7 +450,7 @@ JetWP.Piece:
 		StreakWidth: 9
 	Warhead@1Dam: SpreadDamage
 		Spread: 256
-		Damage: 400
+		Damage: 600
 		ValidTargets: GroundActor, WaterActor, Trees
 		Versus:
 			None: 100
@@ -470,7 +480,7 @@ JetWP.Burn:
 	ValidTargets: Ground, GroundActor, WaterActor, Trees
 	Warhead@1Dam: SpreadDamage
 		Spread: 320
-		Damage: 150
+		Damage: 225
 		ValidTargets: GroundActor, WaterActor, Trees
 		Versus:
 			None: 100

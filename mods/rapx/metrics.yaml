@@ -1,7 +1,13 @@
 # General dumping-ground for UI element sizes, etc.
 
 Metrics:
-	HighDensityCursors: true
+	# Drag-select box in the war-room style (engine WorldInteractionControllerWidget.DrawDragBox): normal red accent,
+	# Ctrl (add) amber, Alt (filter) cyan-steel
+	NormalSelectionColor: E22626
+	CtrlSelectionColor: FFB340
+	AltSelectionColor: 7FB8D9
+	# Cursor art pixels per screen point (artsrc/px-cursors/generate.py draws 128 px frames shown as 32 points)
+	CursorDensity: 4
 	FactionSuffix-allies: allies
 	FactionSuffix-usa: allies
 	FactionSuffix-england: allies

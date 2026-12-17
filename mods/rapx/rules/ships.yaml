@@ -45,7 +45,7 @@ SS:
 		Weapon: UnitExplodeSubmarine
 		EmptyWeapon: UnitExplodeSubmarine
 	Selectable:
-		DecorationBounds: 1621, 1621
+		DecorationBounds: 2390, 2390
 
 MSUB:
 	Inherits: ^Submarine
@@ -100,7 +100,7 @@ MSUB:
 		Weapon: UnitExplodeSubmarine
 		EmptyWeapon: UnitExplodeSubmarine
 	Selectable:
-		DecorationBounds: 1877, 1877
+		DecorationBounds: 2478, 2478
 
 DD:
 	Inherits: ^Ship
@@ -152,7 +152,7 @@ DD:
 		Range: 4c0
 	PxRenderDetectionCircle:
 	Selectable:
-		DecorationBounds: 1621, 1621
+		DecorationBounds: 2251, 2251
 
 CA:
 	Inherits: ^Ship
@@ -215,7 +215,7 @@ CA:
 	WithSpriteTurret@SECONDARY:
 		Turret: secondary
 	Selectable:
-		DecorationBounds: 1877, 1877
+		DecorationBounds: 2148, 2148
 
 LST:
 	Inherits: ^Ship
@@ -254,7 +254,7 @@ LST:
 		LoadingCondition: notmobile
 	-Chronoshiftable:
 	Selectable:
-		DecorationBounds: 1536, 1536
+		DecorationBounds: 2087, 2087
 
 PT:
 	Inherits: ^Ship
@@ -303,7 +303,7 @@ PT:
 		Range: 4c0
 	PxRenderDetectionCircle:
 	Selectable:
-		DecorationBounds: 1536, 1536
+		DecorationBounds: 2383, 2383
 
 # --- 2026-11-07 additions. Art: artsrc/units/meshes/make_sketchfab.py <image> (hull only; the guns fire from an
 # invisible turret, like the Cruiser). Air defence weapons: weapons/naval-defence.yaml.
@@ -358,7 +358,7 @@ CG:
 	RenderSprites:
 		Image: cg
 	Selectable:
-		DecorationBounds: 1877, 1877
+		DecorationBounds: 2212, 2212
 
 # Battleship (both sides, late game): the longest-range naval guns, heavy armour, slow
 BB:
@@ -421,7 +421,7 @@ BB:
 	RenderSprites:
 		Image: bb
 	Selectable:
-		DecorationBounds: 2200, 2200
+		DecorationBounds: 2527, 2527
 
 # Helicopter cruiser (Moskva, Vanguard nations): anti-air and anti-submarine escort
 HCRU:
@@ -473,7 +473,7 @@ HCRU:
 		DetectionTypes: Underwater
 		Range: 6c0
 	Selectable:
-		DecorationBounds: 1877, 1877
+		DecorationBounds: 2333, 2333
 
 # USA amphibious assault ship (Tarawa): carries a whole assault group (twice the landing craft) to the beach, with
 # its own short-range air defence
@@ -511,4 +511,4 @@ LHA:
 	RenderSprites:
 		Image: lha
 	Selectable:
-		DecorationBounds: 2200, 2200
+		DecorationBounds: 2423, 2423

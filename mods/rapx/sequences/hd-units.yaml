@@ -565,7 +565,7 @@ ca:
 		Filename: ra|bits/hd/units/ca.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.2670
 	turret:
 		Filename: ra|bits/hd/blank.png
 		Facings: 1
@@ -578,7 +578,7 @@ dd:
 		Filename: ra|bits/hd/units/dd.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.3240
 	turret:
 		Filename: ra|bits/hd/blank.png
 		Facings: 1
@@ -591,7 +591,7 @@ pt:
 		Filename: ra|bits/hd/units/pt.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.3620
 	turret:
 		Filename: ra|bits/hd/blank.png
 		Facings: 1
@@ -606,7 +606,7 @@ ss:
 		Facings: 32
 		-InterpolatedFacings:
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.3440
 
 msub:
 	idle:
@@ -614,7 +614,7 @@ msub:
 		Facings: 32
 		-InterpolatedFacings:
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.3080
 
 # The LCAC turns (the classic LST was a one-facing hovercraft); its bow ramp is not animated yet, so the door
 # sequences show the hull
@@ -623,19 +623,19 @@ lst:
 		Filename: ra|bits/hd/units/lst.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.3170
 	open:
 		Filename: ra|bits/hd/units/lst.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.3170
 		Start: 0
 		Length: 1
 	close:
 		Filename: ra|bits/hd/units/lst.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.3170
 		-Frames:
 		Start: 0
 		Length: 1
@@ -643,7 +643,7 @@ lst:
 		Filename: ra|bits/hd/units/lst.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.3170
 		Start: 0
 
 # --- 2026-11-07 additions (artsrc/units/meshes/make_sketchfab.py; sidebar tiles in hd-icons.yaml) ---
@@ -652,7 +652,7 @@ cg:
 		Filename: ra|bits/hd/units/ca-ticonderoga.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.2750
 	turret:
 		Filename: ra|bits/hd/blank.png
 		Facings: 1
@@ -667,7 +667,7 @@ bb:
 		Filename: ra|bits/hd/units/bb.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.2680
 	turret:
 		Filename: ra|bits/hd/blank.png
 		Facings: 1
@@ -682,7 +682,7 @@ hcru:
 		Filename: ra|bits/hd/units/hcru.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.2900
 	turret:
 		Filename: ra|bits/hd/blank.png
 		Facings: 1
@@ -697,26 +697,26 @@ lha:
 		Filename: ra|bits/hd/units/lha.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.2570
 	open:
 		Filename: ra|bits/hd/units/lha.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.2570
 		Start: 0
 		Length: 1
 	close:
 		Filename: ra|bits/hd/units/lha.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.2570
 		Start: 0
 		Length: 1
 	unload:
 		Filename: ra|bits/hd/units/lha.png
 		Facings: 32
 		UseClassicFacings: False
-		Scale: 0.2333
+		Scale: 0.2570
 		Start: 0
 	icon:
 		Filename: ra|bits/hd/lhaicon.png

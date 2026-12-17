@@ -267,7 +267,7 @@ def write_map(grid, res, trees):
     for k in range(4):
         players.append(f"\tPlayerReference@Multi{k}:\n\t\tName: Multi{k}\n\t\tPlayable: True\n\t\tFaction: Random\n"
                        f"\t\tEnemies: Creeps\n")
-    yaml = ("MapFormat: 12\n\nRequiresMod: ra\n\nTitle: Berlin 1946\n\nAuthor: RedAlert Project X\n\n"
+    yaml = ("MapFormat: 12\n\nRequiresMod: ra\n\nTitle: Berlin 1946\n\nAuthor: Project X\n\n"
             f"Tileset: TEMPERAT\n\nMapSize: {W},{H}\n\nBounds: 1,1,{NX},{NY}\n\nVisibility: Lobby\n\n"
             "Categories: World Cities\n\nPlayers:\n" + "".join(players) + "\nActors:\n" + "".join(actors))
     with open(os.path.join(MAP_DIR, "map.yaml"), "w") as f:

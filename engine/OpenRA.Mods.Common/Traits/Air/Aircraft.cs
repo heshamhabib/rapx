@@ -225,6 +225,22 @@ namespace OpenRA.Mods.Common.Traits
 		}
 	}
 
+	// RAPX: a fixed-wing flight model (OpenRA.Mods.RAPX PxFlightModel). Fly.FlyTick asks it for this tick's speed and
+	// turn rate whenever the aircraft flies its own course (no move override), then tells it how it moved.
+	public interface IAircraftFlightModel
+	{
+		bool FlightModelActive { get; }
+		int FlightSpeed(int cruiseSpeed);
+		WAngle FlightTurnSpeed(WAngle turnSpeed, WAngle facing, WAngle desiredFacing);
+		void FlightTicked(Actor self, WAngle turned, in WVec move);
+	}
+
+	// RAPX: replaces the attack activity AttackAircraft queues (OpenRA.Mods.RAPX PxAttackPasses); null keeps FlyAttack.
+	public interface IAircraftAttackActivity
+	{
+		Activity GetAttackActivity(Actor self, AttackSource source, in Target target, bool forceAttack, Color? targetLineColor);
+	}
+
 	public class Aircraft : PausableConditionalTrait<AircraftInfo>, ITick, ISync, IFacing, IPositionable, IMove,
 		INotifyAddedToWorld, INotifyRemovedFromWorld, INotifyActorDisposing, INotifyBecomingIdle, ICreationActivity,
 		IActorPreviewInitModifier, IDeathActorInitModifier, IIssueDeployOrder, IIssueOrder, IResolveOrder, IOrderVoice
@@ -239,6 +255,9 @@ namespace OpenRA.Mods.Common.Traits
 		INotifyMoving[] notifyMoving;
 		INotifyCenterPositionChanged[] notifyCenterPositionChanged;
 		IOverrideAircraftLanding overrideAircraftLanding;
+
+		/// <summary>RAPX: the jet's flight model, if it has one.</summary>
+		public IAircraftFlightModel FlightModel { get; private set; }
 
 		[Sync]
 		public WAngle Facing
@@ -372,6 +391,7 @@ namespace OpenRA.Mods.Common.Traits
 			notifyMoving = self.TraitsImplementing<INotifyMoving>().ToArray();
 			positionOffsets = self.TraitsImplementing<IAircraftCenterPositionOffset>().ToArray();
 			overrideAircraftLanding = self.TraitOrDefault<IOverrideAircraftLanding>();
+			FlightModel = self.TraitOrDefault<IAircraftFlightModel>();
 			notifyCenterPositionChanged = self.TraitsImplementing<INotifyCenterPositionChanged>().ToArray();
 			base.Created(self);
 		}

@@ -190,7 +190,7 @@ make.cmd
 ```
 
 `make.cmd` builds **RAPX.exe** in the folder you cloned into: double click it to play, or pin it to the
-taskbar like any other game. (It hands over to a second copy of itself in `enginein`, which is where
+taskbar like any other game. (It hands over to a second copy of itself in `engine\bin`, which is where
 OpenRA requires the executable to sit so it can find the mod assemblies next to it.) `launch-game.cmd`
 still works if you prefer a console window or want to pass arguments.
 

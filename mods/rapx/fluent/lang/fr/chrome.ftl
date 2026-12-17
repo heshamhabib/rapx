@@ -201,7 +201,7 @@ faction-allies =
 faction-usa =
     .name = États-Unis
     .description = États-Unis : Arsenal de la démocratie
-     Arsenal complet de l'Union
+     Arsenal complet
      Frappe Fatman : bombardier atomique AB-35
 
 faction-england =
@@ -224,37 +224,37 @@ faction-germany =
 faction-turkey =
     .name = Turquie
     .description = Turquie : Porte des continents
-     Arsenal complet de Vanguard
+     Arsenal complet
      Unités spéciales bientôt disponibles
 
 faction-pakistan =
     .name = Pakistan
     .description = Pakistan : Défenseurs des montagnes
-     Arsenal complet de Vanguard
+     Arsenal complet
      Unités spéciales bientôt disponibles
 
 faction-japan =
     .name = Japon
     .description = Japon : Soleil levant
-     Arsenal complet de l'Union
+     Arsenal complet
      Unités spéciales bientôt disponibles
 
 faction-southkorea =
     .name = Corée du Sud
     .description = Corée du Sud : Bouclier de la péninsule
-     Arsenal complet de l'Union
+     Arsenal complet
      Unités spéciales bientôt disponibles
 
 faction-italy =
     .name = Italie
     .description = Italie : Légion méditerranéenne
-     Arsenal complet de l'Union
+     Arsenal complet
      Unités spéciales bientôt disponibles
 
 faction-iran =
     .name = Iran
     .description = Iran : Maîtres des drones
-     Arsenal complet de Vanguard
+     Arsenal complet
      Unités spéciales bientôt disponibles
 
 faction-soviet =
@@ -275,25 +275,25 @@ faction-ukraine =
 faction-cuba =
     .name = Cuba
     .description = Cuba : Forteresse insulaire
-     Arsenal complet de Vanguard
+     Arsenal complet
      Unités spéciales bientôt disponibles
 
 faction-india =
     .name = Inde
     .description = Inde : Puissance montante
-     Arsenal complet de Vanguard
+     Arsenal complet
      Unités spéciales bientôt disponibles
 
 faction-egypt =
     .name = Égypte
     .description = Égypte : Commandement du désert
-     Arsenal complet de l'Union
+     Arsenal complet
      Unités spéciales bientôt disponibles
 
 faction-china =
     .name = Chine
     .description = Chine : Dragon rouge
-     Arsenal complet de Vanguard
+     Arsenal complet
      Unités spéciales bientôt disponibles
 
 faction-random =

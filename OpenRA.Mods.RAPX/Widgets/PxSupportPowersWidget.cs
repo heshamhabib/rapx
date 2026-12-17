@@ -11,6 +11,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using OpenRA.Graphics;
 using OpenRA.Mods.Common.Widgets;
@@ -22,7 +23,7 @@ namespace OpenRA.Mods.RAPX.Widgets
 	/// Support power bin drawn as armoured launch panels: steel frame, recessed icon screen with a charging shutter,
 	/// LCD countdown strip, pulsing green READY and hazard-striped ON HOLD. Behaviour (clicks, hotkeys, tooltips) is stock.
 	/// </summary>
-	public class PxSupportPowersWidget : SupportPowersWidget
+	public class PxSupportPowersWidget : SupportPowersWidget, IPxCollapsible
 	{
 		static readonly FieldInfo IconsField = typeof(SupportPowersWidget).GetField("icons", BindingFlags.NonPublic | BindingFlags.Instance);
 
@@ -36,6 +37,13 @@ namespace OpenRA.Mods.RAPX.Widgets
 
 		readonly World world;
 
+		public bool Collapsed { get; set; }
+
+		public bool Alert => IconsField.GetValue(this) is Dictionary<Rectangle, SupportPowerIcon> icons && icons.Values.Any(i => i.Power.Ready);
+
+		// Folded away: no drawing or mouse, but hotkeys still fire
+		public override Rectangle EventBounds => Collapsed ? Rectangle.Empty : base.EventBounds;
+
 		[ObjectCreator.UseCtor]
 		public PxSupportPowersWidget(ModData modData, World world, WorldRenderer worldRenderer)
 			: base(modData, world, worldRenderer)
@@ -45,6 +53,9 @@ namespace OpenRA.Mods.RAPX.Widgets
 
 		public override void Draw()
 		{
+			if (Collapsed)
+				return;
+
 			if (IconsField.GetValue(this) is not Dictionary<Rectangle, SupportPowerIcon> icons)
 				return;
 

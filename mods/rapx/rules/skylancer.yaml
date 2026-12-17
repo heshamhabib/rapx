@@ -79,8 +79,10 @@ SKYL.AIR:
 	BodyOrientation:
 	QuantizeFacingsFromSequence:
 		Sequence: hover
-	AmbientSound@ENGINE:
-		SoundFiles: ra|audio/skylancer/skyl-hover.ogg
+	# The jetpack hum only while the local player has it selected (OpenRA.Mods.RAPX/Traits/Sound/
+	# PxSelectedLoopSound.cs): a squad of them hovering no longer drones on all game
+	PxSelectedLoopSound@ENGINE:
+		SoundFile: ra|audio/skylancer/skyl-hover.ogg
 		RequiresCondition: airborne
 	Tooltip:
 		Name: actor-skyl.name
