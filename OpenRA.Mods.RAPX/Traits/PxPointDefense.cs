@@ -177,6 +177,9 @@ namespace OpenRA.Mods.RAPX.Traits
 
 		List<PxRocket> FindThreats()
 		{
+			if (!PxRocket.AnyLive(self.World))
+				return new List<PxRocket>();
+
 			var protect = (long)Info.ProtectRadius.Length * Info.ProtectRadius.Length;
 			var centre = self.CenterPosition;
 			return self.World.Effects.OfType<PxRocket>()

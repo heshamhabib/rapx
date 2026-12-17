@@ -59,12 +59,12 @@ float Height(vec2 q, vec2 dir)
 	return streaks * 0.55 + chop * 0.45;
 }
 
-// Slope of the advected surface at q (finite differences in world pixels)
-vec2 Slope(vec2 q, vec2 dir)
+// Slope of the advected surface at q (finite differences in world pixels) in .xy, and its height in .z
+vec3 SlopeHeight(vec2 q, vec2 dir)
 {
 	const float e = 1.5;
 	float h = Height(q, dir);
-	return vec2(Height(q + vec2(e, 0.0), dir) - h, Height(q + vec2(0.0, e), dir) - h) / e;
+	return vec3(vec2(Height(q + vec2(e, 0.0), dir) - h, Height(q + vec2(0.0, e), dir) - h) / e, h);
 }
 
 void main()
@@ -92,14 +92,17 @@ void main()
 	float blend = abs(1.0 - 2.0 * p0);
 	vec2 q0 = world - flow * p0 * Cycle;
 	vec2 q1 = world - flow * p1 * Cycle + vec2(37.0, 19.0);
-	vec2 slope = mix(Slope(q0, dir), Slope(q1, dir), blend);
-	float height = mix(Height(q0, dir), Height(q1, dir), blend);
+	vec3 sh0 = SlopeHeight(q0, dir);
+	vec3 sh1 = SlopeHeight(q1, dir);
+	vec2 slope = mix(sh0.xy, sh1.xy, blend);
+	float height = mix(sh0.z, sh1.z, blend);
 
 	// Refraction: borrow the painted water from a little way off, never from the quay walls
 	vec2 offset = slope * Distortion;
 	vec3 col = c.rgb;
-	if (Flow(world + offset).r > 0.6)
-		col = texelFetch(WorldTexture, ivec2(frag + offset / Downscale), 0).rgb;
+	ivec2 src = ivec2(frag + offset / Downscale);
+	if (src != ivec2(frag) && Flow(world + offset).r > 0.6)
+		col = texelFetch(WorldTexture, src, 0).rgb;
 
 	// Slope shading with the sun in the north-west, a touch darker in the troughs
 	vec2 sun = normalize(vec2(-0.55, -0.83));
@@ -108,13 +111,20 @@ void main()
 
 	// Sun glints on the faces turned to the sun, twinkling as the layers fade in and out
 	float facing = clamp(dot(slope, sun) * 9.0 - 0.55, 0.0, 1.0);
-	float sparkle = Noise(world / 3.0 + Time * vec2(0.7, -0.4));
-	col += vec3(1.0, 0.96, 0.86) * Glint * facing * facing * smoothstep(0.55, 0.9, sparkle);
+	if (Glint > 0.0 && facing > 0.0)
+	{
+		float sparkle = Noise(world / 3.0 + Time * vec2(0.7, -0.4));
+		col += vec3(1.0, 0.96, 0.86) * Glint * facing * facing * smoothstep(0.55, 0.9, sparkle);
+	}
 
 	// Foam streaks where the current rubs along the banks
+	// (skipped where it adds nothing: no foam on the map, or mid-stream)
 	float edge = 1.0 - smoothstep(0.0, 0.35, bank);
-	float streak = mix(Noise((q0 - dir * 4.0) / vec2(11.0, 3.5)), Noise((q1 - dir * 4.0) / vec2(11.0, 3.5)), blend);
-	col = mix(col, vec3(0.78, 0.82, 0.80), Foam * edge * smoothstep(0.55, 0.85, streak));
+	if (Foam > 0.0 && edge > 0.0)
+	{
+		float streak = mix(Noise((q0 - dir * 4.0) / vec2(11.0, 3.5)), Noise((q1 - dir * 4.0) / vec2(11.0, 3.5)), blend);
+		col = mix(col, vec3(0.78, 0.82, 0.80), Foam * edge * smoothstep(0.55, 0.85, streak));
+	}
 
 	fragColor = vec4(mix(c.rgb, col, water), c.a);
 }

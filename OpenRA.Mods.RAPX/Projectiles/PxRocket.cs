@@ -454,10 +454,26 @@ namespace OpenRA.Mods.RAPX.Projectiles
 		// Corkscrew phase: from the launch point (synced), so the rockets of one salvo spiral out of step
 		readonly double spiralPhase;
 
+		// PERF: rockets that may still be in flight, per world. Flare dispensers, point defence and interceptors ask
+		// every tick; with none about they skip scanning the world's effects. Counted from creation to the tick the
+		// rocket is done, so it is never lower than the true number (the scans still decide which rockets count).
+		static readonly System.Runtime.CompilerServices.ConditionalWeakTable<World, System.Runtime.CompilerServices.StrongBox<int>> Live = new();
+		readonly System.Runtime.CompilerServices.StrongBox<int> live;
+		bool counted;
+
+		/// <summary>False when no rocket can be in flight in this world, so threat scans can be skipped.</summary>
+		public static bool AnyLive(World world)
+		{
+			return Live.TryGetValue(world, out var count) && count.Value > 0;
+		}
+
 		public PxRocket(PxRocketInfo info, ProjectileArgs args)
 		{
 			this.info = info;
 			this.args = args;
+			live = Live.GetValue(args.SourceActor.World, _ => new System.Runtime.CompilerServices.StrongBox<int>());
+			live.Value++;
+			counted = true;
 			origin = args.Source;
 			pos = lastPos = args.Source;
 			burst = new WVec(0, 0, info.BurstHeight.Length);
@@ -703,6 +719,12 @@ namespace OpenRA.Mods.RAPX.Projectiles
 		{
 			if (exploded)
 			{
+				if (counted)
+				{
+					counted = false;
+					live.Value--;
+				}
+
 				// The shared layer keeps the lingering smoke alive; the projectile itself is done
 				world.AddFrameEndTask(w => w.Remove(this));
 				return;

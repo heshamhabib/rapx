@@ -55,6 +55,10 @@ namespace OpenRA.Mods.RAPX.VideoLoaders
 		public const string Magic = "RPXV";
 
 		const int Lookahead = 4;
+
+		// A decoder thread with nothing to do ends after this long without a frame request (video skipped, closed or
+		// paused): waiting forever kept the threads, their open files and the whole video (frames, audio) alive
+		const int IdleTimeout = 2000;
 		static readonly int WorkerCount = Math.Clamp(Environment.ProcessorCount - 2, 1, 3);
 
 		public ushort FrameCount { get; }
@@ -88,6 +92,7 @@ namespace OpenRA.Mods.RAPX.VideoLoaders
 		int inFlight;
 		int wanted;
 		int nextToDecode;
+		long lastRequest;
 
 		byte[] shown;
 		int shownIndex = -1;
@@ -159,6 +164,7 @@ namespace OpenRA.Mods.RAPX.VideoLoaders
 				lock (sync)
 				{
 					wanted = index;
+					lastRequest = Environment.TickCount64;
 					for (; workers < WorkerCount && nextToDecode < FrameCount; workers++)
 						new Thread(DecodeLoop) { Name = "RPV decoder", IsBackground = true }.Start();
 
@@ -250,7 +256,12 @@ namespace OpenRA.Mods.RAPX.VideoLoaders
 
 						if (ready.Count + inFlight >= Lookahead)
 						{
-							Monitor.Wait(sync);
+							if (!Monitor.Wait(sync, IdleTimeout) && Environment.TickCount64 - lastRequest >= IdleTimeout)
+							{
+								workers--;
+								return;
+							}
+
 							continue;
 						}
 
@@ -259,7 +270,16 @@ namespace OpenRA.Mods.RAPX.VideoLoaders
 						buffer = pool.Count > 0 ? pool.Pop() : new byte[frameSize];
 					}
 
-					DecodeFrame(ReadFrame(file, index), buffer);
+					// A broken frame keeps the previous picture in its buffer: throwing here would leave the frame in flight
+					// forever, and the first-frame wait in CurrentFrameData with it
+					try
+					{
+						DecodeFrame(ReadFrame(file, index), buffer);
+					}
+					catch (Exception e)
+					{
+						Log.Write("debug", $"RPV: frame {index} of {path ?? "an in-memory video"} could not be decoded: {e.Message}");
+					}
 
 					lock (sync)
 					{

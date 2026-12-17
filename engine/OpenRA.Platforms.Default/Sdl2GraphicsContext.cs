@@ -135,6 +135,7 @@ namespace OpenRA.Platforms.Default
 		public void Present()
 		{
 			VerifyThreadAffinity();
+			OpenGL.CheckGLErrorsOnce();
 			SDL.SDL_GL_SwapWindow(window.Window);
 		}
 

@@ -736,7 +736,24 @@ namespace OpenRA.Platforms.Default
 				Log.Write("graphics", glGetStringi(GL_EXTENSIONS, (uint)i));
 		}
 
+		// RAPX: glGetError after every GL call costs a round trip into the driver each time (macOS has no debug message
+		// callback, so it did this hundreds of times a frame). Release builds check once a frame instead
+		// (CheckGLErrorsOnce, before the buffer swap); RAPX_GL_CHECKS=1 or a Debug build checks every call again, to find
+		// the call that failed.
+#if DEBUG
+		static readonly bool PerCallChecks = true;
+#else
+		static readonly bool PerCallChecks = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RAPX_GL_CHECKS"));
+#endif
+
 		public static void CheckGLError()
+		{
+			if (PerCallChecks)
+				CheckGLErrorsOnce();
+		}
+
+		/// <summary>RAPX: reports any GL error raised since the last check (see CheckGLError).</summary>
+		public static void CheckGLErrorsOnce()
 		{
 			// Let the debug message handler log the errors instead.
 			if ((Features & GLFeatures.DebugMessagesCallback) == GLFeatures.DebugMessagesCallback)
@@ -755,7 +772,8 @@ namespace OpenRA.Platforms.Default
 			while (type != GL_NO_ERROR);
 
 			var stringErrors = string.Join(',', errors.Select(error => ErrorToText.TryGetValue(error, out var errorText) ? errorText : error.ToStringInvariant("X")));
-			WriteGraphicsLog($"GL Errors: {stringErrors}\n{new StackTrace()}");
+			WriteGraphicsLog($"GL Errors: {stringErrors}\n{new StackTrace()}" +
+				(PerCallChecks ? "" : "\n(checked once a frame: run with RAPX_GL_CHECKS=1 to find the call that failed)"));
 
 			const string exceptionMessage = "OpenGL Error: See graphics.log for details.";
 

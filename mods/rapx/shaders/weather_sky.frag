@@ -162,12 +162,13 @@ float Splashes(vec2 w, float density)
 
 			vec2 c = id + vec2(float(x), float(y));
 			float cycle = Time * (1.7 + Hash(c + 2.2)) + Hash(c);
-			vec2 seed = c + floor(cycle) * 3.17;
-			if (Hash(seed + 8.8) > density)
-				continue;
-
+			// Most cells are between splashes (70% of each cycle): test that before hashing
 			float s = fract(cycle) / 0.3;
 			if (s > 1.0)
+				continue;
+
+			vec2 seed = c + floor(cycle) * 3.17;
+			if (Hash(seed + 8.8) > density)
 				continue;
 
 			vec2 d = w - (c + 0.15 + 0.7 * Hash2(seed)) * Cell;
@@ -362,7 +363,9 @@ void main()
 		float r2 = RainLayer(view + Scroll * 1.12, slant * 1.1, vec2(13.0, 100.0), 1300.0, 0.5, 1.2, 0.42 * Rain * gust, 2.0);
 		float r3 = 0.0;
 		float r4 = 0.0;
-		if (Detail >= 0.5)
+
+		// Rain seen fully from the air keeps only r1 and r2 (below), so r3 and r4 are not drawn at all then
+		if (Detail >= 0.5 && AerialRain < 1.0)
 		{
 			r3 = RainLayer(view + Scroll * 1.3, slant * 1.2, vec2(22.0, 170.0), 1750.0, 0.55, 1.7, 0.32 * Rain * gust, 3.0);
 			if (Detail >= 1.5)

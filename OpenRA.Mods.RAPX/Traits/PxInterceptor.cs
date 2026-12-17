@@ -154,6 +154,10 @@ namespace OpenRA.Mods.RAPX.Traits
 				if (disabled || sinceLaunch <= Info.LaunchInterval)
 					continue;
 
+				// No rocket anywhere: nothing to find (and no radar check for the range)
+				if (!PxRocket.AnyLive(self.World))
+					continue;
+
 				if (threats == null)
 				{
 					range = EffectiveRange;

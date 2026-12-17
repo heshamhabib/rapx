@@ -20,6 +20,18 @@ namespace OpenRA.Mods.Common.AudioLoaders
 	{
 		bool ISoundLoader.TryParseSound(Stream stream, out ISoundFormat sound)
 		{
+			// RAPX: every Ogg file starts with a page's "OggS" capture pattern. Checking it first means other formats
+			// are turned away at once instead of by the decoder (which may scan the whole file looking for a page), so
+			// Ogg can come first in SoundFormats, where nearly every RAPX sound is.
+			var start = stream.Position;
+			var isOgg = stream.Length - start >= 4 && stream.ReadASCII(4) == "OggS";
+			stream.Position = start;
+			if (!isOgg)
+			{
+				sound = null;
+				return false;
+			}
+
 			try
 			{
 				sound = new OggFormat(stream);

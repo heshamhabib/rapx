@@ -127,7 +127,8 @@ namespace OpenRA.Mods.RAPX.Traits.Render
 			if (rollTick >= 0 && ++rollTick > Info.RollTicks)
 				rollTick = -1;
 
-			if (--scan <= 0)
+			// Dogfight rolls only: with Rolls off (every jet today) the scan found enemies nobody used
+			if (Info.Rolls && --scan <= 0)
 			{
 				scan = 15;
 				enemiesNear = self.World.FindActorsInCircle(self.CenterPosition, Info.DogfightRange)

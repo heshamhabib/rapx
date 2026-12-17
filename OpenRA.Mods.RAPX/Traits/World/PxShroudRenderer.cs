@@ -105,6 +105,7 @@ namespace OpenRA.Mods.RAPX.Traits
 		readonly byte[] settledData;
 		readonly bool[] settled, settledRows;
 		bool settledDirty = true;
+		bool settledUploaded;
 
 		Shroud shroud;
 		Func<PPos, Shroud.CellVisibility> cellVisibility;
@@ -205,6 +206,14 @@ namespace OpenRA.Mods.RAPX.Traits
 			var i = puv.V * size.X + puv.U;
 			if (!active[i])
 			{
+				// PERF: the shroud reports cells whenever units move, mostly without any change (always on explored maps
+				// without fog). A cell already resting at its state has nothing to animate: waking it would only re-upload
+				// the same cell maps (blocking the main thread on the render thread) and redo the settled-cell scan.
+				var cv = cellVisibility(puv);
+				if (reveal[i] == 0 && explored[i] == (cv.HasFlag(Shroud.CellVisibility.Explored) ? 1f : 0f) &&
+						visible[i] == (cv.HasFlag(Shroud.CellVisibility.Visible) ? 1f : 0f))
+					return;
+
 				active[i] = true;
 				activeCells.Add(i);
 				hiddenDirty = true;
@@ -222,6 +231,7 @@ namespace OpenRA.Mods.RAPX.Traits
 				return;
 
 			var width = map.MapSize.X;
+			var changed = false;
 			for (var k = activeCells.Count - 1; k >= 0; k--)
 			{
 				var i = activeCells[k];
@@ -232,9 +242,11 @@ namespace OpenRA.Mods.RAPX.Traits
 				if (explored[i] < 0.5f && e > 0.5f && reveal[i] <= 0)
 					reveal[i] = 1;
 
+				var (oldExplored, oldVisible, oldReveal) = (explored[i], visible[i], reveal[i]);
 				explored[i] = Step(explored[i], e, dt / info.ExploreFade);
 				visible[i] = Step(visible[i], v, dt / (v > visible[i] ? info.VisibleFadeIn : info.VisibleFadeOut));
 				reveal[i] = Math.Max(0, reveal[i] - dt / info.RevealTime);
+				changed |= explored[i] != oldExplored || visible[i] != oldVisible || reveal[i] != oldReveal;
 
 				if (explored[i] == e && visible[i] == v && reveal[i] == 0)
 				{
@@ -246,7 +258,9 @@ namespace OpenRA.Mods.RAPX.Traits
 				}
 			}
 
-			dataDirty = true;
+			// The cell map holds only these values: upload it only when one moved
+			if (changed)
+				dataDirty = true;
 		}
 
 		static float Step(float value, float target, float amount)
@@ -395,6 +409,7 @@ namespace OpenRA.Mods.RAPX.Traits
 			settledDirty = false;
 			var size = map.MapSize;
 			var bounds = map.Bounds;
+			var changed = false;
 
 			// Settled: inside the playable area (the cell map marks the rest as outside), fully explored and visible, no
 			// reveal scan running and not changing (an active cell may change state before the next upload)
@@ -431,10 +446,16 @@ namespace OpenRA.Mods.RAPX.Traits
 
 					var o = 4 * (y * texWidth + x);
 					var value = all ? (byte)255 : (byte)0;
+					changed |= settledData[o] != value;
 					settledData[o] = settledData[o + 1] = settledData[o + 2] = settledData[o + 3] = value;
 				}
 			}
 
+			// As for the hidden map: upload only when a settled cell changed (the first time always)
+			if (!changed && settledUploaded)
+				return;
+
+			settledUploaded = true;
 			settledMap.SetData(settledData, texWidth, texHeight);
 		}
 
@@ -487,7 +508,9 @@ namespace OpenRA.Mods.RAPX.Traits
 		void DrawGhosts(WorldRenderer wr)
 		{
 			var player = world.RenderPlayer;
-			if (player == null || info.GhostAlpha <= 0)
+
+			// Without fog there are no last-seen buildings (explored maps)
+			if (player == null || info.GhostAlpha <= 0 || !player.Shroud.FogEnabled)
 				return;
 
 			var t = Game.RunTime / 1000f;

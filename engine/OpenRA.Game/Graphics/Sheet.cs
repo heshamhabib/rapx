@@ -66,8 +66,21 @@ namespace OpenRA.Graphics
 			ReleaseBuffer();
 		}
 
-		/// <summary>Filtering applied when the texture is created. Only true colour (BGRA) sheets can use linear filtering.</summary>
-		public TextureScaleFilter ScaleFilter = TextureScaleFilter.Nearest;
+		TextureScaleFilter scaleFilter = TextureScaleFilter.Nearest;
+
+		/// <summary>Filtering for the texture. Only true colour (BGRA) sheets can use linear filtering. RAPX: also applies
+		/// to a texture that already exists (Sheet(SheetType, Stream) uploads in its constructor, so a filter set after
+		/// it used to be ignored).</summary>
+		public TextureScaleFilter ScaleFilter
+		{
+			get => scaleFilter;
+			set
+			{
+				scaleFilter = value;
+				if (texture != null)
+					texture.ScaleFilter = value;
+			}
+		}
 
 		public ITexture GetTexture()
 		{

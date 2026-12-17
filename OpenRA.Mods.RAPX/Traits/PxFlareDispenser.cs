@@ -92,7 +92,7 @@ namespace OpenRA.Mods.RAPX.Traits
 			if (cover > 0)
 				cover--;
 
-			if (IsTraitDisabled)
+			if (IsTraitDisabled || !PxRocket.AnyLive(self.World))
 				return;
 
 			// Effects are listed in the same order on every client, so the rolls stay in sync

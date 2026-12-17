@@ -46,6 +46,7 @@ engine-bot-big-armies.patch
 engine-music-track-picks.patch
 engine-nuke-impact-siren.patch
 engine-flight-model.patch
+engine-perf-audit.patch
 ```
 
 ## Upgrading the engine

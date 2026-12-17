@@ -1,0 +1,125 @@
+diff --git a/OpenRA.Game/Graphics/Sheet.cs b/OpenRA.Game/Graphics/Sheet.cs
+index b6f70d6..ec582c1 100644
+--- a/OpenRA.Game/Graphics/Sheet.cs
++++ b/OpenRA.Game/Graphics/Sheet.cs
+@@ -66,8 +66,21 @@ public Sheet(SheetType type, Stream stream)
+ 			ReleaseBuffer();
+ 		}
+ 
+-		/// <summary>Filtering applied when the texture is created. Only true colour (BGRA) sheets can use linear filtering.</summary>
+-		public TextureScaleFilter ScaleFilter = TextureScaleFilter.Nearest;
++		TextureScaleFilter scaleFilter = TextureScaleFilter.Nearest;
++
++		/// <summary>Filtering for the texture. Only true colour (BGRA) sheets can use linear filtering. RAPX: also applies
++		/// to a texture that already exists (Sheet(SheetType, Stream) uploads in its constructor, so a filter set after
++		/// it used to be ignored).</summary>
++		public TextureScaleFilter ScaleFilter
++		{
++			get => scaleFilter;
++			set
++			{
++				scaleFilter = value;
++				if (texture != null)
++					texture.ScaleFilter = value;
++			}
++		}
+ 
+ 		public ITexture GetTexture()
+ 		{
+diff --git a/OpenRA.Mods.Common/AudioLoaders/OggLoader.cs b/OpenRA.Mods.Common/AudioLoaders/OggLoader.cs
+index c8bd304..4de16f2 100644
+--- a/OpenRA.Mods.Common/AudioLoaders/OggLoader.cs
++++ b/OpenRA.Mods.Common/AudioLoaders/OggLoader.cs
+@@ -20,6 +20,18 @@ public class OggLoader : ISoundLoader
+ 	{
+ 		bool ISoundLoader.TryParseSound(Stream stream, out ISoundFormat sound)
+ 		{
++			// RAPX: every Ogg file starts with a page's "OggS" capture pattern. Checking it first means other formats
++			// are turned away at once instead of by the decoder (which may scan the whole file looking for a page), so
++			// Ogg can come first in SoundFormats, where nearly every RAPX sound is.
++			var start = stream.Position;
++			var isOgg = stream.Length - start >= 4 && stream.ReadASCII(4) == "OggS";
++			stream.Position = start;
++			if (!isOgg)
++			{
++				sound = null;
++				return false;
++			}
++
+ 			try
+ 			{
+ 				sound = new OggFormat(stream);
+diff --git a/OpenRA.Platforms.Default/FrameBuffer.cs b/OpenRA.Platforms.Default/FrameBuffer.cs
+index 6cd46b1..d2bb4ff 100644
+--- a/OpenRA.Platforms.Default/FrameBuffer.cs
++++ b/OpenRA.Platforms.Default/FrameBuffer.cs
+@@ -86,8 +86,7 @@ public void Bind()
+ 			// Cache viewport rect to restore when unbinding
+ 			cv = ViewportRectangle();
+ 
+-			OpenGL.glFlush();
+-			OpenGL.CheckGLError();
++			// RAPX: no glFlush: GL orders framebuffer switches itself, and a flush per switch only adds driver work
+ 			OpenGL.glBindFramebuffer(OpenGL.GL_FRAMEBUFFER, framebuffer);
+ 			OpenGL.CheckGLError();
+ 			OpenGL.glViewport(0, 0, size.Width, size.Height);
+@@ -104,8 +103,6 @@ public void Unbind()
+ 				throw new InvalidOperationException("Attempting to unbind FrameBuffer with an active scissor region.");
+ 
+ 			VerifyThreadAffinity();
+-			OpenGL.glFlush();
+-			OpenGL.CheckGLError();
+ 			OpenGL.glBindFramebuffer(OpenGL.GL_FRAMEBUFFER, 0);
+ 			OpenGL.CheckGLError();
+ 			OpenGL.glViewport(cv[0], cv[1], cv[2], cv[3]);
+diff --git a/OpenRA.Platforms.Default/OpenGL.cs b/OpenRA.Platforms.Default/OpenGL.cs
+index 8084fc9..c2ea0c5 100644
+--- a/OpenRA.Platforms.Default/OpenGL.cs
++++ b/OpenRA.Platforms.Default/OpenGL.cs
+@@ -736,7 +736,24 @@ public static void WriteGraphicsLog(string message)
+ 				Log.Write("graphics", glGetStringi(GL_EXTENSIONS, (uint)i));
+ 		}
+ 
++		// RAPX: glGetError after every GL call costs a round trip into the driver each time (macOS has no debug message
++		// callback, so it did this hundreds of times a frame). Release builds check once a frame instead
++		// (CheckGLErrorsOnce, before the buffer swap); RAPX_GL_CHECKS=1 or a Debug build checks every call again, to find
++		// the call that failed.
++#if DEBUG
++		static readonly bool PerCallChecks = true;
++#else
++		static readonly bool PerCallChecks = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RAPX_GL_CHECKS"));
++#endif
++
+ 		public static void CheckGLError()
++		{
++			if (PerCallChecks)
++				CheckGLErrorsOnce();
++		}
++
++		/// <summary>RAPX: reports any GL error raised since the last check (see CheckGLError).</summary>
++		public static void CheckGLErrorsOnce()
+ 		{
+ 			// Let the debug message handler log the errors instead.
+ 			if ((Features & GLFeatures.DebugMessagesCallback) == GLFeatures.DebugMessagesCallback)
+@@ -755,7 +772,8 @@ public static void CheckGLError()
+ 			while (type != GL_NO_ERROR);
+ 
+ 			var stringErrors = string.Join(',', errors.Select(error => ErrorToText.TryGetValue(error, out var errorText) ? errorText : error.ToStringInvariant("X")));
+-			WriteGraphicsLog($"GL Errors: {stringErrors}\n{new StackTrace()}");
++			WriteGraphicsLog($"GL Errors: {stringErrors}\n{new StackTrace()}" +
++				(PerCallChecks ? "" : "\n(checked once a frame: run with RAPX_GL_CHECKS=1 to find the call that failed)"));
+ 
+ 			const string exceptionMessage = "OpenGL Error: See graphics.log for details.";
+ 
+diff --git a/OpenRA.Platforms.Default/Sdl2GraphicsContext.cs b/OpenRA.Platforms.Default/Sdl2GraphicsContext.cs
+index 43bea04..1ab9c0c 100644
+--- a/OpenRA.Platforms.Default/Sdl2GraphicsContext.cs
++++ b/OpenRA.Platforms.Default/Sdl2GraphicsContext.cs
+@@ -135,6 +135,7 @@ public void DisableScissor()
+ 		public void Present()
+ 		{
+ 			VerifyThreadAffinity();
++			OpenGL.CheckGLErrorsOnce();
+ 			SDL.SDL_GL_SwapWindow(window.Window);
+ 		}
+ 

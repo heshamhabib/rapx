@@ -210,36 +210,41 @@ void main()
 		float skyLight = 0.6 - 0.35 * Dark + Flash * 0.8;
 		col += spec * w * 0.2 * skyLight * vec3(0.85, 0.9, 1.0);
 
-		// Puddles: small pools (a cell or two across) that gather on flat ground and grow as it soaks
-		float flatness = 1.0 - smoothstep(0.03, 0.2, length(grad2));
-		float pn = Fbm(world / 46.0 + 3.7) * 0.75 + Fbm(world / 13.0 + 9.2) * 0.25 - (1.0 - flatness) * 0.05;
-		float threshold = 1.0 - Puddles * Wetness * 0.45;
-		float puddle = smoothstep(threshold, threshold + 0.09, pn) * land * (1.0 - 0.7 * beach);
-		if (puddle > 0.001)
+		// Puddles: none on a map without them or on open water (the mask below is exactly 0 there: Fbm stays within
+		// 0..1), so the noise is skipped
+		if (Puddles > 0.0 && land > 0.0)
 		{
-			vec3 rip = Ripples(world, Time, 0.25 + 0.75 * Rain) * Rain;
+			// Small pools (a cell or two across) that gather on flat ground and grow as it soaks
+			float flatness = 1.0 - smoothstep(0.03, 0.2, length(grad2));
+			float pn = Fbm(world / 46.0 + 3.7) * 0.75 + Fbm(world / 13.0 + 9.2) * 0.25 - (1.0 - flatness) * 0.05;
+			float threshold = 1.0 - Puddles * Wetness * 0.45;
+			float puddle = smoothstep(threshold, threshold + 0.09, pn) * land * (1.0 - 0.7 * beach);
+			if (puddle > 0.001)
+			{
+				vec3 rip = Ripples(world, Time, 0.25 + 0.75 * Rain) * Rain;
 
-			// Mirror of the clouds drifting overhead, broken up by the ripples
-			vec2 r = world + rip.xy * 5.0;
-			float cloud = Fbm((r + CloudOffset) / 220.0);
-			vec3 sky = mix(vec3(0.3, 0.35, 0.43), vec3(0.72, 0.76, 0.82), smoothstep(0.3, 0.8, cloud));
-			sky = sky * (1.0 - 0.5 * Dark) + Flash * vec3(0.35, 0.37, 0.4);
+				// Mirror of the clouds drifting overhead, broken up by the ripples
+				vec2 r = world + rip.xy * 5.0;
+				float cloud = Fbm((r + CloudOffset) / 220.0);
+				vec3 sky = mix(vec3(0.3, 0.35, 0.43), vec3(0.72, 0.76, 0.82), smoothstep(0.3, 0.8, cloud));
+				sky = sky * (1.0 - 0.5 * Dark) + Flash * vec3(0.35, 0.37, 0.4);
 
-			// Ground seen through the shallow water: darker and cooler, refracted by the ripples
-			ivec2 ro = ivec2(rip.xy * 2.0);
-			vec3 under = (Fetch(ip + ro) + Fetch(ip + ro + ivec2(2, 1)) + Fetch(ip + ro - ivec2(1, 2))) / 3.0;
-			under *= vec3(0.5, 0.53, 0.58);
+				// Ground seen through the shallow water: darker and cooler, refracted by the ripples
+				ivec2 ro = ivec2(rip.xy * 2.0);
+				vec3 under = (Fetch(ip + ro) + Fetch(ip + ro + ivec2(2, 1)) + Fetch(ip + ro - ivec2(1, 2))) / 3.0;
+				under *= vec3(0.5, 0.53, 0.58);
 
-			// Deeper middle reflects more sky; a bright glint where the ripples face the light
-			float depth = smoothstep(threshold, threshold + 0.16, pn);
-			vec3 pc = mix(under, sky, 0.1 + 0.22 * depth);
-			pc += rip.z * vec3(0.08, 0.085, 0.095) * (0.7 + Flash);
-			pc += pow(max(dot(normalize(vec3(-rip.xy * 0.8, 1.0)), normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 60.0) * 0.25;
+				// Deeper middle reflects more sky; a bright glint where the ripples face the light
+				float depth = smoothstep(threshold, threshold + 0.16, pn);
+				vec3 pc = mix(under, sky, 0.1 + 0.22 * depth);
+				pc += rip.z * vec3(0.08, 0.085, 0.095) * (0.7 + Flash);
+				pc += pow(max(dot(normalize(vec3(-rip.xy * 0.8, 1.0)), normalize(L + vec3(0.0, 0.0, 1.0))), 0.0), 60.0) * 0.25;
 
-			// Muddy darker rim around each puddle
-			float rim = smoothstep(threshold - 0.07, threshold, pn) - puddle;
-			col *= 1.0 - 0.3 * rim * land * Wetness;
-			col = mix(col, pc, puddle * 0.92);
+				// Muddy darker rim around each puddle
+				float rim = smoothstep(threshold - 0.07, threshold, pn) - puddle;
+				col *= 1.0 - 0.3 * rim * land * Wetness;
+				col = mix(col, pc, puddle * 0.92);
+			}
 		}
 	}
 

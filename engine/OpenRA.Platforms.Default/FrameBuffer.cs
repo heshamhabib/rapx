@@ -86,8 +86,7 @@ namespace OpenRA.Platforms.Default
 			// Cache viewport rect to restore when unbinding
 			cv = ViewportRectangle();
 
-			OpenGL.glFlush();
-			OpenGL.CheckGLError();
+			// RAPX: no glFlush: GL orders framebuffer switches itself, and a flush per switch only adds driver work
 			OpenGL.glBindFramebuffer(OpenGL.GL_FRAMEBUFFER, framebuffer);
 			OpenGL.CheckGLError();
 			OpenGL.glViewport(0, 0, size.Width, size.Height);
@@ -104,8 +103,6 @@ namespace OpenRA.Platforms.Default
 				throw new InvalidOperationException("Attempting to unbind FrameBuffer with an active scissor region.");
 
 			VerifyThreadAffinity();
-			OpenGL.glFlush();
-			OpenGL.CheckGLError();
 			OpenGL.glBindFramebuffer(OpenGL.GL_FRAMEBUFFER, 0);
 			OpenGL.CheckGLError();
 			OpenGL.glViewport(cv[0], cv[1], cv[2], cv[3]);

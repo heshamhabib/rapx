@@ -1,6 +1,6 @@
 Metadata:
 	Title: mod-title
-	Version: 0.1.6-pilot
+	Version: 0.1.7-pilot
 	Website: https://www.openra.net
 	WindowTitle: mod-windowtitle
 
@@ -452,9 +452,9 @@ DefaultOrderGenerator: UnitOrderGenerator
 
 SupportsMapsFrom: ra
 
-SoundFormats: Aud, Wav, Mp3, Ogg
+SoundFormats: Ogg, Aud, Wav, Mp3
 
-SpriteFormats: ShpD2, ShpTD, TmpRA, TmpTD, ShpTS, PngSheet
+SpriteFormats: PngSheet, ShpD2, ShpTD, TmpRA, TmpTD, ShpTS
 
 VideoFormats: Vqa, Wsa, Rpv
 
