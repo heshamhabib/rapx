@@ -96,8 +96,21 @@ namespace OpenRA.Mods.RAPX.Traits
 				self.World.AddFrameEndTask(w => w.Add(beacon));
 			}
 
+			// Strike HUD (IDEA-60): the countdown runs off the bomber's flight to the drop point until the bomb is away
 			var strategicBomber = bomber.Trait<PxStrategicBomber>();
-			strategicBomber.Strike(bomber, target, beacon);
+			var world = self.World;
+			var dropTick = -1;
+			strategicBomber.Strike(bomber, target, beacon, () => dropTick = world.WorldTick);
+
+			var aircraft = bomber.TraitOrDefault<Aircraft>();
+			var dropRange = strategicBomber.Info.DropRange.Length;
+			world.WorldActor.TraitOrDefault<PxStrikeWatch>()?.Track(target, self.Owner,
+				PxStrikeWatch.LethalRadius(strategicBomber.Info.WeaponInfo),
+				() => dropTick >= 0 ? dropTick + info.BombFallTicks - world.WorldTick
+					: Math.Max(0, (target - bomber.CenterPosition).HorizontalLength - dropRange) / Math.Max(1, aircraft?.MovementSpeed ?? 1)
+						+ info.BombFallTicks,
+				() => dropTick >= 0 && world.WorldTick >= dropTick + info.BombFallTicks,
+				() => dropTick < 0 && (bomber.IsDead || !bomber.IsInWorld));
 
 			if (info.ImpactSiren != null)
 				self.World.AddFrameEndTask(w => w.Add(new PxImpactSiren(bomber, target, info, strategicBomber.Info.DropRange)));
@@ -182,10 +195,10 @@ namespace OpenRA.Mods.RAPX.Traits
 			Info = info;
 		}
 
-		public void Strike(Actor self, WPos target, Beacon beacon)
+		public void Strike(Actor self, WPos target, Beacon beacon, Action dropped = null)
 		{
 			// The bomb run cannot be interrupted: new orders queue after it
-			self.QueueActivity(false, new PxBombRun(self, this, target, beacon));
+			self.QueueActivity(false, new PxBombRun(self, this, target, beacon, dropped));
 		}
 
 		public void Drop(Actor self, WPos target)
@@ -222,13 +235,15 @@ namespace OpenRA.Mods.RAPX.Traits
 		readonly PxStrategicBomber bomber;
 		readonly WPos target;
 		readonly Beacon beacon;
+		readonly Action onDrop;
 		bool dropped;
 
-		public PxBombRun(Actor self, PxStrategicBomber bomber, WPos target, Beacon beacon)
+		public PxBombRun(Actor self, PxStrategicBomber bomber, WPos target, Beacon beacon, Action onDrop)
 		{
 			this.bomber = bomber;
 			this.target = target;
 			this.beacon = beacon;
+			this.onDrop = onDrop;
 			IsInterruptible = false;
 		}
 
@@ -244,6 +259,7 @@ namespace OpenRA.Mods.RAPX.Traits
 
 			bomber.Drop(self, target);
 			dropped = true;
+			onDrop?.Invoke();
 
 			// The bomb is away: the target marker and its progress clock go at once
 			RemoveBeacon(self);

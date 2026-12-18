@@ -14,12 +14,14 @@ using OpenRA.Graphics;
 using OpenRA.Mods.Common.Orders;
 using OpenRA.Mods.Common.Traits;
 using OpenRA.Mods.Common.Widgets;
+using OpenRA.Mods.RAPX.Orders;
 
 namespace OpenRA.Mods.RAPX.Widgets
 {
 	/// <summary>
 	/// The stock world interaction controller plus RA2's "double-click a factory to make it primary" (IDEA-11).
 	/// Double-clicking anything else still selects every unit of that type on screen.
+	/// Support powers aimed at a point get the strike planning HUD (IDEA-60) instead of the stock picker.
 	/// </summary>
 	public class PxWorldInteractionControllerWidget : WorldInteractionControllerWidget
 	{
@@ -30,6 +32,20 @@ namespace OpenRA.Mods.RAPX.Widgets
 			: base(world, worldRenderer)
 		{
 			this.worldRenderer = worldRenderer;
+		}
+
+		public override void Tick()
+		{
+			base.Tick();
+
+			// The stock picker is swapped out the frame it appears (other pickers, e.g. directional, are left alone)
+			if (World.OrderGenerator is not SelectGenericPowerTarget picker ||
+				(picker.GetType() != typeof(SelectGenericPowerTarget) && picker.GetType() != typeof(SelectNukePowerTarget)))
+				return;
+
+			var manager = World.LocalPlayer?.PlayerActor.TraitOrDefault<SupportPowerManager>();
+			if (manager != null && manager.Powers.TryGetValue(picker.OrderKey, out var power) && power.Info != null)
+				World.OrderGenerator = new PxStrikePlanTarget(picker.OrderKey, manager, power.Info);
 		}
 
 		public override bool HandleMouseInput(MouseInput mi)

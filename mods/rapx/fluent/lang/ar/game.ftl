@@ -5414,7 +5414,11 @@ label-px-controls-title = التحكم
 
 label-px-controls-unbound = (غير محدد)
 
-label-px-enemy-remaining-detail-forces = { $buildings } مبان · { $mobile } وحدات
+label-px-enemy-remaining-detail-forces = { $buildings } مبان · { $defences } دفاعات · { $mobile } وحدات
+label-px-enemy-lock-title = تم تثبيت الهدف
+label-px-enemy-lock-grid = الإحداثيات { $x },{ $y }
+label-px-enemy-lock-range = المسافة: { $cells } خلايا
+label-px-enemy-lock-hull = الهيكل: { $hull }%
 
 label-px-enemy-remaining-detail-structures = { $buildings } مبان · { $mobile } مركبات بناء
 

@@ -65,7 +65,8 @@ MSLO:
 		ImpactSiren: ra|audio/superweapons/impact-siren.ogg
 		ImpactSirenLength: 11150
 		DisplayTimerRelationships: Ally, Neutral, Enemy
-		DisplayBeacon: True
+		# The strike HUD (PxStrikeWatch) marks the target and counts down: no stock poster/clock under it
+		DisplayBeacon: False
 		DisplayRadarPing: True
 		BeaconPoster: atomicon
 		CameraRange: 10c0

@@ -59,8 +59,9 @@ def kernel(sigma):
 class Layer:
     """Soft splats: accumulated density and a density-weighted value (heat for fire, light for smoke)."""
 
-    def __init__(self, w, h):
+    def __init__(self, w, h, ref=None):
         self.w, self.h = w, h
+        self.ref = ref or w     # width the blur and lighting scale with (blasts draw on a wider canvas)
         self.dens = np.zeros((h, w), np.float32)
         self.val = np.zeros((h, w), np.float32)
 
@@ -96,9 +97,9 @@ def layer_rgba(layer, dark, light, gain, tex=None):
     """Billowy smoke: opacity broken up by the texture, lit from the top left by the slope of its own density."""
     dens = layer.dens * gain * (1 if tex is None else tex)
     a = 1 - np.exp(-dens)
-    soft = gaussian_filter(dens, max(1.0, layer.w * 0.012))
+    soft = gaussian_filter(dens, max(1.0, layer.ref * 0.012))
     gy, gx = np.gradient(soft)
-    rel = -(gx + gy) / (soft + 0.15 * soft.max() + 1e-5) * layer.w * 0.03
+    rel = -(gx + gy) / (soft + 0.15 * soft.max() + 1e-5) * layer.ref * 0.03
     v = np.clip(0.25 + 0.5 * layer.mean() + 0.45 * np.tanh(rel), 0, 1)
     if tex is not None:
         v = np.clip(v * (0.8 + 0.25 * tex), 0, 1)
@@ -116,7 +117,7 @@ def compose(fire_l, smoke_l, dust_l, glow=0.4, fire_tex=None, smoke_tex=None, sm
     fa = 1 - np.exp(-fire_l.dens * 1.6 * tex ** 1.5)
     fa *= fire.smoothstep(0.08, 0.32, heat)
     if glow > 0:
-        lum = gaussian_filter(fa * heat, max(1.5, fire_l.w * 0.035)) * glow
+        lum = gaussian_filter(fa * heat, max(1.5, fire_l.ref * 0.035)) * glow
         out = over(np.dstack([np.broadcast_to([1.0, 0.5, 0.13], lum.shape + (3,)), np.clip(lum, 0, 0.8)]), out)
     return over(np.dstack([fire.ramp(np.clip(heat ** 0.9, 0, 1)), fa]), out)
 
@@ -136,8 +137,12 @@ def blast(R, frames, seed, air=False, fire_amt=1.0, smoke=1.0, dark=0.0, dust=1.
     """One explosion. R = fireball radius in world px. Returns (frames, anchor): anchor = impact pixel."""
     rng = np.random.default_rng(seed)
     W, H = size or (R * 5.4, R * (5.0 if air else 6.2) + column * R * 2.5)
+    ref = int(W * d) // 2 * 2
+    # A roomier canvas (more below for the dust apron, more above for the smoke), faded out towards a rounded rim
+    # and cropped to what was drawn (fit): the old tight frame cut smoke and dust off in a hard square.
+    W, H = W * 1.35, H * (1.6 if air else 1.75)
     w, h = int(W * d) // 2 * 2, int(H * d) // 2 * 2
-    ox, oy = w / 2, (h / 2 if air else h - 1.2 * R * d)
+    ox, oy = w / 2, (h / 2 if air else h - 2.4 * R * d)
     g = 0.11 * R                              # gravity, world px / frame^2
 
     def px(x, y, z):
@@ -187,7 +192,7 @@ def blast(R, frames, seed, air=False, fire_amt=1.0, smoke=1.0, dark=0.0, dust=1.
     tex_s = texture(rng, w, h, 0.14 * R * d, 4)
     out = []
     for f in range(frames):
-        fl, sl, dl = Layer(w, h), Layer(w, h), Layer(w, h)
+        fl, sl, dl = Layer(w, h, ref), Layer(w, h, ref), Layer(w, h, ref)
         life_end = np.clip((frames - 1 - f) / max(3, frames * 0.3), 0, 1)
 
         t = f - puffs["t0"]
@@ -254,7 +259,38 @@ def blast(R, frames, seed, air=False, fire_amt=1.0, smoke=1.0, dark=0.0, dust=1.
                         smoke_dark=SMOKE_DARK * (1 - 0.5 * dark), smoke_light=SMOKE_LIGHT * (1 - 0.45 * dark))
         frame[..., 3] *= np.clip((frames - 1 - f) / 2.5, 0, 1)
         out.append(frame.astype(np.float32))
-    return out, (ox, oy)
+    return fit(out, (ox, oy))
+
+
+def rounded_rim(h, w, inner=0.5, power=2.2):
+    """1 in the middle, easing to 0 at an oval touching the canvas sides (a squarer shape left flat caps): whatever
+    flies or drifts out that far thins away instead of ending on a straight frame edge."""
+    yy = (np.arange(h) + 0.5) / h * 2 - 1
+    xx = (np.arange(w) + 0.5) / w * 2 - 1
+    r = (np.abs(xx)[None, :] ** power + np.abs(yy)[:, None] ** power) ** (1 / power)
+    return 1 - fire.smoothstep(inner, 0.98, r)
+
+
+def fit(frames, anchor, margin=4, feather=6):
+    """Fade every frame towards a rounded rim, crop it to the box anything was drawn in (plus a margin) and
+    feather the cut, so no smoke or dust ever ends on a straight frame edge."""
+    vignette = rounded_rim(*frames[0].shape[:2])
+    frames = [np.dstack([fr[..., :3], fr[..., 3] * vignette]) for fr in frames]
+    alpha = np.max([fr[..., 3] for fr in frames], axis=0)
+    ys, xs = np.nonzero(alpha > 0.5 / 255)
+    x0, x1 = max(0, xs.min() - margin), min(alpha.shape[1], xs.max() + 1 + margin)
+    y0, y1 = max(0, ys.min() - margin), min(alpha.shape[0], ys.max() + 1 + margin)
+    x1 -= (x1 - x0) % 2
+    y1 -= (y1 - y0) % 2
+    h, w = y1 - y0, x1 - x0
+    ramp = lambda n: np.clip(np.minimum(np.arange(n) + 0.5, n - 0.5 - np.arange(n)) / feather, 0, 1)
+    rim = fire.smoothstep(0, 1, np.outer(ramp(h), ramp(w)))
+    out = []
+    for fr in frames:
+        fr = fr[y0:y1, x0:x1].copy()
+        fr[..., 3] *= rim
+        out.append(fr)
+    return out, (anchor[0] - x0, anchor[1] - y0)
 
 
 def scatter(base, anchor, hits, frames, seed, spread):

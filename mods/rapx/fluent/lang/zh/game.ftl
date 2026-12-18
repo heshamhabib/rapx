@@ -5414,7 +5414,11 @@ label-px-controls-title = 操作
 
 label-px-controls-unbound = （未设置）
 
-label-px-enemy-remaining-detail-forces = { $buildings } 座建筑 · { $mobile } 个单位
+label-px-enemy-remaining-detail-forces = { $buildings } 座建筑 · { $defences } 座防御 · { $mobile } 个单位
+label-px-enemy-lock-title = 目标已锁定
+label-px-enemy-lock-grid = 坐标 { $x },{ $y }
+label-px-enemy-lock-range = 距离: { $cells } 格
+label-px-enemy-lock-hull = 装甲: { $hull }%
 
 label-px-enemy-remaining-detail-structures = { $buildings } 座建筑 · { $mobile } 辆基地车
 

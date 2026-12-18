@@ -44,12 +44,19 @@ namespace OpenRA.Mods.RAPX.Graphics
 		readonly float tilt;
 		readonly float cellOpacity;
 		readonly float rimWidth;
+		readonly float scanPeriod;
+		readonly bool scanInward;
+		readonly float hotMix;
 
 		// cellOpacity multiplies the cells, dots and glow only (lower = more see-through grid);
-		// rimWidth thickens the ring at the exact radius (bold outline).
+		// rimWidth thickens the ring at the exact radius (bold outline); scanPeriod is seconds per sweep, and an inward
+		// scan closes in on the centre instead of rolling out (strike zones); hotMix is how much white the bright lines get.
 		public PxHexGridRenderable(WPos centerPosition, WDist radius, WDist hexSize, Color color, float opacity, bool lite, float tilt = 1f,
-			float cellOpacity = 1f, float rimWidth = 1f)
+			float cellOpacity = 1f, float rimWidth = 1f, float scanPeriod = 3.2f, bool scanInward = false, float hotMix = 0.55f)
 		{
+			this.hotMix = hotMix;
+			this.scanPeriod = scanPeriod;
+			this.scanInward = scanInward;
 			Pos = centerPosition;
 			this.radius = radius;
 			this.hexSize = hexSize;
@@ -66,7 +73,7 @@ namespace OpenRA.Mods.RAPX.Graphics
 		public bool IsDecoration => true;
 
 		public IRenderable WithZOffset(int newOffset) { return this; }
-		public IRenderable OffsetBy(in WVec vec) { return new PxHexGridRenderable(Pos + vec, radius, hexSize, color, opacity, lite, tilt, cellOpacity, rimWidth); }
+		public IRenderable OffsetBy(in WVec vec) { return new PxHexGridRenderable(Pos + vec, radius, hexSize, color, opacity, lite, tilt, cellOpacity, rimWidth, scanPeriod, scanInward, hotMix); }
 		public IRenderable AsDecoration() { return this; }
 		public IFinalizedRenderable PrepareRender(WorldRenderer wr) { return this; }
 		public void RenderDebugGeometry(WorldRenderer wr) { }
@@ -90,7 +97,7 @@ namespace OpenRA.Mods.RAPX.Graphics
 
 			var time = Game.RunTime / 1000f;
 			var cr = Game.Renderer.RgbaColorRenderer;
-			var hot = Lerp(color, Color.White, 0.55f);
+			var hot = Lerp(color, Color.White, hotMix);
 			var outline = Lerp(color, Color.Black, 0.7f);
 			var a = opacity;
 			var ca = a * cellOpacity;
@@ -109,8 +116,8 @@ namespace OpenRA.Mods.RAPX.Graphics
 					if (Length(HexCentre(q, rr, s, tilt)) <= limit)
 						cells.Add(new int2(q, rr));
 
-			var scan = Frac(time / 3.2f);
-			var scanRadius = (0.12f + 0.88f * scan) * r;
+			var scan = Frac(time / scanPeriod);
+			var scanRadius = (scanInward ? 1 - 0.88f * scan : 0.12f + 0.88f * scan) * r;
 			var scanFade = MathF.Sin(MathF.PI * scan);
 
 			// Soft glow just inside the ring, fading to nothing at the band's inner edge

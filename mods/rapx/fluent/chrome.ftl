@@ -99,6 +99,10 @@ label-support-timer-ally = ALLY
 label-support-timer-hostile = HOSTILE
 label-support-timer-ready = READY
 label-support-timer-hold = ON HOLD
+label-px-rail-online = ONLINE
+label-px-rail-detected = DETECTED
+label-px-rail-incoming = INCOMING
+label-px-rail-armed = ARMED
 
 button-command-bar-attack-move =
     .tooltip = Attack Move
@@ -406,7 +410,25 @@ label-px-enemy-remaining-structures = ENEMY STRUCTURES
 label-px-hud-powers = POWERS
 label-px-enemy-remaining-forces = ENEMY FORCES
 label-px-enemy-remaining-detail-structures = { $buildings } BUILDINGS · { $mobile } MCV
-label-px-enemy-remaining-detail-forces = { $buildings } BUILDINGS · { $mobile } UNITS
+label-px-enemy-remaining-detail-forces = { $buildings } BUILDINGS · { $defences } DEFENCES · { $mobile } UNITS
+label-px-enemy-lock-title = TARGET LOCKED
+label-px-enemy-lock-grid = GRID { $x },{ $y }
+label-px-enemy-lock-range = DST: { $cells } CELLS
+label-px-enemy-lock-hull = HULL: { $hull }%
+
+## Strike planning HUD (IDEA-60)
+label-px-strike-acquire = TARGET ACQUIRED
+label-px-strike-lock = TARGET LOCKED
+label-px-strike-confirm = CLICK AGAIN TO FIRE · RIGHT-CLICK TO ABORT
+label-px-strike-estimate = EST: { $buildings } BLDG · { $units } UNITS
+label-px-strike-friendly = FRIENDLY IN BLAST: { $count }
+label-px-strike-eta = ETA { $time }
+label-px-strike-incoming = INCOMING
+label-px-strike-inbound = STRIKE INBOUND
+label-px-strike-impact = IMPACT { $time }
+label-px-strike-report = STRIKE REPORT
+label-px-strike-report-kills = { $buildings } STRUCTURES · { $units } UNITS DESTROYED
+label-px-strike-report-losses = FRIENDLY LOSSES: { $count }
 
 ## PxCategoryBar (IDEA-05)
 label-px-category-all = All

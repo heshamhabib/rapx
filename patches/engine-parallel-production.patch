@@ -1,0 +1,36 @@
+diff -ru a/OpenRA.Mods.Common/Traits/BotModules/UnitBuilderBotModule.cs b/OpenRA.Mods.Common/Traits/BotModules/UnitBuilderBotModule.cs
+--- a/engine/OpenRA.Mods.Common/Traits/BotModules/UnitBuilderBotModule.cs	2026-12-18 15:37:35
++++ b/engine/OpenRA.Mods.Common/Traits/BotModules/UnitBuilderBotModule.cs	2026-12-18 15:37:34
+@@ -151,8 +151,8 @@
+ 			if (Info.UnitsToBuild.Count == 0)
+ 				return;
+ 
+-			// Pick a free queue
+-			var queue = queues.FirstOrDefault(q => !q.AllQueued().Any());
++			// Pick a queue with an idle production building
++			var queue = queues.FirstOrDefault(q => q.AllQueued().Count() < q.ParallelSlots);
+ 			if (queue == null)
+ 				return;
+ 
+@@ -178,7 +178,7 @@
+ 			ProductionQueue queue = null;
+ 			foreach (var pq in buildableInfo.Queue)
+ 			{
+-				queue = queuesByCategory[pq].FirstOrDefault(q => !q.AllQueued().Any());
++				queue = queuesByCategory[pq].FirstOrDefault(q => q.AllQueued().Count() < q.ParallelSlots);
+ 				if (queue != null)
+ 					break;
+ 			}
+diff -ru a/OpenRA.Mods.Common/Traits/Player/ProductionQueue.cs b/OpenRA.Mods.Common/Traits/Player/ProductionQueue.cs
+--- a/engine/OpenRA.Mods.Common/Traits/Player/ProductionQueue.cs	2026-12-18 15:37:35
++++ b/engine/OpenRA.Mods.Common/Traits/Player/ProductionQueue.cs	2026-12-18 15:37:34
+@@ -284,6 +284,9 @@
+ 			return Queue.Any(i => i.Item == actor.Name);
+ 		}
+ 
++		/// <summary>How many items this queue builds at the same time. Bots keep this many queued.</summary>
++		public virtual int ParallelSlots => 1;
++
+ 		public ProductionItem CurrentItem()
+ 		{
+ 			return Queue.ElementAtOrDefault(0);

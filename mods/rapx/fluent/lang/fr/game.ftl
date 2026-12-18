@@ -5414,7 +5414,11 @@ label-px-controls-title = Commandes
 
 label-px-controls-unbound = (non défini)
 
-label-px-enemy-remaining-detail-forces = { $buildings } BÂTIMENTS · { $mobile } UNITÉS
+label-px-enemy-remaining-detail-forces = { $buildings } BÂTIMENTS · { $defences } DÉFENSES · { $mobile } UNITÉS
+label-px-enemy-lock-title = CIBLE VERROUILLÉE
+label-px-enemy-lock-grid = GRILLE { $x },{ $y }
+label-px-enemy-lock-range = DST : { $cells } CASES
+label-px-enemy-lock-hull = COQUE : { $hull }%
 
 label-px-enemy-remaining-detail-structures = { $buildings } BÂTIMENTS · { $mobile } VCM
 

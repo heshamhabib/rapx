@@ -1,0 +1,25 @@
+diff --git a/OpenRA.Mods.Common/Projectiles/NukeLaunch.cs b/OpenRA.Mods.Common/Projectiles/NukeLaunch.cs
+index 56e7053..3119559 100644
+--- a/OpenRA.Mods.Common/Projectiles/NukeLaunch.cs
++++ b/OpenRA.Mods.Common/Projectiles/NukeLaunch.cs
+@@ -9,6 +9,7 @@
+  */
+ #endregion
+ 
++using System;
+ using System.Collections.Generic;
+ using System.Linq;
+ using OpenRA.Effects;
+@@ -174,5 +175,12 @@ public IEnumerable<IRenderable> Render(WorldRenderer wr)
+ 		}
+ 
+ 		public float FractionComplete => ticks * 1f / impactDelay;
++
++		// RAPX: read by the strike HUD (OpenRA.Mods.RAPX PxStrikeWatch, IDEA-60)
++		public Player FiredBy => firedBy;
++		public WeaponInfo Weapon => weapon;
++		public WPos TargetPosition => descendTarget;
++		public int TicksToImpact => Math.Max(0, launchDelay) + impactDelay - ticks;
++		public bool Detonated => detonated;
+ 	}
+ }

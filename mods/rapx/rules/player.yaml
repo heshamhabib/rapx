@@ -124,8 +124,9 @@ Player:
 		Icon: coast
 		Order: 40
 	TechTree:
+	# Parallel queues: every factory/airfield/yard builds its own item at once (2026-12-18), so SpeedUp is off.
 	# LowPowerModifier 100 on every queue: low power never slows building or training (user's call 2026-12-13)
-	ClassicProductionQueue@Building:
+	PxParallelProductionQueue@Building:
 		Type: Building
 		DisplayOrder: 0
 		LowPowerModifier: 100
@@ -138,8 +139,8 @@ Player:
 		QueuedAudio: Building
 		OnHoldAudio: OnHold
 		CancelledAudio: Cancelled
-		SpeedUp: True
-	ClassicProductionQueue@Defense:
+		SpeedUp: False
+	PxParallelProductionQueue@Defense:
 		Type: Defense
 		DisplayOrder: 1
 		LowPowerModifier: 100
@@ -152,8 +153,8 @@ Player:
 		QueuedAudio: Building
 		OnHoldAudio: OnHold
 		CancelledAudio: Cancelled
-		SpeedUp: True
-	ClassicProductionQueue@Vehicle:
+		SpeedUp: False
+	PxParallelProductionQueue@Vehicle:
 		Type: Vehicle
 		DisplayOrder: 3
 		LowPowerModifier: 100
@@ -166,9 +167,8 @@ Player:
 		QueuedAudio: Building
 		OnHoldAudio: OnHold
 		CancelledAudio: Cancelled
-		SpeedUp: True
-		BuildTimeSpeedReduction: 100, 75, 60, 50
-	ClassicProductionQueue@Infantry:
+		SpeedUp: False
+	PxParallelProductionQueue@Infantry:
 		Type: Infantry
 		DisplayOrder: 2
 		LowPowerModifier: 100
@@ -181,8 +181,8 @@ Player:
 		QueuedAudio: Training
 		OnHoldAudio: OnHold
 		CancelledAudio: Cancelled
-		SpeedUp: True
-	ClassicProductionQueue@Ship:
+		SpeedUp: False
+	PxParallelProductionQueue@Ship:
 		Type: Ship
 		DisplayOrder: 5
 		LowPowerModifier: 100
@@ -195,7 +195,7 @@ Player:
 		QueuedAudio: Building
 		OnHoldAudio: OnHold
 		CancelledAudio: Cancelled
-		SpeedUp: True
+		SpeedUp: False
 	PxAirfieldProductionQueue@Aircraft:
 		Type: Aircraft
 		DisplayOrder: 4
@@ -209,7 +209,7 @@ Player:
 		QueuedAudio: Building
 		OnHoldAudio: OnHold
 		CancelledAudio: Cancelled
-		SpeedUp: True
+		SpeedUp: False
 	PlaceBuilding:
 		NewOptionsNotification: NewOptions
 		CannotPlaceNotification: BuildingCannotPlaceAudio

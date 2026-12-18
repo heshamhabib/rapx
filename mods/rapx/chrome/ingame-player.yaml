@@ -15,28 +15,16 @@ Container@PLAYER_WIDGETS:
 		Container@SUPPORT_POWERS:
 			Logic: SupportPowerBinLogic
 			X: 10
-			Y: 36
+			Y: 28
 			Children:
 				PxSupportPowers@SUPPORT_PALETTE:
-					IconSize: 80, 76
-					IconMargin: 8
-					TooltipContainer: TOOLTIP_CONTAINER
+					X: 14
+					IconSize: 52, 42
+					IconMargin: 4
 					ReadyText: supportpowers-support-powers-palette.ready
 					HoldText: supportpowers-support-powers-palette.hold
 					HotkeyPrefix: SupportPower
 					HotkeyCount: 6
-		PxSupportPowerTimer@SUPPORT_POWER_TIMER:
-			X: 102
-			Y: 36
-			Width: 330
-			Order: Descending
-		PxHudCollapse@SUPPORT_POWERS_TOGGLE:
-			X: 10
-			Y: 10
-			Width: 80
-			Height: 20
-			Text: label-px-hud-powers
-			Targets: SUPPORT_PALETTE, SUPPORT_POWER_TIMER
 		PxTreatyBanner@PX_TREATY_BANNER:
 			X: (WINDOW_WIDTH - 320 - WIDTH) / 2
 			Y: 0
@@ -45,15 +33,15 @@ Container@PLAYER_WIDGETS:
 		PxEnemyRemaining@PX_ENEMY_REMAINING:
 			X: WINDOW_WIDTH - 320 - WIDTH - 10
 			Y: 10
-			Width: 230
+			Width: 300
 			Height: 46
 		PxHudCollapse@PX_ENEMY_REMAINING_TOGGLE:
-			X: WINDOW_WIDTH - 320 - 230 - 10 - 4 - WIDTH
+			X: WINDOW_WIDTH - 320 - 300 - 10 - 4 - WIDTH
 			Y: 10
 			Width: 16
 			Height: 46
 			Vertical: true
-			CollapsedOffset: 234, 0
+			CollapsedOffset: 304, 0
 			Targets: PX_ENEMY_REMAINING
 		Background@PX_SELECTION_PANEL:
 			Logic: PxSelectionPanelLogic

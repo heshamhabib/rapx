@@ -364,8 +364,7 @@ void main()
 		float r3 = 0.0;
 		float r4 = 0.0;
 
-		// Rain seen fully from the air keeps only r1 and r2 (below), so r3 and r4 are not drawn at all then
-		if (Detail >= 0.5 && AerialRain < 1.0)
+		if (Detail >= 0.5)
 		{
 			r3 = RainLayer(view + Scroll * 1.3, slant * 1.2, vec2(22.0, 170.0), 1750.0, 0.55, 1.7, 0.32 * Rain * gust, 3.0);
 			if (Detail >= 1.5)

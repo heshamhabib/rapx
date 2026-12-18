@@ -237,6 +237,9 @@
 World:
 	Inherits: ^BaseWorld
 	PxSpriteLoadPolicy:
+	# Strike HUD over nuclear missiles in flight + strike report (IDEA-60); enemies see the impact point too
+	PxStrikeWatch:
+		RevealTargetToEnemies: true
 	PxShuffleMusic:
 	PxStrikeFormations:
 	ChatCommands:

@@ -551,13 +551,21 @@ namespace OpenRA.Platforms.Default
 			SetSampleOffset(seconds);
 		}
 
+		// RAPX: length of a source fed by several queued buffers (AL_BUFFER only reports one of them).
+		protected int QueuedSamples = -1;
+
 		protected void SetSampleOffset(float seconds)
 		{
-			AL10.alGetSourcei(Source, AL10.AL_BUFFER, out var buffer);
-			AL10.alGetBufferi((uint)buffer, AL10.AL_SIZE, out var size);
-			AL10.alGetBufferi((uint)buffer, AL10.AL_CHANNELS, out var channels);
-			AL10.alGetBufferi((uint)buffer, AL10.AL_BITS, out var bits);
-			var samples = size / Math.Max(1, channels * bits / 8);
+			var samples = QueuedSamples;
+			if (samples < 0)
+			{
+				AL10.alGetSourcei(Source, AL10.AL_BUFFER, out var buffer);
+				AL10.alGetBufferi((uint)buffer, AL10.AL_SIZE, out var size);
+				AL10.alGetBufferi((uint)buffer, AL10.AL_CHANNELS, out var channels);
+				AL10.alGetBufferi((uint)buffer, AL10.AL_BITS, out var bits);
+				samples = size / Math.Max(1, channels * bits / 8);
+			}
+
 			var offset = Math.Clamp((int)(seconds * SampleRate), 0, Math.Max(0, samples - 1));
 			AL10.alSourcei(Source, AL11.AL_SAMPLE_OFFSET, offset);
 		}
@@ -568,6 +576,10 @@ namespace OpenRA.Platforms.Default
 		static readonly byte[] SilentData = new byte[2];
 		readonly CancellationTokenSource cts = new();
 		readonly Task playTask;
+
+		// RAPX: seconds decoded before playback starts, then per queued chunk.
+		const int FirstChunkSeconds = 2;
+		const int NextChunkSeconds = 10;
 
 		// RAPX: a seek made while the track is still decoding is applied once it is loaded.
 		bool loaded;
@@ -583,98 +595,148 @@ namespace OpenRA.Platforms.Default
 
 			playTask = Task.Run(async () =>
 			{
-				MemoryStream memoryStream;
-				using (stream)
-				{
-					try
-					{
-						memoryStream = new MemoryStream((int)stream.Length);
-					}
-					catch (NotSupportedException)
-					{
-						// Fallback for stream types that don't support Length.
-						memoryStream = new MemoryStream();
-					}
+				// RAPX: start playing as soon as the first seconds are decoded and queue the rest behind them in
+				// chunks. Decoding a whole MP3 before the first note took 0.6 s idle and 2.3 s+ while the main menu
+				// was loading, which is how long the menu music stayed silent at startup.
+				var frameBytes = Math.Max(1, channels * sampleBits / 8);
+				var chunk = new byte[NextChunkSeconds * sampleRate * frameBytes];
+				var wanted = FirstChunkSeconds * sampleRate * frameBytes;
+				var buffers = new List<OpenAlSoundSource>();
+				long queuedBytes = 0;
 
-					try
-					{
-						await stream.CopyToAsync(memoryStream, 81920, cts.Token);
-					}
-					catch (TaskCanceledException)
-					{
-						// Sound was stopped early, cleanup the unused buffer and exit.
-						AL10.alSourceStop(source);
-						AL10.alSourcei(source, AL10.AL_BUFFER, 0);
-						silentSource.Dispose();
-						return;
-					}
+				void Cleanup()
+				{
+					AL10.alSourceStop(source);
+					AL10.alSourcei(source, AL10.AL_BUFFER, 0);
+					silentSource.Dispose();
+					foreach (var b in buffers)
+						b.Dispose();
 				}
 
-				var data = memoryStream.GetBuffer();
-				var dataLength = (int)memoryStream.Length;
-				var bytesPerSample = sampleBits / 8f;
-				var lengthInSecs = dataLength / (channels * bytesPerSample * sampleRate);
-				using (var soundSource = new OpenAlSoundSource(data, dataLength, channels, sampleBits, sampleRate))
+				using (stream)
 				{
-					// Need to stop the source, before attaching the real input and deleting the silent one.
-					AL10.alSourceStop(source);
-					AL10.alSourcei(source, AL10.AL_BUFFER, (int)soundSource.Buffer);
-					silentSource.Dispose();
-
-					lock (cts)
+					while (true)
 					{
-						loaded = true;
-						if (!cts.IsCancellationRequested)
+						int length;
+						try
 						{
-							// TODO: A race condition can happen between the state check and playing/rewinding if a
-							// user pauses/resumes at the right moment. The window of opportunity is small and the
-							// consequences are minor, so for now we'll ignore it.
-							AL10.alGetSourcei(Source, AL10.AL_SOURCE_STATE, out var state);
-							if (state != AL10.AL_STOPPED)
+							length = ReadChunk(stream, chunk, wanted, frameBytes, cts.Token);
+						}
+						catch (OperationCanceledException)
+						{
+							// Sound was stopped early, cleanup the unused buffers and exit.
+							Cleanup();
+							return;
+						}
+
+						if (length == 0)
+							break;
+
+						var buffer = new OpenAlSoundSource(chunk, length, channels, sampleBits, sampleRate);
+						buffers.Add(buffer);
+						lock (cts)
+						{
+							if (cts.IsCancellationRequested)
 							{
-								AL10.alSourcePlay(source);
-								if (pendingSeek >= 0)
-									SetSampleOffset(pendingSeek);
+								Cleanup();
+								return;
+							}
+
+							if (buffers.Count == 1)
+							{
+								// Need to stop the source and detach the silent buffer before queueing real ones.
+								AL10.alSourceStop(source);
+								AL10.alSourcei(source, AL10.AL_BUFFER, 0);
+								AL10.alSourceQueueBuffers(source, 1, new[] { buffer.Buffer });
+
+								// TODO: A race condition can happen between the state check and playing/rewinding if a
+								// user pauses/resumes at the right moment. The window of opportunity is small and the
+								// consequences are minor, so for now we'll ignore it.
+								AL10.alGetSourcei(Source, AL10.AL_SOURCE_STATE, out var state);
+								if (state != AL10.AL_STOPPED)
+									AL10.alSourcePlay(source);
+								else
+								{
+									// A stopped sound indicates it was paused before we finishing loaded.
+									// We don't want to start playing it right away.
+									// We rewind the source so when it is started, it plays from the beginning.
+									AL10.alSourceRewind(source);
+								}
 							}
 							else
 							{
-								// A stopped sound indicates it was paused before we finishing loaded.
-								// We don't want to start playing it right away.
-								// We rewind the source so when it is started, it plays from the beginning.
-								AL10.alSourceRewind(source);
-								if (pendingSeek >= 0)
-									SetSampleOffset(pendingSeek);
+								// A playing source that ran out of queued audio stops; carry on from where it ran out.
+								AL10.alGetSourcei(Source, AL10.AL_SOURCE_STATE, out var state);
+								AL10.alSourceQueueBuffers(source, 1, new[] { buffer.Buffer });
+								if (state == AL10.AL_STOPPED)
+								{
+									AL10.alSourcePlay(source);
+									AL10.alSourcei(source, AL11.AL_SAMPLE_OFFSET, (int)(queuedBytes / frameBytes));
+								}
 							}
 						}
+
+						queuedBytes += length;
+						wanted = chunk.Length;
 					}
-
-					while (!cts.IsCancellationRequested)
-					{
-						// Need to check seek before state. Otherwise, the music can stop after our state check at
-						// which point the seek will be zero, meaning we'll wait the full track length before seeing it
-						// has stopped.
-						var currentSeek = SeekPosition;
-
-						AL10.alGetSourcei(Source, AL10.AL_SOURCE_STATE, out var state);
-						if (state == AL10.AL_STOPPED)
-							break;
-
-						try
-						{
-							// Wait until the track is due to complete, and at most 60 times a second to prevent a
-							// busy-wait. RAPX: re-check at least 4 times a second, as a seek can move the end closer.
-							var delaySecs = Math.Clamp(lengthInSecs - currentSeek, 1 / 60f, 0.25f);
-							await Task.Delay(TimeSpan.FromSeconds(delaySecs), cts.Token);
-						}
-						catch (TaskCanceledException)
-						{
-							// Sound was stopped early, allow normal cleanup to occur.
-						}
-					}
-
-					AL10.alSourcei(Source, AL10.AL_BUFFER, 0);
 				}
+
+				silentSource.Dispose();
+				var lengthInSecs = queuedBytes / (float)(frameBytes * sampleRate);
+				lock (cts)
+				{
+					loaded = true;
+					QueuedSamples = (int)(queuedBytes / frameBytes);
+					if (!cts.IsCancellationRequested && pendingSeek >= 0)
+						SetSampleOffset(pendingSeek);
+				}
+
+				while (!cts.IsCancellationRequested)
+				{
+					// Need to check seek before state. Otherwise, the music can stop after our state check at
+					// which point the seek will be zero, meaning we'll wait the full track length before seeing it
+					// has stopped.
+					var currentSeek = SeekPosition;
+
+					AL10.alGetSourcei(Source, AL10.AL_SOURCE_STATE, out var state);
+					if (state == AL10.AL_STOPPED)
+						break;
+
+					try
+					{
+						// Wait until the track is due to complete, and at most 60 times a second to prevent a
+						// busy-wait. RAPX: re-check at least 4 times a second, as a seek can move the end closer.
+						var delaySecs = Math.Clamp(lengthInSecs - currentSeek, 1 / 60f, 0.25f);
+						await Task.Delay(TimeSpan.FromSeconds(delaySecs), cts.Token);
+					}
+					catch (TaskCanceledException)
+					{
+						// Sound was stopped early, allow normal cleanup to occur.
+					}
+				}
+
+				AL10.alSourceStop(source);
+				AL10.alSourcei(Source, AL10.AL_BUFFER, 0);
+				foreach (var b in buffers)
+					b.Dispose();
 			});
+		}
+
+		// RAPX: reads up to `wanted` bytes (whole sample frames) of decoded audio; 0 at the end of the stream.
+		static int ReadChunk(Stream stream, byte[] chunk, int wanted, int frameBytes, CancellationToken token)
+		{
+			var filled = 0;
+			while (filled < wanted)
+			{
+				token.ThrowIfCancellationRequested();
+				var read = stream.Read(chunk, filled, wanted - filled);
+				if (read <= 0)
+					break;
+
+				filled += read;
+			}
+
+			return filled - filled % frameBytes;
 		}
 
 		public override void Seek(float seconds)

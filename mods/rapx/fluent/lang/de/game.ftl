@@ -5424,7 +5424,23 @@ label-px-controls-title = Steuerung
 
 label-px-controls-unbound = (nicht belegt)
 
-label-px-enemy-remaining-detail-forces = { $buildings } GEBÄUDE · { $mobile } EINHEITEN
+label-px-enemy-remaining-detail-forces = { $buildings } GEBÄUDE · { $defences } ABWEHR · { $mobile } EINHEITEN
+label-px-enemy-lock-title = ZIEL ERFASST
+label-px-enemy-lock-grid = RASTER { $x },{ $y }
+label-px-enemy-lock-range = DST: { $cells } FELDER
+label-px-enemy-lock-hull = HÜLLE: { $hull }%
+label-px-strike-acquire = ZIEL ERFASST
+label-px-strike-lock = ZIEL AUFGESCHALTET
+label-px-strike-confirm = ERNEUT KLICKEN ZUM FEUERN · RECHTSKLICK BRICHT AB
+label-px-strike-estimate = PROG: { $buildings } GEB · { $units } EINH
+label-px-strike-friendly = EIGENE IM RADIUS: { $count }
+label-px-strike-eta = ETA { $time }
+label-px-strike-incoming = EINSCHLAG DROHT
+label-px-strike-inbound = SCHLAG UNTERWEGS
+label-px-strike-impact = EINSCHLAG { $time }
+label-px-strike-report = SCHADENSBERICHT
+label-px-strike-report-kills = { $buildings } GEBÄUDE · { $units } EINHEITEN ZERSTÖRT
+label-px-strike-report-losses = EIGENE VERLUSTE: { $count }
 
 label-px-enemy-remaining-detail-structures = { $buildings } GEBÄUDE · { $mobile } MBF
 

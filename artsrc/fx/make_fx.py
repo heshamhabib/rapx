@@ -52,12 +52,19 @@ def save(name, frames, sequence_opts):
     return name, len(frames), sequence_opts
 
 
+def rim(r, inner=0.72, outer=0.97):
+    """Soft fade before the frame edge (r = 1 touches it), so noisy edges never end on a straight line."""
+    t = np.clip((r - inner) / (outer - inner), 0, 1)
+    return 1 - t * t * (3 - 2 * t)
+
+
 def puff(size=72):
     """Soft billowy smoke ball: white, shaded darker at the bottom, alpha from lumpy noise."""
     x, y = grid((size, size))
     r = np.sqrt(x ** 2 + y ** 2) / (size / 2)
     n = noise((size, size), 5)
     a = np.clip((1 - r - (n - 0.5) * 0.9) * 2.2, 0, 1) ** 1.5
+    a *= rim(r)     # the noise pushed lumps out to the frame edge, which cut them flat
     a = gaussian_filter(a, 1.2)
     shade = np.clip(0.95 - (y / size) * 0.5 + (n - 0.5) * 0.35, 0.45, 1)
     return np.dstack([shade, shade, shade, a * 0.9])
@@ -136,7 +143,7 @@ def scorch(w=240, h=130):
     x, y = grid((w, h))
     r = np.sqrt((x / (w / 2)) ** 2 + (y / (h / 2)) ** 2)
     n = noise((w, h), 6)
-    a = np.clip((1 - r - (n - 0.5) * 0.7) * 2.5, 0, 1) * 0.85
+    a = np.clip((1 - r - (n - 0.5) * 0.7) * 2.5, 0, 1) * 0.85 * rim(r)
     v = 0.06 + n * 0.08
     return np.dstack([v * 1.1, v, v * 0.9, a])
 
@@ -148,7 +155,7 @@ def shockwave(size=128, n=6):
     r = np.sqrt(x ** 2 + (y * 2) ** 2) / (size / 2)
     for i in range(n):
         t = (i + 1) / n
-        ring = np.exp(-((r - t * 0.9) / (0.08 + 0.1 * t)) ** 2) * (1 - t * 0.7)
+        ring = np.exp(-((r - t * 0.9) / (0.08 + 0.1 * t)) ** 2) * (1 - t * 0.7) * rim(r, 0.8, 1.0)
         frames.append(np.dstack([np.ones_like(r), np.ones_like(r) * 0.95, np.ones_like(r) * 0.9, ring]))
     return frames
 

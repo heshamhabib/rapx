@@ -223,9 +223,18 @@ def over(top, bottom):
     return np.dstack([rgb, a])
 
 
+def side_fade(h, w, band=0.12):
+    """Fades the base surge out before the left, right and bottom frame edges (it spreads wider than the canvas
+    and ended on straight lines); the top is left alone, the cap never reaches it."""
+    ramp = lambda n: fire.smoothstep(0, band * n, np.arange(n) + 0.5)
+    return np.outer(ramp(h)[::-1], np.minimum(ramp(w), ramp(w)[::-1]))
+
+
 def main():
     fr, (ax, ay) = frames()
     h, w, _ = fr[0].shape
+    fade = side_fade(h, w)
+    fr = [np.dstack([f[..., :3], f[..., 3] * fade]) for f in fr]
     cols = max(1, 4096 // w)
     rows = (len(fr) + cols - 1) // cols
     sheet = np.zeros((h * rows, w * cols, 4), np.float32)

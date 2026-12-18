@@ -5414,7 +5414,11 @@ label-px-controls-title = Điều khiển
 
 label-px-controls-unbound = (chưa đặt)
 
-label-px-enemy-remaining-detail-forces = { $buildings } CÔNG TRÌNH · { $mobile } ĐƠN VỊ
+label-px-enemy-remaining-detail-forces = { $buildings } CÔNG TRÌNH · { $defences } PHÒNG THỦ · { $mobile } ĐƠN VỊ
+label-px-enemy-lock-title = ĐÃ KHÓA MỤC TIÊU
+label-px-enemy-lock-grid = LƯỚI { $x },{ $y }
+label-px-enemy-lock-range = KC: { $cells } Ô
+label-px-enemy-lock-hull = GIÁP: { $hull }%
 
 label-px-enemy-remaining-detail-structures = { $buildings } CÔNG TRÌNH · { $mobile } MCV
 

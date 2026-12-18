@@ -28,6 +28,7 @@ engine-shared-sprites.patch
 engine-text-notification-pools.patch
 engine-viewport-clamp.patch
 engine-optional-extras-buttons.patch
+engine-parallel-production.patch
 engine-nuke-descent.patch
 engine-intel-uhd-debug-callback.patch
 engine-radar-resize.patch
@@ -47,6 +48,8 @@ engine-music-track-picks.patch
 engine-nuke-impact-siren.patch
 engine-flight-model.patch
 engine-perf-audit.patch
+engine-music-quick-start.patch
+engine-strike-hud.patch
 ```
 
 ## Upgrading the engine

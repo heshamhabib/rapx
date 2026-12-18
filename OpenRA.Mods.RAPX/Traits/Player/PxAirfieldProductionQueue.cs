@@ -13,25 +13,24 @@ using System.Collections.Generic;
 using System.Linq;
 using OpenRA.Mods.Common;
 using OpenRA.Mods.Common.Traits;
-using OpenRA.Primitives;
 using OpenRA.Traits;
 
 namespace OpenRA.Mods.RAPX.Traits
 {
 	[TraitLocation(SystemActors.Player)]
-	[Desc("Classic production queue that limits planes to the parking slots of the player's airfields (IDEA-06).",
+	[Desc("Parallel production queue (PxParallelProductionQueue) that limits planes to the parking slots of the player's airfields (IDEA-06).",
 		"A plane uses slots when one of its Rearmable.RearmActors has Reservable.SlotOffsets.",
 		"Helicopters (Aircraft.CanHover) never use slots.",
 		"Carrier decks (PxCarrierDeck) add their slots.",
 		"The Fatman bomber field (PxFatmanStrikePower) and its bomber (PxStrategicBomber) stay out of the pool.",
 		"Airborne Bases (PxAirliftBase) have a pool of their own for the airlift transports (PxAirlift).",
 		"Planes owned + planes queued can't exceed the total slots: the buttons grey out and extra orders are dropped.")]
-	public class PxAirfieldProductionQueueInfo : ClassicProductionQueueInfo
+	public class PxAirfieldProductionQueueInfo : PxParallelProductionQueueInfo
 	{
 		public override object Create(ActorInitializer init) { return new PxAirfieldProductionQueue(init, this); }
 	}
 
-	public class PxAirfieldProductionQueue : ClassicProductionQueue
+	public class PxAirfieldProductionQueue : PxParallelProductionQueue
 	{
 		readonly Actor self;
 		readonly Dictionary<ActorInfo, bool> usesSlots = new();
@@ -146,8 +145,6 @@ namespace OpenRA.Mods.RAPX.Traits
 
 			var producers = self.World.ActorsWithTrait<Production>()
 				.Where(x => x.Actor.Owner == self.Owner && !x.Trait.IsTraitDisabled && x.Trait.Info.Produces.Contains(type))
-				.OrderByDescending(x => x.Actor.TraitOrDefault<PrimaryBuilding>()?.IsPrimary == true)
-				.ThenByDescending(x => x.Actor.ActorID)
 				.ToList();
 
 			// No building of this type (e.g. the helipad was lost after the order): wait for one instead of letting
@@ -155,26 +152,7 @@ namespace OpenRA.Mods.RAPX.Traits
 			if (producers.Count == 0)
 				return false;
 
-			foreach (var p in producers)
-			{
-				if (p.Trait.IsTraitPaused)
-					continue;
-
-				var inits = new TypeDictionary
-				{
-					new OwnerInit(self.Owner),
-					new FactionInit(BuildableInfo.GetInitialFaction(unit, p.Trait.Faction))
-				};
-
-				var item = Queue.First(i => i.Done && i.Item == unit.Name);
-				if (p.Trait.Produce(p.Actor, unit, type, inits, item.TotalCost))
-				{
-					EndProduction(item);
-					return true;
-				}
-			}
-
-			return false;
+			return ProduceAt(unit, type, producers);
 		}
 
 		protected override void BeginProduction(ProductionItem item, bool hasPriority)

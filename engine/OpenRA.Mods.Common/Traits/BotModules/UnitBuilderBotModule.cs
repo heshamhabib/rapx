@@ -151,8 +151,8 @@ namespace OpenRA.Mods.Common.Traits
 			if (Info.UnitsToBuild.Count == 0)
 				return;
 
-			// Pick a free queue
-			var queue = queues.FirstOrDefault(q => !q.AllQueued().Any());
+			// Pick a queue with an idle production building
+			var queue = queues.FirstOrDefault(q => q.AllQueued().Count() < q.ParallelSlots);
 			if (queue == null)
 				return;
 
@@ -178,7 +178,7 @@ namespace OpenRA.Mods.Common.Traits
 			ProductionQueue queue = null;
 			foreach (var pq in buildableInfo.Queue)
 			{
-				queue = queuesByCategory[pq].FirstOrDefault(q => !q.AllQueued().Any());
+				queue = queuesByCategory[pq].FirstOrDefault(q => q.AllQueued().Count() < q.ParallelSlots);
 				if (queue != null)
 					break;
 			}

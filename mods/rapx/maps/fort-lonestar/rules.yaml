@@ -86,7 +86,7 @@ FORTCRATE:
 		ValidFactions: allies
 
 Player:
-	ClassicProductionQueue@Infantry:
+	PxParallelProductionQueue@Infantry:
 		BuildDurationModifier: 250
 	-EnemyWatcher:
 	Shroud:

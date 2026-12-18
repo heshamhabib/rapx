@@ -284,6 +284,9 @@ namespace OpenRA.Mods.Common.Traits
 			return Queue.Any(i => i.Item == actor.Name);
 		}
 
+		/// <summary>How many items this queue builds at the same time. Bots keep this many queued.</summary>
+		public virtual int ParallelSlots => 1;
+
 		public ProductionItem CurrentItem()
 		{
 			return Queue.ElementAtOrDefault(0);
