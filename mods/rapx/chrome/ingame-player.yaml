@@ -1048,6 +1048,8 @@ Container@PLAYER_WIDGETS:
 							X: 12
 							Y: 92
 							TooltipContainer: TOOLTIP_CONTAINER
+							# Details open with the info button on each card, not on hover (2026-12-19)
+							PinnedTooltipContainer: PX_PINNED_INFO
 							ReadyText: productionpalette-sidebar-production-palette.ready
 							HoldText: productionpalette-sidebar-production-palette.hold
 							IconSize: 96, 58

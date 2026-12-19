@@ -1217,15 +1217,6 @@ actor-jet-vulcan =
         代次：2
         装备国家：英国
 
-actor-jet-x47 =
-    .name = AX-47 魟鱼
-    .description =
-        无人作战无人机。
-        便宜，生命值低
-        克制：步兵和轻装甲
-        原型机，每名玩家限 1 架
-        装备国家：美国
-
 actor-jet-yak141 =
     .name = Yk-141 自由式
     .description =
@@ -2945,10 +2936,6 @@ catalogue-jet-v22 =
 catalogue-jet-vulcan =
     .role = 重型轰炸机，第 2 代
     .lore = 火神：三角翼 V 系列轰炸机，英国打击基地的远程重拳。
-
-catalogue-jet-x47 =
-    .role = 作战无人机原型
-    .lore = 魟鱼：无人作战无人机。便宜而脆弱，但无需冒飞行员风险即可扫射步兵和轻装甲。每名玩家限一架。
 
 catalogue-jet-yak141 =
     .role = 垂直起降原型机

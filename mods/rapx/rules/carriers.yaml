@@ -765,10 +765,6 @@ JET.F14:
 	PxCarrierJet:
 		DeckTypes: Catapult
 
-JET.X47:
-	PxCarrierJet:
-		DeckTypes: Catapult
-
 JET.SEAVIXEN:
 	PxCarrierJet:
 		DeckTypes: Catapult

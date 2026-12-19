@@ -1831,20 +1831,6 @@ jet.vulcan:
 		Offset: 0,0
 		Scale: 0.5
 
-jet.x47:
-	px-icon:
-		Filename: ra|bits/hd/icons/ax-47-stingray.png
-		TilesetFilenames:
-			TEMPERAT: ra|bits/hd/icons/ax-47-stingray.png
-			SNOW: ra|bits/hd/icons/ax-47-stingray.png
-			DESERT: ra|bits/hd/icons/ax-47-stingray.png
-			INTERIOR: ra|bits/hd/icons/ax-47-stingray.png
-		Start: 0
-		Length: 1
-		Facings: 1
-		Offset: 0,0
-		Scale: 0.5
-
 jet.yak141:
 	px-icon:
 		Filename: ra|bits/hd/icons/yk-141-freestyler.png
@@ -3786,7 +3772,6 @@ sfng:
 		Facings: 1
 		Offset: 0,0
 		Scale: 0.5
-
 
 jet.su30:
 	px-icon:

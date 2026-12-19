@@ -166,9 +166,6 @@ LOADOUTS = {
     "jet.grom": {"real_length": 10.0, "gun": None, "stations": [
         {"weapon": "JetGBU", "internal": True, "shots": 2},
     ]},
-    "jet.x47": {"real_length": 11.6, "gun": None, "stations": [
-        {"weapon": "JetGBU", "internal": True, "shots": 2},
-    ]},
     # --- Attack helicopters (2026-11-08): missiles and pods fire from their pylons, reload in the field ----------
     # Each one has its own firepower: Hind all-rounder, Mi-35M rocket barrage, Ka-52 tank hunter, Gazelle light
     # missile scout, Tiger heavy multirole (missiles + rocket stream)

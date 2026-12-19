@@ -732,25 +732,6 @@ JET.VULCAN.Husk:
 	Tooltip:
 		Name: actor-jet-vulcan.name
 
-JET.X47:
-	WithPxJetTrail:
-		RequiresCondition: airborne
-		Wingtips: -113,1906,0, -113,-1906,0
-		Engines: -543,0,0
-
-JET.X47:
-	SpawnActorOnDeath:
-		Actor: JET.X47.Husk
-
-JET.X47.Husk:
-	Inherits: YAK.Husk
-	RenderSprites:
-		Image: jet.x47
-	WithPxCrashFx:
-		Size: 2.01
-	Tooltip:
-		Name: actor-jet-x47.name
-
 JET.YAK141:
 	WithPxJetTrail:
 		RequiresCondition: airborne

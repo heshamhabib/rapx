@@ -1217,15 +1217,6 @@ actor-jet-vulcan =
         Génération 2
         En service : Angleterre
 
-actor-jet-x47 =
-    .name = AX-47 Stingray
-    .description =
-        Drone de combat sans pilote.
-        Bon marché, peu résistant
-        Fort contre Infanterie et Blindés légers
-        Prototype, un par joueur
-        En service : États-Unis
-
 actor-jet-yak141 =
     .name = Yk-141 Freestyler
     .description =
@@ -2945,10 +2936,6 @@ catalogue-jet-v22 =
 catalogue-jet-vulcan =
     .role = Bombardier lourd, génération 2
     .lore = Le Volcan : un bombardier V à aile delta, l'arme lourde à long rayon d'action de l'Angleterre contre les bases.
-
-catalogue-jet-x47 =
-    .role = Prototype de drone de combat
-    .lore = Le Stingray : un drone de combat sans pilote. Bon marché et fragile, mais il mitraille l'infanterie et les blindés légers sans risquer de pilote. Un par joueur.
 
 catalogue-jet-yak141 =
     .role = Prototype à décollage vertical

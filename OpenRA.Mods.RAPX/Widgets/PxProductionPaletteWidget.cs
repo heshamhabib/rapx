@@ -48,12 +48,25 @@ namespace OpenRA.Mods.RAPX.Widgets
 		[Desc("Draw empty placeholder tiles to fill the visible rows.")]
 		public readonly bool DrawEmptySlots = true;
 
+		[Desc("Card details open with each card's info button and stay pinned beside the sidebar in this container",
+			"(PxPinnedTooltipContainer) instead of popping up on hover (2026-12-19). Empty: the stock hover tooltip.")]
+		public readonly string PinnedTooltipContainer = null;
+
 		readonly WorldRenderer worldRenderer;
 		readonly OrderManager orderManager;
 		readonly Dictionary<(string Actor, string Faction), (Sprite Sprite, PaletteReference Palette, bool Large)> sprites = new();
 		readonly Dictionary<string, string> names = new();
 		SpriteFont nameFont, progressFont, smallFont;
 		Sprite lockSprite;
+
+		// Info buttons: what was drawn last frame, which one the mouse is over, and the card whose details are pinned
+		static readonly System.Reflection.FieldInfo IconsField = typeof(ProductionPaletteWidget)
+			.GetField("icons", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+		readonly List<(Rectangle Tile, Rectangle Button, ActorInfo Item)> infoButtons = new();
+		PxPinnedTooltipContainerWidget pinnedContainer;
+		ActorInfo hoveredInfo, pinned;
+		Rectangle pinnedTile;
+		bool PinnedMode => !string.IsNullOrEmpty(PinnedTooltipContainer);
 
 		[ObjectCreator.UseCtor]
 		public PxProductionPaletteWidget(ModData modData, OrderManager orderManager, World world, WorldRenderer worldRenderer)
@@ -70,6 +83,86 @@ namespace OpenRA.Mods.RAPX.Widgets
 			progressFont = Game.Renderer.Fonts[ProgressFont];
 			smallFont = Game.Renderer.Fonts[SmallFont];
 			lockSprite = ChromeProvider.GetImage(BitsCollection, LockImage);
+		}
+
+		// The details only open with the info button: no tooltip on hover
+		public override void MouseEntered()
+		{
+			if (!PinnedMode)
+				base.MouseEntered();
+		}
+
+		public override void MouseExited()
+		{
+			if (!PinnedMode)
+				base.MouseExited();
+
+			hoveredInfo = null;
+		}
+
+		public override bool HandleMouseInput(MouseInput mi)
+		{
+			if (PinnedMode)
+			{
+				var hit = infoButtons.FirstOrDefault(b => b.Button.Contains(mi.Location));
+				if (mi.Event == MouseInputEvent.Move)
+					hoveredInfo = hit.Item;
+
+				if (hit.Item != null)
+				{
+					if (mi.Event == MouseInputEvent.Down && mi.Button == MouseButton.Left)
+						TogglePin(hit.Item, hit.Tile);
+
+					return true;
+				}
+			}
+
+			return base.HandleMouseInput(mi);
+		}
+
+		/// <summary>Presses the info button of the n-th visible card (dev scripts: DevScreenshots `infopin n`).</summary>
+		public void PressInfo(int index)
+		{
+			if (index >= 0 && index < infoButtons.Count)
+				TogglePin(infoButtons[index].Item, infoButtons[index].Tile);
+		}
+
+		void TogglePin(ActorInfo item, Rectangle tile)
+		{
+			Game.Sound.PlayNotification(World.Map.Rules, World.LocalPlayer, "Sounds", ClickSound, null);
+			if (pinned == item)
+			{
+				Unpin();
+				return;
+			}
+
+			pinnedContainer ??= Ui.Root.GetOrNull<PxPinnedTooltipContainerWidget>(PinnedTooltipContainer);
+			if (pinnedContainer == null)
+				return;
+
+			pinned = item;
+			pinnedTile = tile;
+			pinnedContainer.Anchor = new int2(RenderBounds.X - 22, tile.Y - 6);
+			pinnedContainer.SetTooltip(TooltipTemplate, new WidgetArgs
+			{
+				{ "player", World.LocalPlayer },
+				{ "getTooltipIcon", (Func<ProductionIcon>)PinnedIcon },
+				{ "world", World }
+			});
+		}
+
+		void Unpin()
+		{
+			pinned = null;
+			pinnedContainer?.RemoveTooltip();
+		}
+
+		ProductionIcon PinnedIcon()
+		{
+			if (pinned == null || IconsField?.GetValue(this) is not Dictionary<Rectangle, ProductionIcon> icons)
+				return null;
+
+			return icons.Values.FirstOrDefault(i => i.Actor == pinned);
 		}
 
 		(Sprite Sprite, PaletteReference Palette, bool Large) GetSprite(ActorInfo item, string faction, Player owner)
@@ -124,11 +217,56 @@ namespace OpenRA.Mods.RAPX.Widgets
 			var pios = queue.Actor.Owner.PlayerActor.TraitsImplementing<IProductionIconOverlay>().ToArray();
 			var faction = producer.Trait.Faction;
 
+			infoButtons.Clear();
 			foreach (var (rect, item) in visible)
 			{
 				var items = queued.Where(q => q.Item == item.Name).ToList();
 				DrawTile(rect, item, faction, producer.Actor.Owner, items, buildable.Contains(item.Name), item == hovered, pios);
+				if (PinnedMode)
+					DrawInfoButton(rect, item);
 			}
+
+			// The pinned card scrolled away or the tab changed: close its details
+			if (pinned != null && !visible.Any(v => v.Item == pinned))
+				Unpin();
+		}
+
+		void DrawInfoButton(Rectangle tile, ActorInfo item)
+		{
+			var b = new Rectangle(tile.Right - 22, tile.Y + 4, 18, 18);
+			infoButtons.Add((tile, b, item));
+			var isPinned = item == pinned;
+			var isHover = item == hoveredInfo;
+
+			if (isPinned)
+			{
+				// The pinned card: gold corner brackets and a lead line out to the details beside the sidebar
+				var c = Color.FromArgb(235, ReadyColor);
+				var cr = Game.Renderer.RgbaColorRenderer;
+				foreach (var (sx, sy) in new[] { (0, 0), (1, 0), (0, 1), (1, 1) })
+				{
+					var x = sx == 0 ? tile.Left + 1 : tile.Right - 1;
+					var y = sy == 0 ? tile.Top + 1 : tile.Bottom - 1;
+					var dx = sx == 0 ? 10 : -10;
+					var dy = sy == 0 ? 8 : -8;
+					cr.DrawLine(new float3(x, y, 0), new float3(x + dx, y, 0), 2, c);
+					cr.DrawLine(new float3(x, y, 0), new float3(x, y + dy, 0), 2, c);
+				}
+
+				// A short lead from the details panel to the sidebar's edge, level with the card (never across other cards)
+				var midY = tile.Y + tile.Height / 2;
+				cr.DrawLine(new float3(RenderBounds.X - 20, midY, 0), new float3(RenderBounds.X - 4, midY, 0), 1, Color.FromArgb(170, ReadyColor));
+				cr.FillRect(new float3(RenderBounds.X - 6, midY - 3, 0), new float3(RenderBounds.X - 2, midY + 3, 0), Color.FromArgb(220, ReadyColor));
+			}
+
+			// Steel button: dark plate, thin bevel, gold "i"; red rim on hover; solid gold when pinned
+			var plate = isPinned ? ReadyColor : isHover ? Color.FromArgb(235, 70, 14, 14) : Color.FromArgb(220, 16, 17, 20);
+			var rim = isPinned ? Color.FromArgb(255, 255, 236, 170) : isHover ? AccentColor : Color.FromArgb(200, 92, 94, 104);
+			var glyph = isPinned ? Color.FromArgb(20, 20, 20) : isHover ? Color.White : ReadyColor;
+			WidgetUtils.FillRectWithColor(b, plate);
+			WidgetUtils.FillRectWithColor(new Rectangle(b.X + 1, b.Y + 1, b.Width - 2, 1), Color.FromArgb(isPinned ? 120 : 60, 255, 255, 255));
+			DrawBorder(b, rim, 1);
+			DrawDossier(new float2(b.X + 9f, b.Y + (isHover && !isPinned ? 8.5f : 9.5f)), glyph, isPinned);
 		}
 
 		Rectangle TileRect(Rectangle rb, int index)
@@ -208,12 +346,43 @@ namespace OpenRA.Mods.RAPX.Widgets
 				DrawBorder(r, BorderColor, 1);
 		}
 
+		/// <summary>The info button's icon: an intel dossier, a file folder with a red "classified" stripe; open (the front
+		/// flap dropped, a white sheet showing) while its details are pinned.</summary>
+		static void DrawDossier(float2 c, Color color, bool open)
+		{
+			var cr = Game.Renderer.RgbaColorRenderer;
+			var stripe = Color.FromArgb(235, 214, 46, 46);
+			float3 P(float x, float y) => new(c.X + x, c.Y + y, 0);
+
+			// Back panel with its tab (top left)
+			cr.FillRect(P(-6, -4.5f), P(-1.5f, -4.5f), P(-0.5f, -3), P(-6, -3), color);
+			cr.FillRect(P(-6, -3), P(6, -3), P(6, 4.5f), P(-6, 4.5f), Color.FromArgb(color.A / 3, color));
+			cr.DrawRect(P(-6, -3), P(6, 4.5f), 1.2f, color);
+
+			if (open)
+			{
+				// A sheet sticking up out of the folder, its front flap dropped forward
+				var paper = Color.FromArgb(245, 250, 246, 236);
+				cr.FillRect(P(-4, -5.5f), P(4.5f, -5.5f), P(4.5f, 2), P(-4, 2), paper);
+				cr.DrawLine(P(-2.5f, -3.5f), P(3, -3.5f), 0.8f, Color.FromArgb(200, 60, 60, 60));
+				cr.DrawLine(P(-2.5f, -1.8f), P(3, -1.8f), 0.8f, Color.FromArgb(200, 60, 60, 60));
+				cr.FillRect(P(-6.5f, 0.5f), P(6.5f, 0.5f), P(5.5f, 5), P(-7.5f, 5), color);
+				cr.FillRect(P(-6.9f, 2.2f), P(6.1f, 2.2f), P(5.9f, 3.3f), P(-7.1f, 3.3f), stripe);
+			}
+			else
+			{
+				// Front flap closed over the back, the red stripe across it
+				cr.FillRect(P(-6, -1.5f), P(6, -1.5f), P(6, 4.5f), P(-6, 4.5f), color);
+				cr.FillRect(P(-6, 1), P(6, 1), P(6, 2.4f), P(-6, 2.4f), stripe);
+			}
+		}
+
 		void DrawProgress(Rectangle r, float2 center, ProductionItem first, int total)
 		{
 			if (first.Done)
 			{
 				var blink = orderManager.LocalFrameNumber * World.Timestep / 360 % 2 == 0;
-				DrawChip(new float2(r.Right - 5, r.Y + 5), ReadyText.ToUpperInvariant(),
+				DrawChip(new float2(r.Right - (PinnedMode ? 27 : 5), r.Y + 5), ReadyText.ToUpperInvariant(),
 					blink ? ReadyColor : Color.FromArgb(255, 236, 170), Color.FromArgb(20, 20, 20), true);
 			}
 			else
@@ -246,9 +415,9 @@ namespace OpenRA.Mods.RAPX.Widgets
 			}
 
 			if (first.Infinite)
-				DrawChip(new float2(r.Right - 5, r.Y + 5), "∞", ReadyColor, Color.FromArgb(20, 20, 20), true);
+				DrawChip(new float2(r.Right - (PinnedMode ? 27 : 5), r.Y + 5), "∞", ReadyColor, Color.FromArgb(20, 20, 20), true);
 			else if (total > 1 && !first.Done)
-				DrawChip(new float2(r.Right - 5, r.Y + 5), "×" + total.ToString(CultureInfo.InvariantCulture), ReadyColor, Color.FromArgb(20, 20, 20), true);
+				DrawChip(new float2(r.Right - (PinnedMode ? 27 : 5), r.Y + 5), "×" + total.ToString(CultureInfo.InvariantCulture), ReadyColor, Color.FromArgb(20, 20, 20), true);
 		}
 
 		void DrawChip(float2 anchor, string text, Color background, Color color, bool alignRight)

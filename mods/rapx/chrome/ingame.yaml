@@ -66,4 +66,7 @@ Container@INGAME_ROOT:
 		TooltipContainer@TOOLTIP_CONTAINER:
 			# Below the 32pt HD cursors (artsrc/px-cursors): the stock 0, 20 puts the text under the arrow
 			CursorOffset: 0, 32
+		# Card details opened with a production card's info button, held still beside the sidebar
+		# (OpenRA.Mods.RAPX/Widgets/PxPinnedTooltipContainerWidget.cs)
+		PxPinnedTooltipContainer@PX_PINNED_INFO:
 		MouseAttachment@MOUSE_ATTATCHMENT:

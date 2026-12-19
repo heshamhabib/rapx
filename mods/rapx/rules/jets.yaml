@@ -38,9 +38,6 @@ AFLD:
 	ProvidesPrerequisite@jetwing.yf23:
 		Factions: allies, usa
 		Prerequisite: jetwing.yf23
-	ProvidesPrerequisite@jetwing.x47:
-		Factions: usa
-		Prerequisite: jetwing.x47
 	ProvidesPrerequisite@jetwing.f2:
 		Factions: japan
 		Prerequisite: jetwing.f2
@@ -431,33 +428,6 @@ JET.YF23:
 		Speed: 240
 	PxNationalUnit:
 		Factions: allies, usa
-	Selectable:
-		Bounds: 3000, 2800, 0, 0
-		DecorationBounds: 3328, 3104, 0, 220
-	PxAltitudeScale:
-		LandedScale: 0.6
-	-WithShadow:
-	WithShadow@SCALED:
-		Offset: 43, 128, 0
-		ZOffset: -129
-
-JET.X47:
-	Inherits: YAK
-	Buildable:
-		Prerequisites: ~afld, ~jetwing.x47, techcenter, ~techlevel.high
-		BuildPaletteOrder: 224
-		Description: actor-jet-x47.description
-		BuildLimit: 1
-	Valued:
-		Cost: 1200
-	Tooltip:
-		Name: actor-jet-x47.name
-	Health:
-		HP: 4000
-	Aircraft:
-		Speed: 210
-	PxNationalUnit:
-		Factions: usa
 	Selectable:
 		Bounds: 3000, 2800, 0, 0
 		DecorationBounds: 3328, 3104, 0, 220

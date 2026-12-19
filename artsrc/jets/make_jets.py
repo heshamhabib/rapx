@@ -78,7 +78,6 @@ JETS = [
     ("b2", "ab-2-wraith", "AB-2 Wraith", "B-2 Spirit", 5, "bomber", ["allies", "usa"]),
     ("ho229", "hg-229-nachtfluegel", "HG-229 Nachtflügel", "Horten Ho 229", 5, "bomber", ["germany"]),
     ("yf23", "ayf-23-black-recluse", "AYF-23 Black Recluse", "Northrop YF-23", "X", "stealth", ["allies", "usa"]),
-    ("x47", "ax-47-stingray", "AX-47 Stingray", "X-47B", "X", "drone", ["usa"]),
     ("v22", "kestrel-tiltrotor", "Kestrel Tiltrotor", "V-22 Osprey", 4, "transport", ["usa", "japan"]),
     # --- Japan ---
     ("f2", "af-2-zero-viper", "AF-2 Zero Viper", "Mitsubishi F-2", 4, "carrier", ["japan"]),

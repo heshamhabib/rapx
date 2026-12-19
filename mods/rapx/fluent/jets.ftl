@@ -108,15 +108,6 @@ actor-jet-yf23 =
       Prototype, one per player
       Flown by: Union, USA
 
-actor-jet-x47 =
-    .name = AX-47 Stingray
-    .description =
-    Unmanned combat drone.
-      Cheap, low health
-      Strong vs Infantry and Light armor
-      Prototype, one per player
-      Flown by: USA
-
 actor-jet-v22 =
     .name = Kestrel Tiltrotor
     .description =

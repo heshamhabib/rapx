@@ -1217,15 +1217,6 @@ actor-jet-vulcan =
         Thế hệ cấp 2
         Được lái bởi: Anh
 
-actor-jet-x47 =
-    .name = AX-47 Stingray
-    .description =
-        Drone chiến đấu không người lái.
-        Rẻ, lượng máu thấp
-        Mạnh trước Bộ binh và Giáp nhẹ
-        Nguyên mẫu, mỗi người 1 chiếc
-        Được lái bởi: Hoa Kỳ
-
 actor-jet-yak141 =
     .name = Yk-141 Freestyler
     .description =
@@ -2945,10 +2936,6 @@ catalogue-jet-v22 =
 catalogue-jet-vulcan =
     .role = Máy bay ném bom hạng nặng, cấp 2
     .lore = Volcan: máy bay ném bom cánh tam giác kiểu V, vũ khí tầm xa chủ lực của Anh để tấn công căn cứ.
-
-catalogue-jet-x47 =
-    .role = Nguyên mẫu drone chiến đấu
-    .lore = Stingray: drone chiến đấu không người lái. Rẻ và mỏng manh, nhưng quét bộ binh và giáp nhẹ mà không cần mạo hiểm tính mạng phi công. Mỗi người chơi 1 chiếc.
 
 catalogue-jet-yak141 =
     .role = Nguyên mẫu VTOL

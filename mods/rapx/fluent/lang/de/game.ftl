@@ -1226,15 +1226,6 @@ actor-jet-vulcan =
         Generationsstufe 2
         Geflogen von: England
 
-actor-jet-x47 =
-    .name = AX-47 Stingray
-    .description =
-        Unbemannte Kampfdrohne.
-        Billig, wenig Lebenspunkte
-        Stark gegen Infanterie und leichte Panzerung
-        Prototyp, einer pro Spieler
-        Geflogen von: USA
-
 actor-jet-yak141 =
     .name = Yk-141 Freestyler
     .description =
@@ -2955,10 +2946,6 @@ catalogue-jet-v22 =
 catalogue-jet-vulcan =
     .role = Schwerer Bomber, Stufe 2
     .lore = Die Volcan: ein Deltaflügel-V-Bomber, Englands schwerer Langstreckenschlag gegen Basen.
-
-catalogue-jet-x47 =
-    .role = Kampfdrohnen-Prototyp
-    .lore = Die Stingray: eine unbemannte Kampfdrohne. Billig und zerbrechlich, beschießt aber Infanterie und leichte Panzerung, ohne einen Piloten zu riskieren. Eine pro Spieler.
 
 catalogue-jet-yak141 =
     .role = VTOL-Prototyp

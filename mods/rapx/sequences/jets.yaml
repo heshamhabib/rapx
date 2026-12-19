@@ -158,19 +158,6 @@ jet.yf23:
 		Filename: ra|bits/hd/jets/ayf-23-black-recluse.png
 		-TilesetFilenames:
 
-jet.x47:
-	Inherits: yak
-	idle:
-		Filename: ra|bits/hd/units/ax-47-stingray.png
-		Start: 0
-		Length: 1
-		Facings: 32
-		UseClassicFacings: False
-		Scale: 0.3333
-	icon:
-		Filename: ra|bits/hd/jets/ax-47-stingray.png
-		-TilesetFilenames:
-
 jet.v22:
 	Inherits: tran
 	idle:

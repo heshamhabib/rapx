@@ -297,7 +297,7 @@ Player:
 		ExcludeFromSquadsTypes: harv, mcv, e6, spy.england, b17t, b29t, b314, b52t, c130, c141, c17, e8c, il76, y20, tu95, yb35, mnly, aw101, jet.an225, jet.v22, mi17, mi26, tran, qtnk, truk, mtrk, jet.gapgen
 		ConstructionYardTypes: fact
 		NavalProductionTypes: spen, syrd
-		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.x47, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
+		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
 		AircraftTargetType: AirborneActor
 		ProtectionTypes: harv, mcv, fact, abas, abrn, afbs, afld, afld.ukraine, agun, apwr, asat, atek, barr, bmbf, bmd, dome, fix, flak, ftur, gap, gun, hbox, hpad, iron, kenn, lnch, lsam, mi6, msam, mslo, oilr, pbox, powr, proc, ptwr, sacm, sam, sbmb, silo, spen, stek, supl, syrd, tent, tsla, weap
 		IgnoredEnemyTargetTypes: AirborneActor
@@ -416,7 +416,6 @@ Player:
 			jet.tu160: 20
 			jet.typhoon: 20
 			jet.vulcan: 20
-			jet.x47: 20
 			jet.yak141: 20
 			jet.yf23: 20
 			jet.zeppelin: 20
@@ -657,7 +656,7 @@ Player:
 		ExcludeFromSquadsTypes: harv, mcv, e6, spy.england, b17t, b29t, b314, b52t, c130, c141, c17, e8c, il76, y20, tu95, yb35, mnly, aw101, jet.an225, jet.v22, mi17, mi26, tran, qtnk, truk, mtrk, jet.gapgen
 		ConstructionYardTypes: fact
 		NavalProductionTypes: spen, syrd
-		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.x47, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
+		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
 		AircraftTargetType: AirborneActor
 		ProtectionTypes: harv, mcv, fact, abas, abrn, afbs, afld, afld.ukraine, agun, apwr, asat, atek, barr, bmbf, bmd, dome, fix, flak, ftur, gap, gun, hbox, hpad, iron, kenn, lnch, lsam, mi6, msam, mslo, oilr, pbox, powr, proc, ptwr, sacm, sam, sbmb, silo, spen, stek, supl, syrd, tent, tsla, weap
 		IgnoredEnemyTargetTypes: AirborneActor
@@ -776,7 +775,6 @@ Player:
 			jet.tu160: 20
 			jet.typhoon: 20
 			jet.vulcan: 20
-			jet.x47: 20
 			jet.yak141: 20
 			jet.yf23: 20
 			jet.zeppelin: 20
@@ -1015,7 +1013,7 @@ Player:
 		ExcludeFromSquadsTypes: harv, mcv, e6, spy.england, b17t, b29t, b314, b52t, c130, c141, c17, e8c, il76, y20, tu95, yb35, mnly, aw101, jet.an225, jet.v22, mi17, mi26, tran, qtnk, truk, mtrk, jet.gapgen
 		ConstructionYardTypes: fact
 		NavalProductionTypes: spen, syrd
-		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.x47, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
+		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
 		AircraftTargetType: AirborneActor
 		ProtectionTypes: harv, mcv, fact, abas, abrn, afbs, afld, afld.ukraine, agun, apwr, asat, atek, barr, bmbf, bmd, dome, fix, flak, ftur, gap, gun, hbox, hpad, iron, kenn, lnch, lsam, mi6, msam, mslo, oilr, pbox, powr, proc, ptwr, sacm, sam, sbmb, silo, spen, stek, supl, syrd, tent, tsla, weap
 		IgnoredEnemyTargetTypes: AirborneActor
@@ -1134,7 +1132,6 @@ Player:
 			jet.tu160: 20
 			jet.typhoon: 20
 			jet.vulcan: 20
-			jet.x47: 20
 			jet.yak141: 20
 			jet.yf23: 20
 			jet.zeppelin: 20
@@ -1374,7 +1371,7 @@ Player:
 		ExcludeFromSquadsTypes: harv, mcv, e6, spy.england, b17t, b29t, b314, b52t, c130, c141, c17, e8c, il76, y20, tu95, yb35, mnly, aw101, jet.an225, jet.v22, mi17, mi26, tran, qtnk, truk, mtrk, jet.gapgen
 		ConstructionYardTypes: fact
 		NavalProductionTypes: spen, syrd
-		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.x47, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
+		AirUnitsTypes: jet.a10, jet.b2, jet.b52, jet.f104, jet.f117, jet.f14, jet.f16, jet.f2, jet.f22, jet.f4, jet.grom, jet.harrier, jet.he177, jet.ho229, jet.j20, jet.l39, jet.m2000, jet.mig21, jet.mig23, jet.mig25, jet.mig3, jet.qaher, jet.rafale, jet.saeqeh, jet.seavixen, jet.sr71, jet.su25, jet.su27, jet.su30, jet.su35, jet.su47, jet.swarm, jet.tu160, jet.typhoon, jet.vulcan, jet.yak141, jet.yf23, jet.zeppelin, mig, yak, heli, hind, ka52, mh60, mi35, tiger, lsat
 		AircraftTargetType: AirborneActor
 		ProtectionTypes: harv, mcv, fact, abas, abrn, afbs, afld, afld.ukraine, agun, apwr, asat, atek, barr, bmbf, bmd, dome, fix, flak, ftur, gap, gun, hbox, hpad, iron, kenn, lnch, lsam, mi6, msam, mslo, oilr, pbox, powr, proc, ptwr, sacm, sam, sbmb, silo, spen, stek, supl, syrd, tent, tsla, weap
 		IgnoredEnemyTargetTypes: AirborneActor
@@ -1475,7 +1472,6 @@ Player:
 			jet.tu160: 30
 			jet.typhoon: 30
 			jet.vulcan: 30
-			jet.x47: 30
 			jet.yak141: 30
 			jet.yf23: 30
 			jet.zeppelin: 30
