@@ -284,6 +284,7 @@ actor-mh60-husk-name = Black Hawk
 
 ## infantry.yaml
 notification-building-infiltrated = Building infiltrated.
+notification-px-charge-planted = Warning: a demolition charge was planted in our base!
 
 actor-dog =
     .name = Attack Dog
@@ -602,7 +603,7 @@ actor-sam =
       Weak vs Ground units
 
 actor-atek =
-    .name = Union Tech Center
+    .name = Tech Center
     .description =
     Provides advanced Union technology.
       Special Ability: GPS Satellite
@@ -645,6 +646,12 @@ actor-afld =
     Parking for 4 planes.
       Special Ability: Spy Plane
       Special Ability: Paratroopers
+      Special Ability: Strike Package
+    .strikepackage-name = Strike Package
+    .strikepackage-description = Plan an air strike with your jets.
+    Pick a target and add waypoints around enemy air defences.
+    SEAD jets go in first, the strike follows in formation,
+    escorts fly cover. Select jets first to choose who flies.
     .airstrikepower-spyplane-name = Spy Plane
     .airstrikepower-spyplane-description = Reveals an area of the map.
     .paratrooperspower-paratroopers-name = Paratroopers
@@ -673,12 +680,12 @@ actor-apwr =
     Power Plant.
 
 actor-stek =
-    .name = Vanguard Tech Center
+    .name = Tech Center
     .description =
     Provides advanced Vanguard technology.
 
 actor-barr =
-    .name = Vanguard Barracks
+    .name = Barracks
     .description =
     Trains infantry units.
 
@@ -688,7 +695,7 @@ actor-kenn =
     Trains Attack Dogs.
 
 actor-tent =
-    .name = Union Barracks
+    .name = Barracks
     .description =
     Trains infantry.
 

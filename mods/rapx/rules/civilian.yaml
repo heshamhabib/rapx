@@ -247,7 +247,7 @@ V19.Husk:
 		Sequence: fire-loop
 	-Selectable:
 	-Targetable:
-	-Demolishable:
+	-PxDemolishable:
 	-HitShape:
 	-Health:
 	-FireWarheadsOnDeath:
@@ -270,7 +270,7 @@ BARL:
 		TargetTypes: GroundActor, DemoTruck, Barrel, NoAutoTarget
 	-ShakeOnDeath:
 	-SoundOnDamageTransition:
-	-Demolishable:
+	-PxDemolishable:
 	MapEditorData:
 		Categories: Decoration
 	Interactable:
@@ -292,7 +292,7 @@ BRL3:
 		TargetTypes: GroundActor, DemoTruck, Barrel, NoAutoTarget
 	-ShakeOnDeath:
 	-SoundOnDamageTransition:
-	-Demolishable:
+	-PxDemolishable:
 	MapEditorData:
 		Categories: Decoration
 	Interactable:
@@ -454,7 +454,7 @@ OILB:
 	-FireWarheadsOnDeath:
 	-ShakeOnDeath:
 	-SoundOnDamageTransition:
-	-Demolishable:
+	-PxDemolishable:
 	-Huntable:
 	Building:
 		Footprint: xxxx xxxx xxxx xxxx

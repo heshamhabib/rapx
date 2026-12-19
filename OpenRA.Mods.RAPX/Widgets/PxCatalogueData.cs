@@ -573,6 +573,7 @@ namespace OpenRA.Mods.RAPX.Widgets
 					case "ChangesHealthInfo": Add(PxText.T("Self-repairs over time")); break;
 					case "ProvidesRadarInfo": Add(PxText.T("Provides the radar minimap")); break;
 					case "DemolitionInfo": Add(PxText.T("Plants demolition charges")); break;
+					case "PxDemolitionInfo": Add(PxText.T("Plants timed demolition charges in buildings (Ctrl+click)")); break;
 					case "DisguiseInfo": Add(PxText.T("Disguises as enemy soldiers")); break;
 					case "InfiltratesInfo": Add(PxText.T("Infiltrates enemy buildings")); break;
 					case "MadTankInfo": Add(PxText.T("Seismic shockwave (self-destructs)")); break;

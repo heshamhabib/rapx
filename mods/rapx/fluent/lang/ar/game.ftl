@@ -126,7 +126,7 @@ actor-asat =
         لا يصيب الوحدات البرية ولا الطائرات
 
 actor-atek =
-    .name = مركز تقنية الاتحاد
+    .name = مركز التقنية
     .description =
         يوفر تقنيات الاتحاد المتقدمة.
         قدرة خاصة: قمر GPS
@@ -190,7 +190,7 @@ actor-barb-name = سياج شائك
 actor-barl-name = برميل متفجر
 
 actor-barr =
-    .name = ثكنة الطليعة
+    .name = ثكنة
     .description = تدرب وحدات المشاة.
 
 actor-barracks-name = إنتاج المشاة
@@ -1846,7 +1846,7 @@ actor-ss =
         قدرة خاصة: الغوص
 
 actor-stek =
-    .name = مركز تقنية الطليعة
+    .name = مركز التقنية
     .description = يوفر تقنيات الطليعة المتقدمة.
 
 actor-stnk =
@@ -1893,7 +1893,7 @@ actor-taut =
 actor-techcenter-name = مركز التقنية
 
 actor-tent =
-    .name = ثكنة الاتحاد
+    .name = ثكنة
     .description = تدرب المشاة.
 
 actor-tiger =

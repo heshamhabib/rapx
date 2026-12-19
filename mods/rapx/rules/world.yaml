@@ -241,6 +241,8 @@ World:
 	PxStrikeWatch:
 		RevealTargetToEnemies: true
 	PxShuffleMusic:
+	# Formation buttons on the command bar: groups the units of one order (OpenRA.Mods.RAPX/Traits/World/PxGroupFormations.cs)
+	PxGroupFormations:
 	PxStrikeFormations:
 	ChatCommands:
 	DevScreenshots:

@@ -428,6 +428,42 @@ TIP = (4, 4)       # arrow tip = hotspot of arrow cursors
 CENTRE = (F // 2, F // 2)
 
 
+def charge(frame, cx=F / 2, cy=F / 2 + 1, pulse=0.0):
+    """C4 demolition charge (spy / PxDemolition): a strapped explosive brick with a red timer window and a blinking
+    LED, inside red target brackets that close in with the pulse."""
+    def brick(d):
+        d.rounded_rectangle([P(cx - 11), P(cy - 6.5), P(cx + 11), P(cy + 6.5)], radius=P(2.2), fill=255)
+
+    def body(fr, mm):
+        gradient(fr, mm, (96, 100, 82), (34, 37, 28))
+        straps = mask(lambda d: [d.rectangle([P(cx + x - 1.3), P(cy - 6.5), P(cx + x + 1.3), P(cy + 6.5)], fill=255)
+                                 for x in (-7, 7)])
+        gradient(fr, m_and(straps, mm), SILVER_LIGHT, SILVER_DARK)
+        window = mask(lambda d: d.rectangle([P(cx - 4.6), P(cy - 3.2), P(cx + 4.6), P(cy + 3.2)], fill=255))
+        solid(fr, window, (14, 4, 6))
+        digits = mask(lambda d: [d.rectangle([P(cx + x - 0.9), P(cy - 1.6), P(cx + x + 0.9), P(cy + 1.6)], fill=255)
+                                 for x in (-2.6, 0, 2.6)])
+        glow(fr, digits, RED_BRIGHT, 1.0, 0.6 + 0.4 * pulse)
+        solid(fr, digits, RED_CORE if pulse > 0.5 else RED_BRIGHT)
+    m = mask(brick)
+    metal(frame, m, body, rim=0.9, glow_color=RED, glow_strength=0.5 + 0.5 * pulse)
+
+    # Antenna with the blinking LED
+    neon(frame, line((cx + 7, cy - 7), (cx + 10, cy - 12)), 1.4, filled=dot(cx + 10, cy - 12.5, 1.6 + 0.6 * pulse),
+         strength=0.8 + 0.8 * pulse)
+
+    # Target brackets round the charge, closing in on each pulse
+    g = 18 - 2.2 * pulse
+    k = 5
+
+    def brackets(d, w):
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                x, y = cx + sx * g, cy + sy * (g - 3)
+                d.line([(P(x), P(y - sy * k)), (P(x), P(y)), (P(x - sx * k), P(y))], fill=255, width=w, joint="curve")
+    neon(frame, brackets, 1.8, strength=0.9 + 0.5 * pulse)
+
+
 def with_arrow(badge, h=24):
     def fn():
         fr = blank()
@@ -515,6 +551,10 @@ SCROLL = [("t", 0), ("tr", 45), ("r", 90), ("br", 135), ("b", 180), ("bl", 225),
 for name, ang in SCROLL:
     add(["scroll-" + name], [scroll_frame(ang, False)], scroll_hotspot(ang))
     add(["scroll-%s-blocked" % name, "joystick-%s-blocked" % name], [scroll_frame(ang, True)], scroll_hotspot(ang))
+
+# Added after the scroll cursors so the frame numbers above stay put
+add(["detonate", "detonate-minimap"], [single(lambda f, p=p: charge(f, pulse=p)) for p in (0, 0.5, 1, 0.5)], CENTRE)
+add(["detonate-blocked"], [blocked(single(charge))], CENTRE)
 
 
 # ---------------------------------------------------------------- output

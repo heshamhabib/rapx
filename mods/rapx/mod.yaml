@@ -1,6 +1,6 @@
 Metadata:
 	Title: mod-title
-	Version: 0.1.9-pilot
+	Version: 0.1.10-pilot
 	Website: https://www.openra.net
 	WindowTitle: mod-windowtitle
 
@@ -59,7 +59,10 @@ Rules:
 	ra|rules/gapjet.yaml
 	ra|rules/space.yaml
 	ra|rules/jet-loadouts.yaml
+	ra|rules/strike-packages.yaml
+	ra|rules/strike-radio.yaml
 	ra|rules/jet-trails.yaml
+	ra|rules/zeppelin.yaml
 	ra|rules/ammo-bars.yaml
 	ra|rules/rocket-launchers.yaml
 	ra|rules/air-defence.yaml
@@ -285,6 +288,7 @@ Weapons:
 	ra|weapons/prism.yaml
 	ra|weapons/robots.yaml
 	ra|weapons/jet-ordnance.yaml
+	ra|weapons/zeppelin.yaml
 	ra|weapons/jet-missiles.yaml
 	ra|weapons/naval-defence.yaml
 	ra|weapons/rocket-launchers.yaml

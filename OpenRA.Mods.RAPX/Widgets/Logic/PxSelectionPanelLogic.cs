@@ -35,7 +35,7 @@ namespace OpenRA.Mods.RAPX.Widgets.Logic
 
 			var buildingActions = widget.Get("BUILDING_ACTIONS");
 			buildingActions.IsVisible = ShowBuildingActions;
-			foreach (var id in new[] { "COMMAND_BAR", "STANCE_BAR", "COMMANDS_LABEL" })
+			foreach (var id in new[] { "COMMAND_BAR", "STANCE_BAR", "COMMANDS_LABEL", "FORMATION_BAR" })
 			{
 				var w = widget.GetOrNull(id);
 				if (w != null)

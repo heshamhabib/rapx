@@ -1,0 +1,45 @@
+# Zeppelin as a heavy bombing airship (user, 2026-12-18: "drop bombs like Red Alert 2"): instead of the MiG's jet
+# attack passes and Maverick missiles it drifts over the target, hovers there and keeps dropping free-fall bombs
+# (weapons/zeppelin.yaml ZeppelinBomb) until the target is gone. Endless bombs: no ammo, never flies home to rearm.
+# The jet rules for it are generated (artsrc/jets/make_jets.py, make_loadouts.py), so this file loads after them.
+
+JET.ZEPPELIN:
+	-PxFlightModel:
+	-PxAttackPasses:
+	-PxStrikeFormation:
+	-WithPxJetTrail:
+	-WithPxAerobatics:
+	-AmbientSound@PASS:
+	-AmmoPool:
+	-Rearmable:
+	AmbientSound@ENGINE:
+		SoundFiles: ra|audio/aircraft/prop-engine.wav
+	Aircraft:
+		CanHover: True
+		CanSlide: True
+		TurnSpeed: 6
+		IdleBehavior: None
+		TakeOffOnCreation: true
+		CruisingCondition: cruising
+	# A slow, gentle bob while it floats
+	Hovers@CRUISING:
+		RequiresCondition: cruising
+		BobDistance: -24
+		Ticks: 14
+	Armament:
+		Weapon: ZeppelinBomb
+		# Two bomb bays under the gondola, used in turn
+		LocalOffset: 0,-180,-200, 0,180,-200
+		LocalYaw: 0, 0
+		-PauseOnCondition:
+	AttackAircraft:
+		AttackType: Hover
+		# Bombs fall straight down: no need to turn towards the target first
+		FacingTolerance: 512
+		PersistentTargeting: true
+	# Formation steps per heading (north first, clockwise), measured from the sprite with a 12 px gap
+	# (artsrc/formations/measure_spacing.py mods/rapx/bits/hd/units/zeppelin.png --cols 8 --scale 0.3333 --grid rect): long nose
+	# to tail, short side by side, so a formation of airships is tight but no hulls cross
+	PxGroupFormation:
+		ForwardSpacing: 7104, 7744, 8320, 7680, 7104, 7680, 8320, 7744
+		SideSpacing: 3904, 3520, 3392, 3456, 3904, 3456, 3392, 3520

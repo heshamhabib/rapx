@@ -166,7 +166,7 @@ TENT:
 	Production:
 		Produces: Infantry, Soldier, Dog, Defense
 	-Sellable:
-	Demolishable:
+	PxDemolishable:
 		-Condition:
 	BaseProvider:
 		Range: 12c0

@@ -465,6 +465,9 @@ SPY:
 		Voice: Move
 	Disguise:
 		DisguisedCondition: disguise
+	# Plants a 15 s demolition charge: plain click where it cannot infiltrate, Ctrl+click on any building
+	PxDemolition:
+		DetonationDelay: 375
 	Infiltrates:
 		Types: SpyInfiltrate
 		Notification: BuildingInfiltrated

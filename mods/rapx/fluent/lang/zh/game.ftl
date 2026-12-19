@@ -126,7 +126,7 @@ actor-asat =
         无法攻击地面部队或飞机
 
 actor-atek =
-    .name = 联盟科技中心
+    .name = 科技中心
     .description =
         提供联盟高级科技。
         特殊能力：GPS 卫星
@@ -190,7 +190,7 @@ actor-barb-name = 铁丝网
 actor-barl-name = 爆炸桶
 
 actor-barr =
-    .name = 先锋兵营
+    .name = 兵营
     .description = 训练步兵单位。
 
 actor-barracks-name = 步兵生产
@@ -1846,7 +1846,7 @@ actor-ss =
         特殊能力：下潜
 
 actor-stek =
-    .name = 先锋科技中心
+    .name = 科技中心
     .description = 提供先锋高级科技。
 
 actor-stnk =
@@ -1893,7 +1893,7 @@ actor-taut =
 actor-techcenter-name = 科技中心
 
 actor-tent =
-    .name = 联盟兵营
+    .name = 兵营
     .description = 训练步兵。
 
 actor-tiger =

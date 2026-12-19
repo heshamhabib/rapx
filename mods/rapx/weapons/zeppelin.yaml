@@ -1,0 +1,38 @@
+# Zeppelin free-fall bombs (rules/zeppelin.yaml): dropped from the hovering airship, they whistle all the way down
+# (artsrc/audio/bomb-whistle: the freesound falling-bomb clip sped up 1.45x, same pitch sweep, 2.07 s). From cruise
+# altitude (2560) a bomb falling from rest at 2 per tick per tick lands in ~51 ticks (2.0 s), so the bang comes
+# as the whistle ends. Heavy and slow: made for buildings and parked armour, not for chasing jeeps.
+ZeppelinBomb:
+	ReloadDelay: 22
+	Range: 0c896
+	Report: ra|audio/sfx/bomb-whistle.ogg
+	ValidTargets: Ground, Water, GroundActor, WaterActor
+	Projectile: GravityBomb
+		Image: pxmissile
+		Sequences: zepbomb
+		Velocity: 0, 0, 0
+		Acceleration: 0, 0, -2
+		Shadow: True
+	Warhead@1Dam: SpreadDamage
+		Spread: 768
+		Damage: 16000
+		ValidTargets: GroundActor, WaterActor
+		Versus:
+			None: 60
+			Wood: 120
+			Light: 90
+			Heavy: 70
+			Concrete: 110
+		DamageTypes: Prone50Percent, TriggerProne, ExplosionDeath
+	Warhead@2Smu: LeaveSmudge
+		SmudgeType: Crater
+		ValidTargets: Ground, Infantry
+	Warhead@3Eff: PxExplosion
+		Video: bomb-1, bomb-2
+		Size: 1.6
+		ImpactSounds: ra|audio/sfx/kaboom15.ogg
+		ValidTargets: Ground, GroundActor, WaterActor, Trees
+	Warhead@4EffWater: CreateEffect
+		Explosions: vsplash-1, vsplash-2
+		ImpactSounds: ra|audio/sfx/splash9.ogg
+		ValidTargets: Water, Underwater

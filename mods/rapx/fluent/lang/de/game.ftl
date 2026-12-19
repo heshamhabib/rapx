@@ -126,7 +126,7 @@ actor-asat =
         Kann keine Bodeneinheiten oder Luftfahrzeuge treffen
 
 actor-atek =
-    .name = Union-Technologiezentrum
+    .name = Technologiezentrum
     .description =
         Liefert fortschrittliche Union-Technologie.
         Spezialfähigkeit: GPS-Satellit
@@ -194,7 +194,7 @@ actor-barb-name = Stacheldrahtzaun
 actor-barl-name = Explosives Fass
 
 actor-barr =
-    .name = Vanguard-Kaserne
+    .name = Kaserne
     .description = Bildet Infanterie aus.
 
 actor-barracks-name = Infanterieproduktion
@@ -1855,7 +1855,7 @@ actor-ss =
         Spezialfähigkeit: Abtauchen
 
 actor-stek =
-    .name = Vanguard-Technologiezentrum
+    .name = Technologiezentrum
     .description = Liefert fortschrittliche Vanguard-Technologie.
 
 actor-stnk =
@@ -1902,7 +1902,7 @@ actor-taut =
 actor-techcenter-name = Technologiezentrum
 
 actor-tent =
-    .name = Union-Kaserne
+    .name = Kaserne
     .description = Bildet Infanterie aus.
 
 actor-tiger =

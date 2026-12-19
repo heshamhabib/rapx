@@ -80,7 +80,7 @@ E7.noautotarget:
 		Image: E7
 
 ^Vehicle:
-	Demolishable:
+	PxDemolishable:
 
 HARV:
 	Harvester:

@@ -103,6 +103,7 @@ label-px-rail-online = ONLINE
 label-px-rail-detected = DETECTED
 label-px-rail-incoming = INCOMING
 label-px-rail-armed = ARMED
+label-px-demolition-charge = DEMOLITION CHARGE
 
 button-command-bar-attack-move =
     .tooltip = Attack Move
@@ -184,6 +185,24 @@ button-command-bar-select-type-map =
     .tooltip = Select Type on Map
     .tooltipdesc =
     Selects every unit of the selected types across the whole map.
+
+button-command-bar-formation-line =
+    .tooltip = Line Formation
+    .tooltipdesc =
+    The selected units form one line abreast and keep it on every move.
+    Click again to break formation.
+
+button-command-bar-formation-box =
+    .tooltip = Box Formation
+    .tooltipdesc =
+    The selected units form a rectangle and keep it on every move.
+    Click again to break formation.
+
+button-command-bar-formation-wedge =
+    .tooltip = Wedge Formation
+    .tooltipdesc =
+    The selected units form a triangle, point first, and keep it on every move.
+    Click again to break formation.
 
 button-command-bar-select-type-hotkey = Hotkey { $key }: once for the screen, twice for the map.
 
@@ -423,6 +442,23 @@ label-px-strike-confirm = CLICK AGAIN TO FIRE · RIGHT-CLICK TO ABORT
 label-px-strike-estimate = EST: { $buildings } BLDG · { $units } UNITS
 label-px-strike-friendly = FRIENDLY IN BLAST: { $count }
 label-px-strike-eta = ETA { $time }
+
+## Strike package planning (IDEA-61, PxStrikePackageTarget)
+label-px-package-title = STRIKE PACKAGE · { $callsign }
+label-px-package-roles = SEAD { $sead } · ESCORT { $escort } · STRIKE { $strike }
+label-px-package-risk = RISK: { $count } SAM SITES ON ROUTE
+label-px-package-risk-clear = NO SAM SITES SEEN ON ROUTE: NO SEAD NEEDED
+label-px-package-tot = TIME ON TARGET { $time }
+label-px-package-sead-lead = SEAD GOES IN { $time } AHEAD
+label-px-package-none = NO JETS READY: BUILD JETS AT AN AIRFIELD
+label-px-package-selected = USING { $count } SELECTED JETS
+label-px-package-hint-aim = CLICK A TARGET
+label-px-package-hint-route = CLICK MAP: ADD WAYPOINT · CLICK TARGET: LAUNCH · RIGHT-CLICK: UNDO
+label-px-package-tag-sead = SEAD
+label-px-package-tag-escort = ESCORT
+label-px-package-tag-strike = STRIKE
+label-px-package-target = TARGET: { $name }
+label-px-package-target-ground = TARGET: GROUND (CLICK A BUILDING TO DESTROY IT)
 label-px-strike-incoming = INCOMING
 label-px-strike-inbound = STRIKE INBOUND
 label-px-strike-impact = IMPACT { $time }

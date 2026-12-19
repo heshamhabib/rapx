@@ -240,3 +240,11 @@ Cursors:
 			Start: 56
 			X: -27
 			Y: -27
+		detonate:
+			Start: 57
+			Length: 4
+		detonate-minimap:
+			Start: 57
+			Length: 4
+		detonate-blocked:
+			Start: 61

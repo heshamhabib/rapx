@@ -52,6 +52,9 @@ namespace OpenRA.Mods.RAPX.Widgets
 		public readonly int DrawerWidth = 184;
 		public readonly int DrawerHeight = 40;
 
+		[Desc("Drawers grow past DrawerWidth for long names, up to this.")]
+		public readonly int MaxDrawerWidth = 280;
+
 		[Desc("Seconds left at which a hostile power turns red and peeks out.")]
 		public readonly int ImminentSeconds = 60;
 
@@ -664,11 +667,17 @@ namespace OpenRA.Mods.RAPX.Widgets
 			var p = e.Power;
 			var accent = Accent(e);
 			var alerting = e.AlertUntil > now;
-			var d = new Rectangle(tile.Right + 6, tile.Y + (tile.Height - DrawerHeight) / 2, DrawerWidth, DrawerHeight);
+			// Wide enough for the whole (letter-spaced) name beside the widest readout, so a state change never
+			// resizes it; very long names are cut to fit
+			var fullName = p.Name.ToUpperInvariant();
+			var readoutMax = Math.Max(Math.Max(PxWarChrome.SpacedWidth(smallFont, ReadyText, 2), PxWarChrome.SpacedWidth(smallFont, HoldText, 2)),
+				digitFont.Measure("00:00").X);
+			var width = Math.Clamp(PxWarChrome.SpacedWidth(nameFont, fullName, 1) + readoutMax + 30, DrawerWidth, MaxDrawerWidth);
+			var d = new Rectangle(tile.Right + 6, tile.Y + (tile.Height - DrawerHeight) / 2, width, DrawerHeight);
 			var cr = Game.Renderer.RgbaColorRenderer;
 
 			// Wipe open from the tile edge, with a bright leading edge
-			var wipe = (int)((DrawerWidth + 8) * t);
+			var wipe = (int)((width + 8) * t);
 			Game.Renderer.EnableScissor(new Rectangle(d.X - 5, d.Y - 4, wipe, d.Height + 8));
 
 			PxWarChrome.FillPlate(new Rectangle(d.X + 2, d.Y + 3, d.Width, d.Height), 7, Color.FromArgb(80, 0, 0, 0), Color.FromArgb(120, 0, 0, 0));
@@ -705,7 +714,7 @@ namespace OpenRA.Mods.RAPX.Widgets
 					PxWarChrome.Lerp(accent, Color.White, 0.15f), Color.FromArgb(70, accent), 1);
 			}
 
-			var name = WidgetUtils.TruncateText(p.Name.ToUpperInvariant(), d.Width - readoutW - 26, nameFont);
+			var name = FitSpaced(fullName, d.Width - Math.Max(readoutW, readoutMax) - 28, nameFont, 1);
 			PxWarChrome.DrawSpaced(nameFont, name, d.X + 9, d.Y + 5, 1, PxWarChrome.Stencil);
 
 			// Owner line: tag chip, player name, and the alert flag or hotkey on the right
@@ -749,6 +758,22 @@ namespace OpenRA.Mods.RAPX.Widgets
 			}
 
 			Game.Renderer.DisableScissor();
+		}
+
+		// Letter-spaced text cut with an ellipsis to fit the width (TruncateText ignores the spacing)
+		static string FitSpaced(string text, int width, SpriteFont font, int spacing)
+		{
+			if (PxWarChrome.SpacedWidth(font, text, spacing) <= width)
+				return text;
+
+			for (var n = text.Length - 1; n > 0; n--)
+			{
+				var cut = text[..n].TrimEnd() + "…";
+				if (PxWarChrome.SpacedWidth(font, cut, spacing) <= width)
+					return cut;
+			}
+
+			return "";
 		}
 
 		Sprite ThreatIcon(SupportPowerInstance p)

@@ -137,6 +137,12 @@ px-command-icons:
 		select-type-disabled: 384, 288, 24, 24
 		select-type-map: 416, 256, 24, 24
 		select-type-map-disabled: 416, 288, 24, 24
+		formation-line: 0, 768, 20, 20
+		formation-line-disabled: 0, 800, 20, 20
+		formation-box: 32, 768, 20, 20
+		formation-box-disabled: 32, 800, 20, 20
+		formation-wedge: 64, 768, 20, 20
+		formation-wedge-disabled: 64, 800, 20, 20
 
 px-command-icons-highlighted:
 	Inherits: ^PXSidebar
@@ -161,6 +167,12 @@ px-command-icons-highlighted:
 		select-type-disabled: 384, 288, 24, 24
 		select-type-map: 416, 320, 24, 24
 		select-type-map-disabled: 416, 288, 24, 24
+		formation-line: 0, 832, 20, 20
+		formation-line-disabled: 0, 800, 20, 20
+		formation-box: 32, 832, 20, 20
+		formation-box-disabled: 32, 800, 20, 20
+		formation-wedge: 64, 832, 20, 20
+		formation-wedge-disabled: 64, 800, 20, 20
 
 px-stance-icons:
 	Inherits: ^PXSidebar

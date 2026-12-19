@@ -110,6 +110,62 @@ Container@PLAYER_WIDGETS:
 							Font: PXSidebarSmall
 							TextColor: 9D9EA6
 							Text: label-px-panel-commands
+						# Formation buttons (OpenRA.Mods.RAPX/Widgets/Logic/PxFormationBarLogic.cs): Line / Box / Wedge
+						Container@FORMATION_BAR:
+							Logic: PxFormationBarLogic
+							X: 216
+							Y: 2
+							Width: 88
+							Height: 26
+							Children:
+								Button@FORMATION_LINE:
+									X: 0
+									Width: 28
+									Height: 26
+									VisualHeight: 0
+									Background: px-key
+									TooltipText: button-command-bar-formation-line.tooltip
+									TooltipDesc: button-command-bar-formation-line.tooltipdesc
+									TooltipContainer: TOOLTIP_CONTAINER
+									TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
+									Children:
+										Image@ICON:
+											X: 4
+											Y: 3
+											ImageCollection: px-command-icons
+											ImageName: formation-line
+								Button@FORMATION_BOX:
+									X: 30
+									Width: 28
+									Height: 26
+									VisualHeight: 0
+									Background: px-key
+									TooltipText: button-command-bar-formation-box.tooltip
+									TooltipDesc: button-command-bar-formation-box.tooltipdesc
+									TooltipContainer: TOOLTIP_CONTAINER
+									TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
+									Children:
+										Image@ICON:
+											X: 4
+											Y: 3
+											ImageCollection: px-command-icons
+											ImageName: formation-box
+								Button@FORMATION_WEDGE:
+									X: 60
+									Width: 28
+									Height: 26
+									VisualHeight: 0
+									Background: px-key
+									TooltipText: button-command-bar-formation-wedge.tooltip
+									TooltipDesc: button-command-bar-formation-wedge.tooltipdesc
+									TooltipContainer: TOOLTIP_CONTAINER
+									TooltipTemplate: BUTTON_WITH_DESC_HIGHLIGHT_TOOLTIP
+									Children:
+										Image@ICON:
+											X: 4
+											Y: 3
+											ImageCollection: px-command-icons
+											ImageName: formation-wedge
 						Container@COMMAND_BAR:
 							Logic: CommandBarLogic
 							X: 3

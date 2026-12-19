@@ -126,7 +126,7 @@ actor-asat =
         Không thể tấn công quân mặt đất hoặc máy bay
 
 actor-atek =
-    .name = Trung tâm Công nghệ Liên minh
+    .name = Trung tâm Công nghệ
     .description =
         Cung cấp công nghệ cao cấp của Liên minh.
         Kỹ năng đặc biệt: Vệ tinh GPS
@@ -190,7 +190,7 @@ actor-barb-name = Hàng rào Dây thép gai
 actor-barl-name = Thùng thuốc nổ
 
 actor-barr =
-    .name = Doanh trại Tiên phong
+    .name = Doanh trại
     .description = Huấn luyện bộ binh.
 
 actor-barracks-name = Sản xuất Bộ binh
@@ -1846,7 +1846,7 @@ actor-ss =
         Kỹ năng đặc biệt: Lặn
 
 actor-stek =
-    .name = Trung tâm Công nghệ Tiên phong
+    .name = Trung tâm Công nghệ
     .description = Cung cấp công nghệ cao cấp của Tiên phong.
 
 actor-stnk =
@@ -1893,7 +1893,7 @@ actor-taut =
 actor-techcenter-name = Trung tâm Công nghệ
 
 actor-tent =
-    .name = Doanh trại Liên minh
+    .name = Doanh trại
     .description = Huấn luyện bộ binh.
 
 actor-tiger =

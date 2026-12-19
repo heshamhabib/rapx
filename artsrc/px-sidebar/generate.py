@@ -261,6 +261,14 @@ for i, entry in enumerate(COMMANDS):
     icon(svg, i * 32, 320, 24, WHITE)
 
 
+# formation buttons in the Commands header (own drawings, icons/formation-*.svg), 20x20 on a 32px pitch: base at
+# row y=768, disabled at y=800, highlighted at y=832
+FORMATIONS = ["formation-line", "formation-box", "formation-wedge"]
+for i, svg in enumerate(FORMATIONS):
+    icon(svg, i * 32, 768, 20, ICON)
+    icon(svg, i * 32, 800, 20, ICON_DIM, shadow=False)
+    icon(svg, i * 32, 832, 20, WHITE)
+
 # selection panel stat icons, 18x18 on a 32px pitch at row y=352
 STATS = [("breastplate", ICON), ("stopwatch", ICON), ("power-lightning", GOLD), ("speedometer", ICON),
          ("two-coins", GOLD)]

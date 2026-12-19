@@ -85,6 +85,13 @@ namespace OpenRA.Mods.RAPX.Traits
 			return group;
 		}
 
+		/// <summary>The group the orders resolved this tick opened for this target (strike packages use it to give the
+		/// formation its route), or null.</summary>
+		public PxStrikeGroup Find(Player owner, in Target target, bool queued, int tick)
+		{
+			return tick == joiningTick && joining.TryGetValue((owner, TargetKey(target), queued), out var group) ? group : null;
+		}
+
 		static string TargetKey(in Target target)
 		{
 			switch (target.Type)
@@ -106,7 +113,10 @@ namespace OpenRA.Mods.RAPX.Traits
 	/// </summary>
 	public sealed class PxStrikeGroup
 	{
-		enum Leg { Inbound, Outbound, Turning }
+		enum Leg { Inbound, Outbound, Turning, Route }
+
+		// A waypoint counts as passed this close (wide: the formation turns on a big radius)
+		const int WaypointRadius = 3072;
 
 		readonly PxStrikeFormationsInfo info;
 
@@ -117,6 +127,10 @@ namespace OpenRA.Mods.RAPX.Traits
 		// The lead's recent positions, newest last, long enough for the last V to follow.
 		readonly List<WPos> path = new();
 		readonly List<int> spreads = new();
+
+		// Waypoints the lead flies through before the attack (strike packages), and who to tell as each is passed
+		readonly List<WPos> route = new();
+		Action<int> onWaypoint;
 		int lastTick = -1;
 		Leg leg = Leg.Turning;
 
@@ -132,6 +146,19 @@ namespace OpenRA.Mods.RAPX.Traits
 		}
 
 		public int Count => members.Count;
+
+		/// <summary>Waypoints still to fly before the attack.</summary>
+		public int RouteLeft => route.Count;
+
+		/// <summary>Fly through these points (in order) before the first pass; onWaypoint gets the number left.</summary>
+		public void SetRoute(IEnumerable<WPos> points, Action<int> onWaypoint)
+		{
+			route.Clear();
+			route.AddRange(points);
+			this.onWaypoint = onWaypoint;
+			if (route.Count > 0)
+				leg = Leg.Route;
+		}
 
 		public void Join(Actor jet)
 		{
@@ -206,6 +233,13 @@ namespace OpenRA.Mods.RAPX.Traits
 			var forward = new WVec(0, -1024, 0).Rotate(WRot.FromYaw(aircraft.Facing));
 			var ahead = WVec.Dot(toTarget, forward) > 0;
 
+			// On a route: head for the next waypoint; the attack pattern starts (turning in) after the last one.
+			if (route.Count > 0 && (route[0] - pos).HorizontalLengthSquared < (long)WaypointRadius * WaypointRadius)
+			{
+				route.RemoveAt(0);
+				onWaypoint?.Invoke(route.Count);
+			}
+
 			// Inbound: straight at the target. Past it (or over it): fly on until well out of range, then turn back;
 			// the turn ends when the nose points at the target again.
 			switch (leg)
@@ -216,6 +250,10 @@ namespace OpenRA.Mods.RAPX.Traits
 					break;
 				case Leg.Outbound:
 					if (distance > maxRange + info.ExtendDistance.Length)
+						leg = Leg.Turning;
+					break;
+				case Leg.Route:
+					if (route.Count == 0)
 						leg = Leg.Turning;
 					break;
 				default:
@@ -238,6 +276,12 @@ namespace OpenRA.Mods.RAPX.Traits
 					&& toT.HorizontalLength < maxRange + info.RunInDistance.Length;
 				var want = run ? info.RunSpread : 100;
 				spreads[v] += Math.Sign(want - spreads[v]) * Math.Min(2, Math.Abs(want - spreads[v]));
+			}
+
+			if (route.Count > 0)
+			{
+				var toWaypoint = route[0] - pos;
+				return new WVec(toWaypoint.X, toWaypoint.Y, 0).Yaw;
 			}
 
 			return leg == Leg.Outbound ? aircraft.Facing : toTarget.Yaw;

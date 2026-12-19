@@ -275,6 +275,8 @@
 		String: Vehicle
 	WithDamageOverlay:
 	Guard:
+	# Line / Box / Wedge formation from the command bar (OpenRA.Mods.RAPX/Traits/PxGroupFormation.cs)
+	PxGroupFormation:
 	Guardable:
 	Tooltip:
 		GenericName: meta-vehicle-generic-name
@@ -386,6 +388,8 @@
 	PxTreatyProtection:
 		Condition: treaty
 	Guard:
+	# Line / Box / Wedge formation from the command bar (OpenRA.Mods.RAPX/Traits/PxGroupFormation.cs)
+	PxGroupFormation:
 	Guardable:
 	Tooltip:
 		GenericName: meta-infantry-generic-name
@@ -506,6 +510,8 @@
 		Weapon: UnitExplodeShip
 		EmptyWeapon: UnitExplodeShip
 	Guard:
+	# Line / Box / Wedge formation from the command bar (OpenRA.Mods.RAPX/Traits/PxGroupFormation.cs)
+	PxGroupFormation:
 	Guardable:
 	Tooltip:
 		GenericName: meta-ship-generic-name
@@ -579,6 +585,8 @@
 		Type: GroundPosition
 	AttackMove:
 	Guard:
+	# Line / Box / Wedge formation from the command bar (OpenRA.Mods.RAPX/Traits/PxGroupFormation.cs)
+	PxGroupFormation:
 	Guardable:
 	ActorLostNotification:
 		Notification: AirUnitLost
@@ -713,7 +721,8 @@
 	FrozenUnderFogUpdatedByGps:
 	Tooltip:
 		GenericName: meta-basicbuilding-generic-name
-	Demolishable:
+	PxDemolishable:
+		PlantedTextNotification: notification-px-charge-planted
 	MapEditorData:
 		Categories: Building
 	CommandBarBlacklist:
@@ -748,7 +757,8 @@
 		RequiredForShortGame: true
 	GpsDot:
 		String: Structure
-	Demolishable:
+	PxDemolishable:
+		PlantedTextNotification: notification-px-charge-planted
 		Condition: being-demolished
 	Sellable:
 		RequiresCondition: !build-incomplete && !being-captured && !being-demolished
@@ -895,7 +905,7 @@
 	Tooltip:
 		Name: meta-civfield-name
 	-Targetable:
-	-Demolishable:
+	-PxDemolishable:
 	MapEditorData:
 		ExcludeTilesets: INTERIOR
 	Interactable:

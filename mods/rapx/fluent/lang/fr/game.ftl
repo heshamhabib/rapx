@@ -126,7 +126,7 @@ actor-asat =
         Ne peut pas toucher les unités terrestres ni les aéronefs
 
 actor-atek =
-    .name = Centre technologique de l'Union
+    .name = Centre technologique
     .description =
         Fournit la technologie avancée de l'Union.
         Capacité spéciale : Satellite GPS
@@ -190,7 +190,7 @@ actor-barb-name = Clôture de barbelés
 actor-barl-name = Baril explosif
 
 actor-barr =
-    .name = Caserne de Vanguard
+    .name = Caserne
     .description = Entraîne l'infanterie.
 
 actor-barracks-name = Production d'infanterie
@@ -1846,7 +1846,7 @@ actor-ss =
         Capacité spéciale : plongée
 
 actor-stek =
-    .name = Centre technologique de Vanguard
+    .name = Centre technologique
     .description = Fournit la technologie avancée de Vanguard.
 
 actor-stnk =
@@ -1893,7 +1893,7 @@ actor-taut =
 actor-techcenter-name = Centre technologique
 
 actor-tent =
-    .name = Caserne de l'Union
+    .name = Caserne
     .description = Entraîne l'infanterie.
 
 actor-tiger =
