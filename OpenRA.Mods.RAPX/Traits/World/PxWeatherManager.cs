@@ -40,7 +40,7 @@ namespace OpenRA.Mods.RAPX.Traits
 		public readonly string ChangesDescription = "dropdown-weather-changes.description";
 
 		public readonly string Default = "visual";
-		public readonly string ChangesDefault = "normal";
+		public readonly string ChangesDefault = "frequent"; // user, 2026-12-19 (was normal)
 		public readonly bool Locked = false;
 		public readonly bool Visible = true;
 		public readonly int DisplayOrder = 4;
