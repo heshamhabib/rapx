@@ -186,3 +186,7 @@ deadcalm: Dead Calm
 	Filename: ra|audio/deadcalm
 	Extension: mp3
 	VolumeModifier: 0.9
+siegeengine: Siege Engine
+	Filename: ra|audio/siegeengine
+	Extension: ogg
+	VolumeModifier: 0.9

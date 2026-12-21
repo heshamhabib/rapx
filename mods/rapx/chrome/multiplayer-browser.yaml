@@ -1,0 +1,38 @@
+# Project X multiplayer window: Direct IP, Create and Back only (PxMultiplayerLogic). Replaces
+# common|chrome/multiplayer-browser.yaml, whose server browser listed other mods' public OpenRA games.
+Background@MULTIPLAYER_PANEL:
+	Logic: PxMultiplayerLogic
+	X: (WINDOW_WIDTH - WIDTH) / 2
+	Y: (WINDOW_HEIGHT - HEIGHT) / 2
+	Width: 420
+	Height: 130
+	Children:
+		Label@TITLE:
+			Y: 21
+			Width: PARENT_WIDTH
+			Height: 25
+			Text: label-multiplayer-title
+			Align: Center
+			Font: Bold
+		Button@DIRECTCONNECT_BUTTON:
+			X: 20
+			Y: PARENT_HEIGHT - HEIGHT - 20
+			Width: 120
+			Height: 25
+			Text: button-multiplayer-panel-directconnect
+			Font: Bold
+		Button@CREATE_BUTTON:
+			X: 150
+			Y: PARENT_HEIGHT - HEIGHT - 20
+			Width: 120
+			Height: 25
+			Text: button-multiplayer-panel-create
+			Font: Bold
+		Button@BACK_BUTTON:
+			Key: escape
+			X: PARENT_WIDTH - WIDTH - 20
+			Y: PARENT_HEIGHT - HEIGHT - 20
+			Width: 120
+			Height: 25
+			Text: button-back
+			Font: Bold

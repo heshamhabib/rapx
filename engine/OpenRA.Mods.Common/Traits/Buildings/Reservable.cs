@@ -10,6 +10,7 @@
 #endregion
 
 using System;
+using System.Collections.Generic;
 using OpenRA.Mods.Common.Activities;
 using OpenRA.Primitives;
 using OpenRA.Traits;
@@ -32,7 +33,7 @@ namespace OpenRA.Mods.Common.Traits
 		public override object Create(ActorInitializer init) { return new Reservable(this); }
 	}
 
-	public class Reservable : ITick, INotifyOwnerChanged, INotifySold, INotifyActorDisposing, INotifyCreated
+	public class Reservable : ITick, INotifyOwnerChanged, INotifySold, INotifyActorDisposing, INotifyCreated, INotifyKilled
 	{
 		sealed class Slot
 		{
@@ -217,6 +218,31 @@ namespace OpenRA.Mods.Common.Traits
 		{
 			foreach (var s in slots)
 				UnReserve(self, s);
+		}
+
+		// RAPX: aircraft parked on the building die with it (a destroyed airfield takes its landed jets with it).
+		void INotifyKilled.Killed(Actor self, AttackInfo e)
+		{
+			var parked = new List<Actor>();
+			foreach (var s in slots)
+			{
+				// A slot's home plane may sit on it without holding the reservation.
+				foreach (var a in new[] { s.ReservedFor, s.Home })
+					if (a != null && !a.IsDead && a.IsInWorld && !parked.Contains(a)
+						&& a.TraitOrDefault<Aircraft>()?.GetActorBelow() == self)
+						parked.Add(a);
+			}
+
+			// And any other plane landed on its cells.
+			if (self.OccupiesSpace != null)
+				foreach (var (cell, _) in self.OccupiesSpace.OccupiedCells())
+					foreach (var a in self.World.ActorMap.GetActorsAt(cell))
+						if (a != self && !a.IsDead && !parked.Contains(a) && a.TraitOrDefault<Aircraft>()?.GetActorBelow() == self)
+							parked.Add(a);
+
+			foreach (var a in parked)
+				if (!a.IsDead)
+					a.Kill(e.Attacker, e.Damage.DamageTypes);
 		}
 
 		void INotifyActorDisposing.Disposing(Actor self) { UnReserveAll(self); }
