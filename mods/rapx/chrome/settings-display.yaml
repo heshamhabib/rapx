@@ -391,8 +391,6 @@ Container@DISPLAY_PANEL:
 									Width: PARENT_WIDTH
 									Height: 20
 									Text: dropdown-px-weather-detail.label
-									TooltipContainer: SETTINGS_TOOLTIP_CONTAINER
-									TooltipText: dropdown-px-weather-detail.tooltip
 								DropDownButton@PX_WEATHER_DETAIL_DROPDOWN:
 									Y: 25
 									Width: PARENT_WIDTH
